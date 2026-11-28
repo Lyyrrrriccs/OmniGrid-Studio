@@ -4510,8 +4510,9 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
     body.champ-fx-crime-city .ab-fx-tf { display: block; }
     body.champ-fx-crime-city .ab-svg { animation: abTfGlow 3.6s ease-in-out infinite; }
 
-    /* DJ Sona: Live EQ bars along top rail */
-    body.champ-fx-dj-sona .ab-fx-sona { display: flex; }
+    /* DJ Sona & K/DA ALL OUT Superstar Seraphine: Live EQ bars along top rail */
+    body.champ-fx-dj-sona .ab-fx-sona,
+    body.champ-fx-kda-all-out .ab-fx-sona { display: flex; }
     .ab-eq-strip {
       position: absolute;
       left: 19%;
@@ -4532,6 +4533,10 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
       border-top: 2px solid #ffffff;
       box-shadow: 0 0 12px var(--ab-p), 0 0 6px var(--ab-s);
       animation: abEqBounce 0.9s ease-in-out infinite alternate;
+    }
+    body.champ-fx-kda-all-out .ab-eq-bar {
+      background: linear-gradient(180deg, #ffffff 0%, #f472b6 28%, #c4b5fd 62%, #67e8f9 100%);
+      box-shadow: 0 0 14px rgba(103, 232, 249, 0.9), 0 0 8px rgba(244, 114, 182, 0.85);
     }
 
     /* Ahri K/DA FIRESTARTER: Crystal Heart Crest */
@@ -4840,7 +4845,7 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
 
       function tickAbEq(now) {
         requestAnimationFrame(tickAbEq);
-        if (!eqEl || !document.body.classList.contains('champ-fx-dj-sona')) return;
+        if (!eqEl || (!document.body.classList.contains('champ-fx-dj-sona') && !document.body.classList.contains('champ-fx-kda-all-out'))) return;
         const bars = eqEl.children;
         const fresh = liveEq && (now - liveEqAt) < 900;
         const bands = fresh && Array.isArray(liveEq.bands) && liveEq.bands.length >= 18 ? liveEq.bands : null;
@@ -7010,13 +7015,35 @@ body.champ-fx-kda-all-out .msg-row {
 }
 ${ALL_OVERLAY_CARDS_SEL.map((s) => `body.champ-fx-kda-all-out ${s}`).join(',\n')} {
   background:
-    radial-gradient(circle at 18% 12%, rgba(103, 232, 249, 0.22), transparent 46%),
-    radial-gradient(circle at 86% 85%, rgba(244, 114, 182, 0.22), transparent 48%),
-    radial-gradient(circle at 55% 45%, rgba(196, 181, 253, 0.10), transparent 60%),
-    linear-gradient(145deg, var(--ct-bg-start, rgba(14, 10, 32, 0.95)), var(--ct-bg-end, rgba(10, 18, 38, 0.96))) !important;
+    radial-gradient(circle at 18% 12%, rgba(103, 232, 249, 0.24), transparent 46%),
+    radial-gradient(circle at 86% 85%, rgba(244, 114, 182, 0.24), transparent 48%),
+    radial-gradient(circle at 55% 45%, rgba(196, 181, 253, 0.14), transparent 60%),
+    linear-gradient(145deg, var(--ct-bg-start, rgba(12, 8, 30, 0.96)), var(--ct-bg-end, rgba(8, 16, 38, 0.97))) !important;
   border: 2px solid var(--ct-primary, #67e8f9) !important;
   border-radius: 14px !important;
   animation: kdaAllOutShimmer 3.8s ease-in-out infinite;
+}
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.alert-card').map((s) => `body.champ-fx-kda-all-out ${s}::before`).join(',\n')} {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
+  height: 16px;
+  background-repeat: repeat-x;
+  background-size: 84px 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 16'%3E%3Cg opacity='0.88'%3E%3Crect x='2' y='8' width='6' height='8' rx='2' fill='%2367e8f9'/%3E%3Crect x='14' y='3' width='6' height='13' rx='2' fill='%23f472b6'/%3E%3Crect x='26' y='6' width='6' height='10' rx='2' fill='%23c4b5fd'/%3E%3Crect x='38' y='2' width='6' height='14' rx='2' fill='%23ffffff'/%3E%3Crect x='50' y='7' width='6' height='9' rx='2' fill='%2367e8f9'/%3E%3Crect x='62' y='4' width='6' height='12' rx='2' fill='%23f472b6'/%3E%3Crect x='74' y='9' width='6' height='7' rx='2' fill='%23c4b5fd'/%3E%3C/g%3E%3C/svg%3E");
+  animation: djSonaEqScroll 4.6s linear infinite;
+  transform: scaleY(var(--dj-eq-scale, 0.24));
+  transform-origin: bottom center;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+  z-index: 6;
+}
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.alert-card').map((s) => `body.champ-fx-kda-all-out.dj-audio-idle ${s}::before`).join(',\n')} {
+  animation-play-state: paused !important;
+  opacity: 0.2 !important;
+  transform: scaleY(0.2) !important;
 }
 body.champ-fx-kda-all-out .gs-title,
 body.champ-fx-kda-all-out .gs-champ-name,
@@ -8670,7 +8697,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
     }
     syncViktorLightning(Boolean(pack && pack.effect === 'creator-viktor'));
     syncAkaliEdgeFx(Boolean(pack && pack.effect === 'kda-firestarter'));
-    const sigFx = ['revenant-reign', 'dj-sona', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
     syncSignatureEdgeFx(pack && sigFx.indexOf(pack.effect) >= 0 ? pack.effect : '');
   }
 
@@ -9153,6 +9180,28 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           head = drawBatchedRibbon(ctx, poly, ph * speedMul, 0.30, colA, colB, 2.6, beatAmp, 24, now);
           drawBatchedRibbon(ctx, poly, ph * speedMul + 0.5, 0.28, colB, colA, 2.2, beatAmp * 0.85, 22, now);
           moteCol = colA;
+        } else if (m === 'kda-all-out') {
+          const freshAudio = (now - djLiveAudioAt) < 1500;
+          const activeAudio = freshAudio ? djLiveAudioLevel > 0.012 : djMusicPlaying;
+          if (i === 0) {
+            document.body.classList.toggle('dj-audio-idle', !activeAudio);
+            const eqScale = freshAudio
+              ? (djLiveAudioLevel < 0.012 ? 0.2 : (0.48 + djLiveAudioLevel * 1.05))
+              : (djMusicPlaying ? (0.55 + Math.abs(Math.sin(now * 0.008)) * 0.65) : 0.2);
+            document.body.style.setProperty('--dj-eq-scale', eqScale.toFixed(2));
+          }
+          const beatAmp = freshAudio
+            ? (djLiveAudioLevel < 0.012 ? 0 : (1.5 + djLiveAudioLevel * 11.0))
+            : (djMusicPlaying ? (2.2 + Math.pow(Math.max(0, Math.sin(now * 0.012)), 3) * 5.8) : 0);
+          const speedMul = activeAudio ? 1.1 : 0.24;
+          head = drawBatchedRibbon(ctx, poly, ph * speedMul, 0.30, '#67e8f9', '#f472b6', 2.6, beatAmp, 20, now);
+          drawBatchedRibbon(ctx, poly, -ph * speedMul + 0.5, 0.26, '#f472b6', '#c4b5fd', 2.2, beatAmp * 0.82, 18, now);
+          if (poly.length === 5 && activeAudio) {
+            const cIdx = Math.floor(now / 480 + i) % 4;
+            const glint = freshAudio ? Math.min(1, 0.35 + djLiveAudioLevel * 1.1) : (0.5 + 0.5 * Math.sin(now * 0.01));
+            drawDiamondGlint(ctx, poly[cIdx][0], poly[cIdx][1], 8 + glint * 7, cIdx % 2 === 0 ? '#ffffff' : '#67e8f9', glint);
+          }
+          moteCol = Math.random() < 0.5 ? '#67e8f9' : '#f472b6';
         } else if (m === 'eve-firestarter') {
           head = drawBatchedRibbon(ctx, poly, ph * 1.05, 0.26, '#ff1e6b', '#a855f7', 2.8, 5.2, 14, now);
           drawBatchedRibbon(ctx, poly, -ph * 1.1 + 0.5, 0.22, '#a855f7', '#ff7a00', 2.3, 4.6, 13, now);

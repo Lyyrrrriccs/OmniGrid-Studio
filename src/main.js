@@ -2158,7 +2158,7 @@ obsWs.on('audio-meter', (meter) => {
       sourceName: meter.sourceName || ''
     });
   }
-  if ((!activePack || activePack.effect !== 'dj-sona') && activeAddon !== 'djstream') return;
+  if ((!activePack || (activePack.effect !== 'dj-sona' && activePack.effect !== 'kda-all-out')) && activeAddon !== 'djstream') return;
   if (now - lastAudioEqBroadcastAt < 33) return;
   lastAudioEqBroadcastAt = now;
   obsServer.broadcastAudioEq({ source: 'obs', level: meter.level, left: meter.left, right: meter.right, sourceName: meter.sourceName || '', ts: now });
