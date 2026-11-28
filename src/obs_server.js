@@ -9204,6 +9204,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
         } else if (m === 'kda-all-out') {
           const freshAudio = (now - djLiveAudioAt) < 1500;
           const activeAudio = freshAudio ? djLiveAudioLevel > 0.012 : djMusicPlaying;
+          const energy = freshAudio ? djLiveAudioLevel : (djMusicPlaying ? (0.45 + 0.4 * Math.abs(Math.sin(now * 0.007))) : 0);
           if (i === 0) {
             document.body.classList.toggle('dj-audio-idle', !activeAudio);
             const eqScale = freshAudio
@@ -9211,18 +9212,45 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
               : (djMusicPlaying ? (0.55 + Math.abs(Math.sin(now * 0.008)) * 0.65) : 0.2);
             document.body.style.setProperty('--dj-eq-scale', eqScale.toFixed(2));
           }
-          const beatAmp = freshAudio
-            ? (djLiveAudioLevel < 0.012 ? 0 : (1.5 + djLiveAudioLevel * 11.0))
-            : (djMusicPlaying ? (2.2 + Math.pow(Math.max(0, Math.sin(now * 0.012)), 3) * 5.8) : 0);
-          const speedMul = activeAudio ? 1.1 : 0.24;
-          head = drawBatchedRibbon(ctx, poly, ph * speedMul, 0.30, '#67e8f9', '#f472b6', 2.6, beatAmp, 20, now);
-          drawBatchedRibbon(ctx, poly, -ph * speedMul + 0.5, 0.26, '#f472b6', '#c4b5fd', 2.2, beatAmp * 0.82, 18, now);
-          if (poly.length === 5 && activeAudio) {
-            const cIdx = Math.floor(now / 480 + i) % 4;
-            const glint = freshAudio ? Math.min(1, 0.35 + djLiveAudioLevel * 1.1) : (0.5 + 0.5 * Math.sin(now * 0.01));
-            drawDiamondGlint(ctx, poly[cIdx][0], poly[cIdx][1], 8 + glint * 7, cIdx % 2 === 0 ? '#ffffff' : '#67e8f9', glint);
+          // Subtle holographic crystal shimmer gliding smoothly along the edges
+          const speedMul = activeAudio ? 0.72 : 0.32;
+          head = drawBatchedRibbon(ctx, poly, ph * speedMul, 0.24, '#67e8f9', '#ffffff', 1.8, 0, 0, now);
+          drawBatchedRibbon(ctx, poly, ph * speedMul + 0.5, 0.20, '#f472b6', '#c4b5fd', 1.5, 0, 0, now);
+          // Sparkling crystal diamond glints along edges & corners
+          const glintCount = activeAudio ? 3 : 2;
+          for (let g = 0; g < glintCount; g++) {
+            const gu = (ph * speedMul * 0.85 + g / glintCount + i * 0.19) % 1;
+            const gp = samplePoly(poly, gu);
+            const tw = Math.pow(Math.max(0, Math.sin(now * 0.0045 + g * 2.1 + i)), 2);
+            const sz = 5 + tw * (activeAudio ? (6 + energy * 7) : 4);
+            const gCol = g === 0 ? '#ffffff' : (g === 1 ? '#67e8f9' : '#f472b6');
+            drawDiamondGlint(ctx, gp[0], gp[1], sz, gCol, 0.35 + tw * 0.65);
           }
-          moteCol = Math.random() < 0.5 ? '#67e8f9' : '#f472b6';
+          if (poly.length === 5) {
+            for (let c = 0; c < 4; c++) {
+              const tw = Math.pow(Math.max(0, Math.sin(now * 0.0038 + c * 1.55 + i)), 3);
+              if (tw > 0.15) drawDiamondGlint(ctx, poly[c][0], poly[c][1], 5 + tw * (activeAudio ? 8 : 5), c % 2 === 0 ? '#ffffff' : '#c4b5fd', tw * 0.85);
+            }
+          }
+          // Floating small music notes spawned around the perimeter
+          const noteChance = activeAudio ? (0.14 + energy * 0.24) : 0.025;
+          if (motes.length < 48 && Math.random() < noteChance) {
+            const np = samplePoly(poly, Math.random());
+            const noteCols = ['#67e8f9', '#f472b6', '#c4b5fd', '#ffffff'];
+            motes.push({
+              x: np[0] + (Math.random() - 0.5) * 6,
+              y: np[1] + (Math.random() - 0.5) * 6,
+              vx: (Math.random() - 0.5) * 0.45,
+              vy: -0.55 - Math.random() * 0.75,
+              life: 1,
+              col: noteCols[Math.floor(Math.random() * noteCols.length)],
+              r: 2.2 + Math.random() * 1.1,
+              note: true,
+              doubleNote: Math.random() < 0.35,
+              swayPhase: Math.random() * Math.PI * 2
+            });
+          }
+          moteCol = Math.random() < 0.5 ? '#ffffff' : '#67e8f9';
         } else if (m === 'eve-firestarter') {
           head = drawBatchedRibbon(ctx, poly, ph * 1.05, 0.26, '#ff1e6b', '#a855f7', 2.8, 5.2, 14, now);
           drawBatchedRibbon(ctx, poly, -ph * 1.1 + 0.5, 0.22, '#a855f7', '#ff7a00', 2.3, 4.6, 13, now);
@@ -9259,7 +9287,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           moteCol = Math.random() < 0.4 ? '#00f0ff' : (Math.random() < 0.5 ? '#ff2e97' : '#ffe14d');
         }
 
-        if (head && motes.length < 55 && Math.random() < 0.34) {
+        if (head && m !== 'kda-all-out' && motes.length < 55 && Math.random() < 0.34) {
           motes.push({
             x: head[0] + (Math.random() - 0.5) * 4,
             y: head[1] + (Math.random() - 0.5) * 4,
@@ -9275,11 +9303,39 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
 
       for (let i = motes.length - 1; i >= 0; i--) {
         const sp = motes[i];
-        sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.026;
+        if (sp.note) {
+          sp.x += sp.vx + Math.sin(now * 0.004 + sp.swayPhase) * 0.35;
+          sp.y += sp.vy;
+          sp.life -= 0.015;
+        } else {
+          sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.026;
+        }
         if (sp.life <= 0) { motes.splice(i, 1); continue; }
-        ctx.globalAlpha = sp.life * 0.9;
+        ctx.globalAlpha = sp.life * 0.92;
         ctx.fillStyle = sp.col;
-        if (sp.shard) {
+        ctx.strokeStyle = sp.col;
+        if (sp.note) {
+          const nr = sp.r;
+          ctx.lineWidth = 1.35;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.ellipse(sp.x, sp.y, nr, nr * 0.72, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(sp.x + nr * 0.8, sp.y);
+          ctx.lineTo(sp.x + nr * 0.8, sp.y - nr * 3.4);
+          if (sp.doubleNote) {
+            ctx.lineTo(sp.x + nr * 3.2, sp.y - nr * 3.9);
+            ctx.lineTo(sp.x + nr * 3.2, sp.y - nr * 0.5);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(sp.x + nr * 2.4, sp.y - nr * 0.5, nr, nr * 0.72, -0.35, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.quadraticCurveTo(sp.x + nr * 2.4, sp.y - nr * 2.9, sp.x + nr * 2.1, sp.y - nr * 1.6);
+            ctx.stroke();
+          }
+        } else if (sp.shard) {
           ctx.beginPath();
           ctx.moveTo(sp.x, sp.y - sp.r * 1.5);
           ctx.lineTo(sp.x + sp.r, sp.y);
