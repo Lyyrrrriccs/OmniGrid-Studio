@@ -6624,6 +6624,17 @@ const ALL_OVERLAY_CARDS_SEL = [
 ];
 
 const CHAMPION_THEME_INJECT_SNIPPET = `<style id="omniChampThemeStyle">
+body.champ-pack-active .alert-card:not(.visible) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  animation: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+body.champ-pack-active .alert-card:not(.visible)::before,
+body.champ-pack-active .alert-card:not(.visible)::after {
+  display: none !important;
+}
 @keyframes jinxGlitchBorder {
   0%, 92%, 100% { box-shadow: 0 0 22px rgba(255, 42, 133, 0.45), inset 0 0 14px rgba(57, 255, 20, 0.14); border-color: var(--ct-primary, #ff2a85); }
   94% { box-shadow: -3px 0 26px rgba(57, 255, 20, 0.7), 3px 0 26px rgba(255, 42, 133, 0.7); border-color: var(--ct-secondary, #39ff14); transform: translateX(1px); }
@@ -8832,8 +8843,11 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
       const nodes = document.querySelectorAll(cardSels);
       for (let i = 0; i < nodes.length; i++) {
         const el = nodes[i];
+        if (el.classList.contains('hidden') || (el.classList.contains('alert-card') && !el.classList.contains('visible'))) continue;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
         const r = el.getBoundingClientRect();
-        if (r.width < 20 || r.height < 20 || el.classList.contains('hidden')) continue;
+        if (r.width < 20 || r.height < 20) continue;
         const poly = [
           [r.left + 10, r.top], [r.right - 10, r.top], [r.right, r.top + 10],
           [r.right, r.bottom - 10], [r.right - 10, r.bottom], [r.left + 10, r.bottom],
@@ -8969,7 +8983,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
       const w = window.innerWidth;
       const h = window.innerHeight;
       if (akaliCanvas.width !== w || akaliCanvas.height !== h) { akaliCanvas.width = w; akaliCanvas.height = h; lastLayoutMs = 0; }
-      if (now - lastLayoutMs > 400) {
+      if (now - lastLayoutMs > 180) {
         lastLayoutMs = now;
         cachedPolys = [];
         const abStage = document.getElementById('abStage');
@@ -8986,8 +9000,11 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           const nodes = document.querySelectorAll(cardSels);
           for (let i = 0; i < nodes.length; i++) {
             const el = nodes[i];
+            if (el.classList.contains('hidden') || (el.classList.contains('alert-card') && !el.classList.contains('visible'))) continue;
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
             const r = el.getBoundingClientRect();
-            if (r.width < 20 || r.height < 20 || el.classList.contains('hidden')) continue;
+            if (r.width < 20 || r.height < 20) continue;
             cachedPolys.push([[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom], [r.left, r.top]]);
           }
         }
@@ -9125,7 +9142,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
       sigEdgeRaf = requestAnimationFrame(tick);
       const w = window.innerWidth, h = window.innerHeight;
       if (sigEdgeCanvas.width !== w || sigEdgeCanvas.height !== h) { sigEdgeCanvas.width = w; sigEdgeCanvas.height = h; lastLayout = 0; }
-      if (now - lastLayout > 450) {
+      if (now - lastLayout > 180) {
         lastLayout = now;
         cachedPolys = [];
         const abStage = document.getElementById('abStage');
@@ -9138,8 +9155,12 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
         } else {
           const nodes = document.querySelectorAll(cardSels);
           for (let i = 0; i < nodes.length; i++) {
-            const el = nodes[i], r = el.getBoundingClientRect();
-            if (r.width < 20 || r.height < 20 || el.classList.contains('hidden')) continue;
+            const el = nodes[i];
+            if (el.classList.contains('hidden') || (el.classList.contains('alert-card') && !el.classList.contains('visible'))) continue;
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width < 20 || r.height < 20) continue;
             cachedPolys.push([[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom], [r.left, r.top]]);
           }
         }
