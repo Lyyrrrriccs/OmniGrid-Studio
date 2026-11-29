@@ -9284,107 +9284,208 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           drawBatchedRibbon(ctx, poly, -ph * 1.2 + 0.45, 0.16, '#00f0ff', '#ffe14d', 2.1, jitter * 0.9, 24, now);
           moteCol = Math.random() < 0.4 ? '#00f0ff' : (Math.random() < 0.5 ? '#ff2e97' : '#ffe14d');
         } else if (m === 'zaun-lab') {
-          // 3D Glass Chemtech Alchemy Tubes with flowing toxic liquid, moving bubbles & brass/gunmetal corner clamps
+          // AAA 3D Borosilicate Glass Chemtech Tubes with cylindrical shading, dual glass reflections,
+          // multi-layer flowing radioactive liquid, calibration rings, brass/steel corner valves & rising chemtech vapor/droplets
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
+          const pulse = 0.82 + 0.18 * Math.sin(now * 0.0038 + i);
           const traceTube = () => {
             ctx.beginPath();
             ctx.moveTo(poly[0][0], poly[0][1]);
             for (let k = 1; k < poly.length; k++) ctx.lineTo(poly[k][0], poly[k][1]);
           };
-          // 1. Soft radioactive outer aura
+          // 1. Layered radioactive ambient bloom (zero shadowBlur)
           traceTube();
-          ctx.globalAlpha = 0.2;
+          ctx.globalAlpha = 0.11 * pulse;
           ctx.strokeStyle = '#76ff03';
-          ctx.lineWidth = 13;
+          ctx.lineWidth = 17;
           ctx.stroke();
-          // 2. Dark metallic/glass outer tube wall
           traceTube();
-          ctx.globalAlpha = 0.94;
-          ctx.strokeStyle = '#071612';
-          ctx.lineWidth = 9.2;
+          ctx.globalAlpha = 0.22 * pulse;
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 12.5;
           ctx.stroke();
-          // 3. Inner hollow glass channel
+          // 2. Dark steel/glass outer rim casing
           traceTube();
           ctx.globalAlpha = 0.96;
-          ctx.strokeStyle = '#0d2b22';
-          ctx.lineWidth = 6.4;
+          ctx.strokeStyle = '#05110e';
+          ctx.lineWidth = 10.6;
           ctx.stroke();
-          // 4. Base toxic liquid fill inside the tube
+          // 3. Borosilicate glass wall tint
           traceTube();
-          ctx.globalAlpha = 0.78;
-          ctx.strokeStyle = '#22c55e';
-          ctx.lineWidth = 4.6;
+          ctx.globalAlpha = 0.95;
+          ctx.strokeStyle = '#0c2d25';
+          ctx.lineWidth = 8.4;
           ctx.stroke();
-          // 5. Flowing pressurized radioactive liquid surges (animated dash flow)
+          // 4. Deep liquid channel base
+          traceTube();
+          ctx.globalAlpha = 0.88;
+          ctx.strokeStyle = '#15803d';
+          ctx.lineWidth = 6.2;
+          ctx.stroke();
+          // 5. Viscous flowing glowing mutagen surges (4 interleaved streams)
           ctx.save();
           traceTube();
-          ctx.setLineDash([42, 22, 18, 26]);
-          ctx.lineDashOffset = -(now * 0.055 + i * 37);
+          ctx.setLineDash([48, 20, 22, 24]);
+          ctx.lineDashOffset = -(now * 0.052 + i * 41);
           ctx.globalAlpha = 0.92;
+          ctx.strokeStyle = '#4ade80';
+          ctx.lineWidth = 5.4;
+          ctx.stroke();
+
+          traceTube();
+          ctx.setLineDash([30, 26, 14, 34]);
+          ctx.lineDashOffset = -(now * 0.072 + i * 57);
+          ctx.globalAlpha = 0.95;
           ctx.strokeStyle = '#76ff03';
-          ctx.lineWidth = 4.2;
+          ctx.lineWidth = 3.8;
           ctx.stroke();
-          // 6. Bright bioluminescent core stream (slightly faster inner flow)
+
           traceTube();
-          ctx.setLineDash([24, 34, 12, 40]);
-          ctx.lineDashOffset = -(now * 0.082 + i * 51);
-          ctx.globalAlpha = 0.85;
-          ctx.strokeStyle = '#d9f99d';
-          ctx.lineWidth = 2.0;
+          ctx.setLineDash([18, 42, 10, 38]);
+          ctx.lineDashOffset = -(now * 0.095 + i * 29);
+          ctx.globalAlpha = 0.88;
+          ctx.strokeStyle = '#ecfccb';
+          ctx.lineWidth = 1.9;
           ctx.stroke();
-          // 7. Secondary cyan chemical reagent vein
+
           traceTube();
-          ctx.setLineDash([16, 68]);
-          ctx.lineDashOffset = -(now * 0.068 + i * 29 + 28);
-          ctx.globalAlpha = 0.75;
+          ctx.setLineDash([16, 74, 10, 56]);
+          ctx.lineDashOffset = -(now * 0.064 + i * 19 + 30);
+          ctx.globalAlpha = 0.82;
           ctx.strokeStyle = '#00e5ff';
-          ctx.lineWidth = 1.8;
+          ctx.lineWidth = 2.2;
           ctx.stroke();
           ctx.restore();
-          // 8. Drifting micro-bubbles inside the liquid
-          const bubbleCount = poly.length === 5 ? 14 : 18;
+
+          // 6. Drifting glowing micro-bubbles inside the liquid
+          const bubbleCount = poly.length === 5 ? 18 : 22;
           for (let b = 0; b < bubbleCount; b++) {
-            const bu = ((now * (0.000085 + (b % 3) * 0.000018) + b / bubbleCount + i * 0.13) % 1);
+            const spd = 0.000075 + (b % 4) * 0.000018;
+            const bu = (now * spd + b / bubbleCount + i * 0.13) % 1;
             const bp = samplePoly(poly, bu);
-            const br = 1.2 + (b % 3) * 0.55;
-            ctx.globalAlpha = 0.88;
-            ctx.fillStyle = b % 4 === 0 ? '#00e5ff' : '#ecfccb';
+            const br = 1.1 + (b % 3) * 0.65;
+            ctx.globalAlpha = 0.28;
+            ctx.fillStyle = b % 4 === 0 ? '#00e5ff' : '#76ff03';
+            ctx.beginPath();
+            ctx.arc(bp[0], bp[1], br * 1.9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 0.92;
+            ctx.fillStyle = b % 4 === 0 ? '#67e8f9' : '#d9f99d';
             ctx.beginPath();
             ctx.arc(bp[0], bp[1], br, 0, Math.PI * 2);
             ctx.fill();
-            ctx.globalAlpha = 0.95;
+            ctx.globalAlpha = 0.98;
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.arc(bp[0] - br * 0.3, bp[1] - br * 0.3, br * 0.38, 0, Math.PI * 2);
+            ctx.arc(bp[0] - br * 0.32, bp[1] - br * 0.32, br * 0.4, 0, Math.PI * 2);
             ctx.fill();
           }
-          // 9. Crisp curved-glass specular highlight
+
+          // 7. Dual curved-glass cylindrical specular highlights (top bright + bottom caustic)
           ctx.save();
-          ctx.translate(-1.3, -1.3);
+          ctx.translate(-1.8, -1.8);
           traceTube();
-          ctx.globalAlpha = 0.42;
-          ctx.strokeStyle = '#e0fff4';
-          ctx.lineWidth = 1.25;
+          ctx.globalAlpha = 0.56;
+          ctx.strokeStyle = '#f0fff8';
+          ctx.lineWidth = 1.45;
           ctx.stroke();
           ctx.restore();
-          // 10. Industrial Zaun metal pipe couplings at corners
+          ctx.save();
+          ctx.translate(1.7, 1.7);
+          traceTube();
+          ctx.globalAlpha = 0.24;
+          ctx.strokeStyle = '#a7f3d0';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          ctx.restore();
+
+          // 8. Metallic glass calibration / reinforcement collar bands along the tube
+          const bandCount = poly.length === 5 ? 8 : 10;
+          for (let cb = 0; cb < bandCount; cb++) {
+            const cu = (cb + 0.5) / bandCount;
+            const cp = samplePoly(poly, cu);
+            const cp2 = samplePoly(poly, (cu + 0.003) % 1);
+            const dx = cp2[0] - cp[0], dy = cp2[1] - cp[1];
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len, ny = dx / len;
+            ctx.globalAlpha = 0.85;
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(cp[0] - nx * 4.8, cp[1] - ny * 4.8);
+            ctx.lineTo(cp[0] + nx * 4.8, cp[1] + ny * 4.8);
+            ctx.stroke();
+            ctx.globalAlpha = 0.72;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(cp[0] - nx * 4.2, cp[1] - ny * 4.2);
+            ctx.lineTo(cp[0] + nx * 4.2, cp[1] + ny * 4.2);
+            ctx.stroke();
+          }
+
+          // 9. Machined Zaun Brass & Gunmetal Corner Valves + Pressure Indicators
           const jointPts = poly.length === 5 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5, 6, 7, 8];
           for (let j = 0; j < jointPts.length; j++) {
             const pt = poly[jointPts[j]];
             if (!pt) continue;
-            ctx.globalAlpha = 0.98;
-            ctx.fillStyle = '#1e293b';
-            ctx.strokeStyle = '#94a3b8';
-            ctx.lineWidth = 1.4;
+            // Outer dark collar shadow
+            ctx.globalAlpha = 0.92;
+            ctx.fillStyle = '#090f14';
             ctx.beginPath();
-            ctx.arc(pt[0], pt[1], 6.2, 0, Math.PI * 2);
+            ctx.arc(pt[0], pt[1], 8.2, 0, Math.PI * 2);
+            ctx.fill();
+            // Gunmetal housing + brass rim
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#eab308';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(pt[0], pt[1], 6.6, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
-            ctx.fillStyle = j % 2 === 0 ? '#76ff03' : '#facc15';
+            // Glowing live chemical pressure core
+            ctx.fillStyle = j % 3 === 0 ? '#00e5ff' : '#76ff03';
             ctx.beginPath();
-            ctx.arc(pt[0], pt[1], 2.2, 0, Math.PI * 2);
+            ctx.arc(pt[0], pt[1], 2.7 * pulse, 0, Math.PI * 2);
             ctx.fill();
+            // Specular rivet dot
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(pt[0] - 1.2, pt[1] - 1.2, 1.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 10. High-Quality Chemtech Particle Effects: rising toxic vapor wisps & glowing mutagen droplets/sparks
+          if (motes.length < 68) {
+            if (Math.random() < 0.24) {
+              const vp = samplePoly(poly, Math.random());
+              motes.push({
+                x: vp[0] + (Math.random() - 0.5) * 6,
+                y: vp[1] + (Math.random() - 0.5) * 6,
+                vx: (Math.random() - 0.5) * 0.4,
+                vy: -0.35 - Math.random() * 0.55,
+                life: 1,
+                col: Math.random() < 0.25 ? '#00e5ff' : '#76ff03',
+                r: 4.5 + Math.random() * 5.5,
+                vapor: true,
+                swayPhase: Math.random() * Math.PI * 2
+              });
+            }
+            if (Math.random() < 0.34) {
+              const jp = poly[jointPts[Math.floor(Math.random() * jointPts.length)]] || samplePoly(poly, Math.random());
+              motes.push({
+                x: jp[0] + (Math.random() - 0.5) * 8,
+                y: jp[1] + (Math.random() - 0.5) * 8,
+                vx: (Math.random() - 0.5) * 0.9,
+                vy: -0.7 - Math.random() * 1.1,
+                life: 1,
+                col: Math.random() < 0.28 ? '#00e5ff' : (Math.random() < 0.5 ? '#76ff03' : '#d9f99d'),
+                r: 1.4 + Math.random() * 1.6,
+                droplet: true,
+                swayPhase: Math.random() * Math.PI * 2
+              });
+            }
           }
         }
 
@@ -9408,6 +9509,16 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           sp.x += sp.vx + Math.sin(now * 0.004 + sp.swayPhase) * 0.35;
           sp.y += sp.vy;
           sp.life -= 0.015;
+        } else if (sp.vapor) {
+          sp.x += sp.vx + Math.sin(now * 0.0025 + sp.swayPhase) * 0.45;
+          sp.y += sp.vy;
+          sp.r += 0.14;
+          sp.life -= 0.014;
+        } else if (sp.droplet) {
+          sp.x += sp.vx + Math.sin(now * 0.005 + sp.swayPhase) * 0.25;
+          sp.y += sp.vy;
+          sp.vy *= 0.985;
+          sp.life -= 0.022;
         } else {
           sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.026;
         }
@@ -9415,7 +9526,31 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
         ctx.globalAlpha = sp.life * 0.92;
         ctx.fillStyle = sp.col;
         ctx.strokeStyle = sp.col;
-        if (sp.note) {
+        if (sp.vapor) {
+          // Soft layered toxic chemtech gas wisp (no shadowBlur)
+          ctx.globalAlpha = sp.life * 0.14;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = sp.life * 0.22;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r * 0.78, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (sp.droplet) {
+          // Glowing mutagen droplet with bright specular core
+          ctx.globalAlpha = sp.life * 0.32;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = sp.life * 0.95;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(sp.x - sp.r * 0.28, sp.y - sp.r * 0.28, sp.r * 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (sp.note) {
           const nr = sp.r;
           ctx.lineWidth = 1.35;
           ctx.lineCap = 'round';
