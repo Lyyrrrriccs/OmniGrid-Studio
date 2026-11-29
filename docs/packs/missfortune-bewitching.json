@@ -1,0 +1,28 @@
+{
+  "id": "missfortune-bewitching",
+  "name": "Miss Fortune — Bewitching (Standard Edition)",
+  "icon": "🎃",
+  "championMatch": [
+    "miss fortune",
+    "missfortune"
+  ],
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "effect": "bewitching-mf",
+  "description": "Gothic Halloween Baroque Bewitching Miss Fortune (Standard Edition: #120B1E / #FF6B00 / #2DD4BF / #7E22CE / #FBBF24) with wrought-iron borders, witch-hat & bat-wing top-left, Jack-o'-Lantern & twin candle-pistols bottom-right, bat-tip 3px minimap with full moon, flickering candle alerts & 60fps Bullet-Time Pumpkin transition.",
+  "colors": {
+    "primary": "#ff6b00",
+    "secondary": "#2dd4bf",
+    "tertiary": "#7e22ce",
+    "bgStart": "rgba(18, 11, 30, 0.97)",
+    "bgEnd": "rgba(24, 14, 38, 0.98)",
+    "text": "#fef3c7",
+    "muted": "#fdba74"
+  },
+  "mapCoverBadge": "BEWITCHING // BULLET TIME 🎃",
+  "skinArt": {
+    "championId": "MissFortune",
+    "skinQuery": "Bewitching",
+    "skinNum": 16
+  }
+}

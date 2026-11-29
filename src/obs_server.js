@@ -2477,6 +2477,7 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
     body.fx-arcade-hecarim .bg-splash,
     body.fx-space-groove-gwen .bg-splash,
     body.fx-true-damage-ekko .bg-splash,
+    body.fx-bewitching-mf .bg-splash,
     body.fx-zaun-lab .bg-splash,
     body.fx-crime-city .bg-splash,
     body.fx-prestige-rose .bg-splash,
@@ -2761,6 +2762,7 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
         'arcade-hecarim': 'cyber',
         'space-groove-gwen': 'stars',
         'true-damage-ekko': 'eq',
+        'bewitching-mf': 'embers',
         'zaun-lab': 'bubbles',
         'crime-city': 'cards',
         'prestige-rose': 'petals',
@@ -4329,6 +4331,28 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
           }
           spawnBubbles();
           drawBubbles();
+        } else if (activeEffect === 'bewitching-mf') {
+          if (customVideo) {
+            customVideo.src = '/api/theme-asset/missfortune-bewitching-transition.mp4?t=' + Date.now();
+            customVideo.muted = true;
+            customVideo.load();
+            customVideo.currentTime = 0;
+            customVideo.style.display = 'block';
+            customVideo.onended = () => resetCustomMedia();
+            customVideo.onerror = () => {
+              resetCustomMedia();
+              spawnBubbles();
+              drawBubbles();
+            };
+            customVideo.play().catch(() => {});
+            timer = setTimeout(() => {
+              stage.classList.remove('playing');
+              resetCustomMedia();
+            }, 2400);
+            return;
+          }
+          spawnBubbles();
+          drawBubbles();
         } else if (activeEffect === 'final-boss') {
           if (customVideo) {
             customVideo.src = '/api/theme-asset/veigar-final-boss-transition.mp4?t=' + Date.now();
@@ -4764,6 +4788,8 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
     body.champ-fx-arcade-hecarim .ab-svg { filter: drop-shadow(3px 3px 0 #120824) drop-shadow(0 0 12px rgba(255, 42, 133, 0.78)) drop-shadow(0 0 6px rgba(0, 240, 255, 0.65)); }
     /* Space Groove Gwen: 70s Retro-Sci-Fi Capsule Pink/Cyan/Yellow Glow */
     body.champ-fx-space-groove-gwen .ab-svg { filter: drop-shadow(0 0 14px rgba(244, 114, 182, 0.8)) drop-shadow(0 0 6px rgba(6, 182, 212, 0.7)); }
+    /* Bewitching Miss Fortune: Wrought Iron + Pumpkin Orange & Spectral Teal */
+    body.champ-fx-bewitching-mf .ab-svg { filter: drop-shadow(0 0 12px rgba(255, 107, 0, 0.72)) drop-shadow(0 0 6px rgba(45, 212, 191, 0.55)); }
     .ab-viktor-arc-a { animation: abViktorArcA 1.15s steps(3, end) infinite; }
     .ab-viktor-arc-b { animation: abViktorArcB 1.45s steps(3, end) infinite; }
     @keyframes abViktorArcA {
@@ -7658,6 +7684,80 @@ body.champ-fx-blossom-springs .goal-fill,
 body.champ-fx-blossom-springs .sp-prog-fill,
 body.champ-fx-blossom-springs .val-rr-fill { background: linear-gradient(90deg, #5eead4, #fb7185, #fde68a) !important; }
 
+@keyframes bewitchingCandleFlicker {
+  0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.95; }
+  35% { transform: scaleY(1.12) scaleX(0.92); opacity: 1; }
+  70% { transform: scaleY(0.92) scaleX(1.06); opacity: 0.88; }
+}
+body.champ-fx-bewitching-mf .msg-row {
+  background:
+    radial-gradient(circle at 8% 50%, rgba(255, 107, 0, 0.16), transparent 45%),
+    radial-gradient(circle at 92% 50%, rgba(45, 212, 191, 0.12), transparent 45%),
+    linear-gradient(135deg, #120b1e, #1d1230) !important;
+  border: 1.5px solid #272235 !important;
+  border-left: 4px solid #ff6b00 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 16px rgba(255, 107, 0, 0.24), inset 0 0 10px rgba(126, 34, 206, 0.22) !important;
+}
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.map-cover' && s !== '.cover').map((s) => `body.champ-fx-bewitching-mf ${s}`).join(',\n')} {
+  background:
+    radial-gradient(circle at 14% 16%, rgba(126, 34, 206, 0.28), transparent 48%),
+    radial-gradient(circle at 86% 84%, rgba(255, 107, 0, 0.2), transparent 48%),
+    radial-gradient(circle at 50% 90%, rgba(45, 212, 191, 0.1), transparent 52%),
+    linear-gradient(145deg, rgba(18, 11, 30, 0.97), rgba(24, 14, 38, 0.98)) !important;
+  border: 2px solid #272235 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.68), 0 0 22px rgba(255, 107, 0, 0.3), inset 0 0 0 1px rgba(255, 107, 0, 0.45) !important;
+}
+/* Modul 2: Minimalist 3px Wrought-Iron Minimap Frame with warm Pumpkin-Orange Glow */
+body.champ-fx-bewitching-mf .map-cover,
+body.champ-fx-bewitching-mf .cover {
+  background: linear-gradient(155deg, rgba(18, 11, 30, 0.94), rgba(24, 14, 38, 0.96)) !important;
+  border: 2.5px solid #272235 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 0 12px rgba(255, 107, 0, 0.42), inset 0 0 0 1px rgba(255, 107, 0, 0.55) !important;
+}
+/* Modul 4: Gothic Baroque Alert Plaque with flickering Candle Flames left & right */
+body.champ-fx-bewitching-mf .alert-card.visible {
+  border: 2px solid #ff6b00 !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 28px rgba(255, 107, 0, 0.45), inset 0 0 18px rgba(126, 34, 206, 0.35) !important;
+}
+body.champ-fx-bewitching-mf .alert-card.visible::before,
+body.champ-fx-bewitching-mf .alert-card.visible::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 28px;
+  margin-top: -14px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 28'%3E%3Cpath d='M9 2 C13 8 14 13 9 17 C4 13 5 8 9 2 Z' fill='%23ff6b00'/%3E%3Cpath d='M9 6 C11.5 10 11.5 13 9 15.5 C6.5 13 6.5 10 9 6 Z' fill='%23fbbf24'/%3E%3Crect x='6' y='17' width='6' height='10' rx='1' fill='%23fef3c7' stroke='%23272235' stroke-width='1'/%3E%3C/svg%3E");
+  animation: bewitchingCandleFlicker 1.1s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 9;
+}
+body.champ-fx-bewitching-mf .alert-card.visible::before { left: 10px; }
+body.champ-fx-bewitching-mf .alert-card.visible::after { right: 10px; animation-delay: 0.4s; }
+body.champ-fx-bewitching-mf .gs-title,
+body.champ-fx-bewitching-mf .gs-champ-name,
+body.champ-fx-bewitching-mf .lb-rank,
+body.champ-fx-bewitching-mf .sp-title,
+body.champ-fx-bewitching-mf .goal-title,
+body.champ-fx-bewitching-mf .poll-q,
+body.champ-fx-bewitching-mf .gw-title,
+body.champ-fx-bewitching-mf .sched-title,
+body.champ-fx-bewitching-mf .al-author,
+body.champ-fx-bewitching-mf .lt-topic,
+body.champ-fx-bewitching-mf .qna-author,
+body.champ-fx-bewitching-mf .tron-topic,
+body.champ-fx-bewitching-mf .val-rank-name { font-family: Georgia, "Times New Roman", serif !important; color: #fef3c7 !important; text-shadow: 0 0 12px rgba(255, 107, 0, 0.8), 0 0 8px rgba(45, 212, 191, 0.45) !important; }
+body.champ-fx-bewitching-mf .gs-lp-fill,
+body.champ-fx-bewitching-mf .lb-lp-fill,
+body.champ-fx-bewitching-mf .goal-fill,
+body.champ-fx-bewitching-mf .sp-prog-fill,
+body.champ-fx-bewitching-mf .val-rr-fill { background: linear-gradient(90deg, #7e22ce, #ff6b00, #fbbf24, #2dd4bf) !important; }
+
 body.champ-fx-true-damage-ekko .msg-row {
   background:
     linear-gradient(125deg, rgba(57, 255, 20, 0.1), rgba(0, 229, 255, 0.08) 55%, rgba(168, 85, 247, 0.08)),
@@ -9122,7 +9222,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
   }
   function applyChampPack(pack){
     const r = document.documentElement;
-    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-true-damage-ekko', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
+    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-true-damage-ekko', 'champ-fx-bewitching-mf', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
     r.style.removeProperty('--ct-skin-splash');
     if (!pack || !pack.id) return;
     document.body.classList.add('champ-pack-active');
@@ -9157,7 +9257,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
     }
     syncViktorLightning(Boolean(pack && pack.effect === 'creator-viktor'));
     syncAkaliEdgeFx(Boolean(pack && pack.effect === 'kda-firestarter'));
-    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
     syncSignatureEdgeFx(pack && sigFx.indexOf(pack.effect) >= 0 ? pack.effect : '');
   }
 
@@ -10427,9 +10527,97 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
               ctx.beginPath(); ctx.arc(zx, zy, 1.8, 0, Math.PI * 2); ctx.fill();
             }
           }
+        } else if (m === 'bewitching-mf') {
+          // Bewitching Miss Fortune (Standard Edition: #120B1E / #FF6B00 / #2DD4BF / #7E22CE / #FBBF24):
+          // Minimap: 3px wrought-iron border with bat-wing corner tips + subtle glowing full moon at top-center
+          // Cards/Webcam: Witch-Hat & Bat-Wing top-left, glowing Jack-o'-Lantern + crossed candle-pistols bottom-right, spectral teal & candle embers!
+          if (poly._thin && poly.length === 5) {
+            const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+            for (let c = 0; c < 4; c++) {
+              const pt = poly[c], dx = dirs[c][0], dy = dirs[c][1];
+              // Small gothic bat-wing corner spikes
+              ctx.globalAlpha = 0.92;
+              ctx.strokeStyle = '#ff6b00';
+              ctx.lineWidth = 2.0;
+              ctx.beginPath();
+              ctx.moveTo(pt[0] + dx * 16, pt[1]);
+              ctx.lineTo(pt[0], pt[1]);
+              ctx.lineTo(pt[0], pt[1] + dy * 16);
+              ctx.stroke();
+              ctx.fillStyle = '#2dd4bf';
+              ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.0, 0, Math.PI * 2); ctx.fill();
+            }
+            // Subtle Full Moon emblem at top-center of minimap frame
+            const mx = (poly[0][0] + poly[1][0]) * 0.5, my = poly[0][1];
+            ctx.globalAlpha = 0.88;
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath(); ctx.arc(mx, my, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fef3c7';
+            ctx.beginPath(); ctx.arc(mx - 1, my - 1, 2.2, 0, Math.PI * 2); ctx.fill();
+          } else {
+            // Warm pumpkin-orange & spectral-teal magic glow gliding along wrought-iron frame
+            head = drawBatchedRibbon(ctx, poly, ph * 0.85, 0.24, '#ff6b00', '#fbbf24', 2.2, 1.8, 9, now);
+            drawBatchedRibbon(ctx, poly, -ph * 0.75 + 0.5, 0.18, '#7e22ce', '#2dd4bf', 1.8, 2.2, 11, now);
+
+            if (poly.length === 5) {
+              // Modul 1 — Top-Left: Stylized Witch Hat & Bat-Wing Accent
+              const tl = poly[0];
+              ctx.save();
+              ctx.translate(tl[0] + 6, tl[1] + 4);
+              ctx.globalAlpha = 0.95;
+              // Bat-wing curve behind hat
+              ctx.strokeStyle = '#7e22ce'; ctx.lineWidth = 2.0;
+              ctx.beginPath(); ctx.moveTo(-10, 4); ctx.quadraticCurveTo(-4, -8, 12, -2); ctx.stroke();
+              // Pointed Witch Hat silhouette (#120B1E + #FF6B00 band)
+              ctx.fillStyle = '#120b1e'; ctx.strokeStyle = '#ff6b00'; ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.moveTo(-11, 3); ctx.lineTo(13, 3); ctx.lineTo(3, -12); ctx.lineTo(-4, -3); ctx.closePath();
+              ctx.fill(); ctx.stroke();
+              // Hat buckle in candle gold
+              ctx.fillStyle = '#fbbf24'; ctx.fillRect(-2, -2, 5, 3);
+              ctx.restore();
+
+              // Modul 1 — Bottom-Right: Glowing Jack-o'-Lantern Pumpkin flanked by Crossed Candle-Pistols
+              const br = poly[2];
+              const px = br[0] - 12, py = br[1] - 10;
+              ctx.save();
+              ctx.translate(px, py);
+              // Crossed wrought-iron pistol barrels behind pumpkin
+              ctx.globalAlpha = 0.9;
+              ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(-13, -7); ctx.lineTo(13, 7); ctx.moveTo(13, -7); ctx.lineTo(-13, 7); ctx.stroke();
+              // Glowing Jack-o'-Lantern body
+              ctx.fillStyle = '#ff6b00'; ctx.strokeStyle = '#272235'; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.ellipse(0, 0, 8.2, 6.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              // Pumpkin stem in spectral teal
+              ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 1.8;
+              ctx.beginPath(); ctx.moveTo(0, -6.5); ctx.lineTo(2, -10.5); ctx.stroke();
+              // Glowing candle-gold eyes & grin
+              ctx.fillStyle = '#fef3c7';
+              ctx.beginPath(); ctx.arc(-3, -1.5, 1.4, 0, Math.PI * 2); ctx.arc(3, -1.5, 1.4, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.3;
+              ctx.beginPath(); ctx.moveTo(-3.5, 2.2); ctx.lineTo(-1, 3.4); ctx.lineTo(1, 2.2); ctx.lineTo(3.5, 3.2); ctx.stroke();
+              ctx.restore();
+            }
+
+            // Rising spectral teal (#2DD4BF) & warm candle-gold (#FBBF24) witchfire sparks
+            if (motes.length < 56 && Math.random() < 0.28) {
+              const ep = samplePoly(poly, Math.random());
+              motes.push({
+                x: ep[0] + (Math.random() - 0.5) * 6,
+                y: ep[1] + (Math.random() - 0.5) * 6,
+                vx: (Math.random() - 0.5) * 0.65,
+                vy: -0.6 - Math.random() * 1.1,
+                life: 1,
+                col: Math.random() < 0.45 ? '#2dd4bf' : (Math.random() < 0.6 ? '#ff6b00' : '#fbbf24'),
+                r: 1.5 + Math.random() * 1.6,
+                droplet: true,
+                swayPhase: Math.random() * Math.PI * 2
+              });
+            }
+          }
         }
 
-        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && motes.length < 55 && Math.random() < 0.34) {
+        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && m !== 'bewitching-mf' && motes.length < 55 && Math.random() < 0.34) {
           motes.push({
             x: head[0] + (Math.random() - 0.5) * 4,
             y: head[1] + (Math.random() - 0.5) * 4,
