@@ -2480,6 +2480,7 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
     body.fx-bewitching-mf .bg-splash,
     body.fx-arcana-duo .bg-splash,
     body.fx-arcanist-zoe .bg-splash,
+    body.fx-rain-shepherd-milio .bg-splash,
     body.fx-zaun-lab .bg-splash,
     body.fx-crime-city .bg-splash,
     body.fx-prestige-rose .bg-splash,
@@ -2767,6 +2768,7 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
         'bewitching-mf': 'embers',
         'arcana-duo': 'feathers',
         'arcanist-zoe': 'stars',
+        'rain-shepherd-milio': 'bubbles',
         'zaun-lab': 'bubbles',
         'crime-city': 'cards',
         'prestige-rose': 'petals',
@@ -4401,6 +4403,28 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
           }
           spawnBubbles();
           drawBubbles();
+        } else if (activeEffect === 'rain-shepherd-milio') {
+          if (customVideo) {
+            customVideo.src = '/api/theme-asset/milio-rain-shepherd-transition.mp4?t=' + Date.now();
+            customVideo.muted = true;
+            customVideo.load();
+            customVideo.currentTime = 0;
+            customVideo.style.display = 'block';
+            customVideo.onended = () => resetCustomMedia();
+            customVideo.onerror = () => {
+              resetCustomMedia();
+              spawnBubbles();
+              drawBubbles();
+            };
+            customVideo.play().catch(() => {});
+            timer = setTimeout(() => {
+              stage.classList.remove('playing');
+              resetCustomMedia();
+            }, 2400);
+            return;
+          }
+          spawnBubbles();
+          drawBubbles();
         } else if (activeEffect === 'final-boss') {
           if (customVideo) {
             customVideo.src = '/api/theme-asset/veigar-final-boss-transition.mp4?t=' + Date.now();
@@ -4841,6 +4865,7 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
     /* Arcana Xayah & Rakan: Art-Deco Tarot Gold & Crimson */
     body.champ-fx-arcana-duo .ab-svg { filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.75)) drop-shadow(0 0 6px rgba(220, 38, 38, 0.65)); }
     body.champ-fx-arcanist-zoe .ab-svg { filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.78)) drop-shadow(0 0 6px rgba(250, 204, 21, 0.65)); }
+    body.champ-fx-rain-shepherd-milio .ab-svg { filter: drop-shadow(0 0 12px rgba(45, 212, 191, 0.72)) drop-shadow(0 0 6px rgba(125, 211, 252, 0.65)); }
     .ab-viktor-arc-a { animation: abViktorArcA 1.15s steps(3, end) infinite; }
     .ab-viktor-arc-b { animation: abViktorArcB 1.45s steps(3, end) infinite; }
     @keyframes abViktorArcA {
@@ -7735,6 +7760,85 @@ body.champ-fx-blossom-springs .goal-fill,
 body.champ-fx-blossom-springs .sp-prog-fill,
 body.champ-fx-blossom-springs .val-rr-fill { background: linear-gradient(90deg, #5eead4, #fb7185, #fde68a) !important; }
 
+body.champ-fx-rain-shepherd-milio .msg-row {
+  background:
+    linear-gradient(90deg, rgba(45, 212, 191, 0.14), rgba(250, 204, 21, 0.08) 65%, transparent),
+    linear-gradient(135deg, #0c1615, #162624) !important;
+  border: 1.5px solid rgba(45, 212, 191, 0.7) !important;
+  border-left: 4px solid #facc15 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 0 16px rgba(45, 212, 191, 0.2), inset 0 0 10px rgba(22, 38, 36, 0.5) !important;
+}
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.map-cover' && s !== '.cover').map((s) => `body.champ-fx-rain-shepherd-milio ${s}`).join(',\n')} {
+  background:
+    radial-gradient(circle at 12% 16%, rgba(45, 212, 191, 0.2), transparent 46%),
+    radial-gradient(circle at 88% 84%, rgba(250, 204, 21, 0.16), transparent 46%),
+    linear-gradient(145deg, rgba(12, 22, 21, 0.97), rgba(22, 38, 36, 0.98)) !important;
+  border: 2px solid #2dd4bf !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.68), 0 0 22px rgba(45, 212, 191, 0.24), inset 0 0 0 3px rgba(12, 22, 21, 0.88), inset 0 0 0 4px rgba(16, 185, 129, 0.45) !important;
+}
+/* Modul 2: Ultra-thin 3px Pond Emerald & Moss Minimap Frame (unobstructed interior) */
+body.champ-fx-rain-shepherd-milio .map-cover,
+body.champ-fx-rain-shepherd-milio .cover {
+  background: linear-gradient(155deg, rgba(12, 22, 21, 0.94), rgba(22, 38, 36, 0.96)) !important;
+  border: 2.5px solid #10b981 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 10px rgba(45, 212, 191, 0.3) !important;
+}
+/* Modul 4: Cozy Rainforest Slate Alert Plaque with Fuemigo Raincoat Badge left & Raindrop Sparkles right */
+body.champ-fx-rain-shepherd-milio .alert-card.visible {
+  border: 2px solid #2dd4bf !important;
+  border-radius: 16px !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 24px rgba(45, 212, 191, 0.36), inset 0 0 0 3px #0c1615, inset 0 0 0 4.5px rgba(250, 204, 21, 0.55) !important;
+}
+body.champ-fx-rain-shepherd-milio .alert-card.visible::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M5 17 A9 9 0 0 1 23 17 Z' fill='%23facc15' stroke='%23f0fdfa' stroke-width='1.2'/%3E%3Ccircle cx='14' cy='18' r='6.5' fill='%23162624' stroke='%232dd4bf' stroke-width='1.3'/%3E%3Ccircle cx='11.5' cy='17.5' r='1.3' fill='%23facc15'/%3E%3Ccircle cx='16.5' cy='17.5' r='1.3' fill='%23facc15'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9;
+}
+body.champ-fx-rain-shepherd-milio .alert-card.visible::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 C12 3 18 11 18 15 A6 6 0 1 1 6 15 C6 11 12 3 12 3 Z' fill='%237dd3fc' stroke='%23f0fdfa' stroke-width='1.1'/%3E%3Ccircle cx='10' cy='14' r='1.5' fill='%23ffffff'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9;
+}
+body.champ-fx-rain-shepherd-milio .gs-title,
+body.champ-fx-rain-shepherd-milio .gs-champ-name,
+body.champ-fx-rain-shepherd-milio .lb-rank,
+body.champ-fx-rain-shepherd-milio .sp-title,
+body.champ-fx-rain-shepherd-milio .goal-title,
+body.champ-fx-rain-shepherd-milio .poll-q,
+body.champ-fx-rain-shepherd-milio .gw-title,
+body.champ-fx-rain-shepherd-milio .sched-title,
+body.champ-fx-rain-shepherd-milio .al-author,
+body.champ-fx-rain-shepherd-milio .lt-topic,
+body.champ-fx-rain-shepherd-milio .qna-author,
+body.champ-fx-rain-shepherd-milio .tron-topic,
+body.champ-fx-rain-shepherd-milio .val-rank-name { color: #f0fdfa !important; text-shadow: 0 0 10px rgba(45, 212, 191, 0.72), 0 0 8px rgba(250, 204, 21, 0.45) !important; }
+body.champ-fx-rain-shepherd-milio .gs-lp-fill,
+body.champ-fx-rain-shepherd-milio .lb-lp-fill,
+body.champ-fx-rain-shepherd-milio .goal-fill,
+body.champ-fx-rain-shepherd-milio .sp-prog-fill,
+body.champ-fx-rain-shepherd-milio .val-rr-fill { background: linear-gradient(90deg, #10b981, #2dd4bf, #7dd3fc, #facc15) !important; }
+
 @keyframes zoeRuneSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
@@ -9427,7 +9531,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
   }
   function applyChampPack(pack){
     const r = document.documentElement;
-    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-true-damage-ekko', 'champ-fx-bewitching-mf', 'champ-fx-arcana-duo', 'champ-fx-arcanist-zoe', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
+    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-true-damage-ekko', 'champ-fx-bewitching-mf', 'champ-fx-arcana-duo', 'champ-fx-arcanist-zoe', 'champ-fx-rain-shepherd-milio', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
     r.style.removeProperty('--ct-skin-splash');
     if (!pack || !pack.id) return;
     document.body.classList.add('champ-pack-active');
@@ -9462,7 +9566,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
     }
     syncViktorLightning(Boolean(pack && pack.effect === 'creator-viktor'));
     syncAkaliEdgeFx(Boolean(pack && pack.effect === 'kda-firestarter'));
-    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'rain-shepherd-milio', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
     syncSignatureEdgeFx(pack && sigFx.indexOf(pack.effect) >= 0 ? pack.effect : '');
   }
 
@@ -10993,9 +11097,82 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
               });
             }
           }
+        } else if (m === 'rain-shepherd-milio') {
+          // Rain Shepherd Milio Cozy Rainforest Pond (#0C1615 / #2DD4BF / #10B981 / #FACC15 / #7DD3FC / #162624):
+          // Minimap: ultra-thin 3px pond-emerald border with 4 waterdrop corners + subtle yellow lantern marker at top-center (interior 100% free!)
+          // Cards/Webcam: overlapping Lily Pad leaf with sparkling raindrops top-left, warm Fuemigo rainhat/lantern & concentric ripples bottom-right!
+          if (poly._thin && poly.length === 5) {
+            const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+            for (let c = 0; c < 4; c++) {
+              const pt = poly[c], dx = dirs[c][0], dy = dirs[c][1];
+              ctx.globalAlpha = 0.94;
+              ctx.strokeStyle = '#10b981';
+              ctx.lineWidth = 2.0;
+              ctx.beginPath();
+              ctx.moveTo(pt[0] + dx * 15, pt[1]); ctx.lineTo(pt[0], pt[1]); ctx.lineTo(pt[0], pt[1] + dy * 15);
+              ctx.stroke();
+              // Sparkling raindrop corner bead
+              ctx.fillStyle = '#7dd3fc';
+              ctx.beginPath(); ctx.arc(pt[0], pt[1], 3.0, 0, Math.PI * 2); ctx.fill();
+            }
+            // Top-center warm golden lantern marker
+            const cx = (poly[0][0] + poly[1][0]) * 0.5;
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.arc(cx, poly[0][1], 4.0, 0, Math.PI * 2); ctx.fill();
+          } else {
+            // Cozy emerald-cyan & warm lantern water-ripple ribbons
+            head = drawBatchedRibbon(ctx, poly, ph * 0.72, 0.25, '#2dd4bf', '#7dd3fc', 2.0, 1.4, 7, now);
+            drawBatchedRibbon(ctx, poly, -ph * 0.65 + 0.5, 0.2, '#facc15', '#10b981', 1.7, 1.2, 7, now);
+
+            if (poly.length === 5) {
+              // Modul 1 — Top-Left: Overlapping Lily Pad Leaf with Sparkling Raindrops
+              const tl = poly[0];
+              ctx.save();
+              ctx.translate(tl[0] + 7, tl[1] + 7);
+              ctx.globalAlpha = 0.95;
+              ctx.fillStyle = '#162624'; ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 11.5, 0.35, Math.PI * 2 - 0.35); ctx.closePath();
+              ctx.fill(); ctx.stroke();
+              // Sparkling cyan raindrops on leaf
+              ctx.fillStyle = '#7dd3fc';
+              ctx.beginPath(); ctx.arc(-4, -3, 2.0, 0, Math.PI * 2); ctx.arc(2, 4, 1.6, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+
+              // Modul 1 — Bottom-Right: Warm Fuemigo Rainhat Lantern + Concentric Water Ripples
+              const br = poly[2];
+              ctx.save();
+              ctx.translate(br[0] - 9, br[1] - 9);
+              const rip = (now * 0.001) % 1;
+              ctx.globalAlpha = (1 - rip) * 0.7;
+              ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.3;
+              ctx.beginPath(); ctx.arc(0, 0, 7 + rip * 11, 0, Math.PI * 2); ctx.stroke();
+              ctx.globalAlpha = 0.96;
+              ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#f0fdfa'; ctx.lineWidth = 1.1;
+              ctx.beginPath(); ctx.arc(0, 1, 7.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#0c1615';
+              ctx.beginPath(); ctx.arc(-2.2, 2.2, 1.1, 0, Math.PI * 2); ctx.arc(2.2, 2.2, 1.1, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+
+            // Gentle falling raindrops & warm rising lantern motes
+            if (motes.length < 52 && Math.random() < 0.24) {
+              const rp = samplePoly(poly, Math.random());
+              const isDrop = Math.random() < 0.52;
+              motes.push({
+                x: rp[0] + (Math.random() - 0.5) * 6,
+                y: rp[1] + (Math.random() - 0.5) * 6,
+                vx: isDrop ? -0.45 : (Math.random() - 0.5) * 0.4,
+                vy: isDrop ? (1.4 + Math.random() * 1.1) : (-0.55 - Math.random() * 0.7),
+                life: 1,
+                col: isDrop ? '#7dd3fc' : (Math.random() < 0.55 ? '#facc15' : '#2dd4bf'),
+                r: isDrop ? 1.4 : (1.7 + Math.random() * 1.4),
+                rain: isDrop
+              });
+            }
+          }
         }
 
-        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && m !== 'bewitching-mf' && m !== 'arcana-duo' && m !== 'arcanist-zoe' && motes.length < 55 && Math.random() < 0.34) {
+        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && m !== 'bewitching-mf' && m !== 'arcana-duo' && m !== 'arcanist-zoe' && m !== 'rain-shepherd-milio' && motes.length < 55 && Math.random() < 0.34) {
           motes.push({
             x: head[0] + (Math.random() - 0.5) * 4,
             y: head[1] + (Math.random() - 0.5) * 4,

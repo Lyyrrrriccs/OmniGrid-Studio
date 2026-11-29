@@ -1,0 +1,24 @@
+{
+  "id": "milio-rain-shepherd",
+  "name": "Milio — Rain Shepherd (Cozy Pond)",
+  "icon": "🐸",
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "description": "Cozy Ghibli-inspired Rainforest Pond HUD (#0C1615 / #2DD4BF / #10B981 / #FACC15 / #7DD3FC) with lily pad & raindrops top-left, glowing Fuemigo rainhat lantern & water ripples bottom-right, 3px raindrop minimap with top lantern, Fuemigo badge alerts & 60fps Cozy Healing Wave transition.",
+  "championMatch": ["milio"],
+  "skinArt": {
+    "championId": "Milio",
+    "skinQuery": "Rain Shepherd",
+    "skinNum": 11
+  },
+  "colors": {
+    "primary": "#2dd4bf",
+    "secondary": "#facc15",
+    "tertiary": "#7dd3fc",
+    "bgStart": "rgba(12, 22, 21, 0.97)",
+    "bgEnd": "rgba(22, 38, 36, 0.98)",
+    "text": "#f0fdfa"
+  },
+  "effect": "rain-shepherd-milio",
+  "mapCoverBadge": "RAIN SHEPHERD // COZY CAMPFIRE 🐸"
+}
