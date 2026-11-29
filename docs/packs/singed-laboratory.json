@@ -3,10 +3,10 @@
   "name": "Singed — Mad Scientist Laboratory",
   "icon": "🧪",
   "championMatch": ["singed"],
-  "version": "1.0.0",
+  "version": "2.0.0",
   "author": "OmniGrid Studio",
   "effect": "zaun-lab",
-  "description": "Mad Scientist Singed radioactive green, high-voltage Tesla cyan & hazard amber with gently animated lab frames and /singed-transition.",
+  "description": "Mad Scientist Singed glass alchemy tubes with flowing radioactive green & cyan liquid, drifting micro-bubbles, metal corner couplings & /singed-transition.",
   "colors": {
     "primary": "#76ff03",
     "secondary": "#00e5ff",

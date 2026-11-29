@@ -166,7 +166,8 @@
       'revenant-reign': 'viego-revenant-reign-transition.mp4',
       'dj-sona': 'dj-sona-transition.mp4',
       'final-boss': 'veigar-final-boss-transition.mp4',
-      'creator-viktor': 'viktor-creator-transition.mp4'
+      'creator-viktor': 'viktor-creator-transition.mp4',
+      'withered-rose-zeri': 'zeri-withered-rose-transition.mp4'
     };
     if (videoClips[fx] && vid) {
       vid.src = './assets/' + videoClips[fx] + '?t=' + Date.now();
