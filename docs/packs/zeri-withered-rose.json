@@ -1,0 +1,27 @@
+{
+  "id": "zeri-withered-rose",
+  "name": "Zeri — Withered Rose",
+  "icon": "⚡",
+  "championMatch": [
+    "zeri"
+  ],
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "effect": "withered-rose-zeri",
+  "description": "Withered Rose Zeri gothic cobalt-blue & electric-white fractal lightning borders, drifting indigo rose petals & 60fps cel-shaded Lightning Crash Ultimate transition.",
+  "colors": {
+    "primary": "#38bdf8",
+    "secondary": "#2563eb",
+    "tertiary": "#e0f2fe",
+    "bgStart": "rgba(7, 10, 24, 0.96)",
+    "bgEnd": "rgba(11, 16, 38, 0.97)",
+    "text": "#f0f9ff",
+    "muted": "#93c5fd"
+  },
+  "mapCoverBadge": "WITHERED ROSE // LIGHTNING CRASH ⚡",
+  "skinArt": {
+    "championId": "Zeri",
+    "skinQuery": "Withered Rose",
+    "skinNum": 1
+  }
+}
