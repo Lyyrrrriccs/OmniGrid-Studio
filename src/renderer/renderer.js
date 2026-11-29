@@ -3870,6 +3870,8 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
     };
   };
 
+  const tClip = (k, vars) => (typeof window.tDyn === 'function' ? window.tDyn(k, vars) : k);
+
   btnPickMusic?.addEventListener('click', async () => {
     const res = await window.omnichat.clipStudioPickAsset?.('music');
     if (!res?.ok) return;
@@ -3879,7 +3881,7 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
   });
   btnClearMusic?.addEventListener('click', () => {
     selectedMusicPath = '';
-    if (lblMusicName) { lblMusicName.textContent = 'Keine Musik'; lblMusicName.title = ''; }
+    if (lblMusicName) { lblMusicName.textContent = tClip('clipNoMusic'); lblMusicName.title = ''; }
     btnClearMusic?.classList.add('hidden');
   });
 
@@ -3892,7 +3894,7 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
   });
   btnClearSub?.addEventListener('click', () => {
     selectedSubPath = '';
-    if (lblSubName) { lblSubName.textContent = 'Keine Untertitel'; lblSubName.title = ''; }
+    if (lblSubName) { lblSubName.textContent = tClip('clipNoSub'); lblSubName.title = ''; }
     btnClearSub?.classList.add('hidden');
   });
 
@@ -3912,11 +3914,11 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
       if (btnReveal) btnReveal.classList.remove('hidden');
       if (statusEl) {
         statusEl.style.color = '#4ade80';
-        statusEl.textContent = `🖼️ Thumbnail gespeichert: ${res.fileName}`;
+        statusEl.textContent = tClip('clipThumbSaved', { file: res.fileName });
       }
     } else if (statusEl) {
       statusEl.style.color = '#f87171';
-      statusEl.textContent = `❌ ${res?.error || 'Thumbnail fehlgeschlagen.'}`;
+      statusEl.textContent = `❌ ${res?.error || tClip('clipThumbFailed')}`;
     }
   });
 
@@ -3949,7 +3951,7 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
   function updateRangeDurationLabel() {
     const s = Math.max(0, parseFloat(numClipStart?.value || '0') || 0);
     const e = Math.max(s + 0.5, parseFloat(numClipEnd?.value || '30') || 30);
-    if (clipRangeDur) clipRangeDur.textContent = `Dauer: ${(e - s).toFixed(1)}s`;
+    if (clipRangeDur) clipRangeDur.textContent = tClip('clipDuration', { sec: (e - s).toFixed(1) });
     if (rngClipStart) rngClipStart.value = String(s);
     if (rngClipEnd) rngClipEnd.value = String(e);
     if (clipTimelineSel) {
@@ -3992,17 +3994,22 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
     }
   }
 
+  let lastListRes = null;
   function renderReplays(res) {
     if (!res) return;
+    lastListRes = res;
     if (dirLabel) {
-      const ff = res.hasFfmpeg ? 'ffmpeg bereit' : '⚠️ ffmpeg fehlt';
-      dirLabel.textContent = `Ordner: ${res.dir || '—'} (${ff})`;
+      const ff = res.hasFfmpeg ? tClip('clipFfmpegReady') : tClip('clipFfmpegMissing');
+      dirLabel.textContent = tClip('clipFolderStatus', { dir: res.dir || '—', ff });
     }
     if (!listEl) return;
     listEl.innerHTML = '';
     const files = res.files || [];
     if (files.length === 0) {
-      listEl.innerHTML = '<span style="color:#94a3b8;">Keine Videos (.mp4/.mkv/.mov) gefunden. Wähle oben deinen OBS-Aufnahmeordner.</span>';
+      const emptyEl = document.createElement('span');
+      emptyEl.style.color = '#94a3b8';
+      emptyEl.textContent = tClip('clipNoVideos');
+      listEl.appendChild(emptyEl);
       return;
     }
     files.forEach((f) => {
@@ -4028,7 +4035,7 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
         setSelectedClip(f.path, f.name);
         if (statusEl) {
           statusEl.style.color = '#94a3b8';
-          statusEl.textContent = `Ausgewählt: ${f.name}`;
+          statusEl.textContent = tClip('clipSelected', { name: f.name });
         }
         renderReplays(res);
       };
@@ -4037,7 +4044,7 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
       btnYt.className = 'btn-sm';
       btnYt.style.padding = '6px 6px';
       btnYt.style.fontSize = '11px';
-      btnYt.title = 'Direkt auf YouTube hochladen (Privat-Entwurf, benötigt YouTube OAuth2)';
+      btnYt.title = tClip('clipYtTitle');
       btnYt.textContent = '▶️ YT';
       btnYt.onclick = async (e) => {
         e.stopPropagation();
@@ -4045,7 +4052,7 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
         btnYt.textContent = '⏳';
         if (statusEl) {
           statusEl.style.color = '#38bdf8';
-          statusEl.textContent = `⏳ Lade "${f.name}" auf YouTube hoch...`;
+          statusEl.textContent = tClip('clipYtUploading', { name: f.name });
         }
         const title = f.name.replace(/\.[^.]+$/, '');
         const upRes = await window.omnichat.clipStudioUploadYoutube({
@@ -4059,11 +4066,11 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
           try { navigator.clipboard.writeText(upRes.url); } catch (err) {}
           if (statusEl) {
             statusEl.style.color = '#4ade80';
-            statusEl.textContent = `✅ YouTube Upload fertig (Privat): ${upRes.url} (kopiert)`;
+            statusEl.textContent = tClip('clipYtDone', { url: upRes.url });
           }
         } else if (statusEl) {
           statusEl.style.color = '#f87171';
-          statusEl.textContent = `❌ ${upRes?.error || 'YouTube Upload fehlgeschlagen.'}`;
+          statusEl.textContent = `❌ ${upRes?.error || tClip('clipYtFailed')}`;
         }
       };
 
@@ -4071,14 +4078,14 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
       btnTt.className = 'btn-sm';
       btnTt.style.padding = '6px 6px';
       btnTt.style.fontSize = '11px';
-      btnTt.title = 'TikTok Upload-Seite öffnen & Datei im Ordner markieren';
+      btnTt.title = tClip('clipTtTitle');
       btnTt.textContent = '🎵 TT';
       btnTt.onclick = async (e) => {
         e.stopPropagation();
         await window.omnichat.clipStudioUploadTiktok(f.path);
         if (statusEl) {
           statusEl.style.color = '#38bdf8';
-          statusEl.textContent = `🎵 TikTok Upload geöffnet — ziehe "${f.name}" einfach ins Browserfenster.`;
+          statusEl.textContent = tClip('clipTtOpened', { name: f.name });
         }
       };
 
@@ -4110,7 +4117,7 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
     setSelectedClip(picked.filePath, picked.fileName);
     if (statusEl) {
       statusEl.style.color = '#4ade80';
-      statusEl.textContent = `🎬 Datei geöffnet: ${picked.fileName}`;
+      statusEl.textContent = tClip('clipFileOpened', { file: picked.fileName });
     }
   });
   document.getElementById('btnClipPickDir')?.addEventListener('click', async () => {
@@ -4135,18 +4142,18 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
       setSelectedClip(res.newPath, res.name);
       if (statusEl) {
         statusEl.style.color = '#4ade80';
-        statusEl.textContent = `✅ Umbenannt zu: ${res.name}`;
+        statusEl.textContent = tClip('clipRenamed', { name: res.name });
       }
       refreshList();
     } else if (statusEl) {
       statusEl.style.color = '#f87171';
-      statusEl.textContent = `❌ ${res?.error || 'Umbenennen fehlgeschlagen.'}`;
+      statusEl.textContent = `❌ ${res?.error || tClip('clipRenameFailed')}`;
     }
   });
 
   btnDelete?.addEventListener('click', async () => {
     if (!selectedPath) return;
-    const ok = confirm('Diesen Clip wirklich in den Papierkorb verschieben?');
+    const ok = confirm(tClip('clipDeleteConfirm'));
     if (!ok) return;
     const pathToTrash = selectedPath;
     setSelectedClip('', '');
@@ -4154,12 +4161,12 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
     if (res?.ok) {
       if (statusEl) {
         statusEl.style.color = '#4ade80';
-        statusEl.textContent = '🗑️ Clip in den Papierkorb verschoben.';
+        statusEl.textContent = tClip('clipDeleted');
       }
       refreshList();
     } else if (statusEl) {
       statusEl.style.color = '#f87171';
-      statusEl.textContent = `❌ ${res?.error || 'Löschen fehlgeschlagen.'}`;
+      statusEl.textContent = `❌ ${res?.error || tClip('clipDeleteFailed')}`;
     }
   });
 
@@ -4237,16 +4244,14 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
     if (!selectedPath) return;
     const isShort = mode === 'short';
     const activeBtn = isShort ? btnExport : btnTrimOrig;
-    const defaultLabel = isShort ? '📱 9:16 Short exportieren' : '✂️ 16:9 exportieren';
+    const defaultLabel = isShort ? tClip('clipExportShortBtn') : tClip('clipExportTrimBtn');
     if (btnExport) btnExport.disabled = true;
     if (btnTrimOrig) btnTrimOrig.disabled = true;
-    if (activeBtn) activeBtn.textContent = isShort ? '⏳ Rendere 9:16...' : '⏳ Schneide 16:9...';
+    if (activeBtn) activeBtn.textContent = isShort ? tClip('clipRenderingShort') : tClip('clipRenderingTrim');
     if (btnReveal) btnReveal.classList.add('hidden');
     if (statusEl) {
       statusEl.style.color = '#38bdf8';
-      statusEl.textContent = isShort
-        ? '⏳ ffmpeg rendert 1080×1920 Short... (bitte kurz warten)'
-        : '⏳ ffmpeg schneidet 16:9 Clip... (bitte kurz warten)';
+      statusEl.textContent = isShort ? tClip('clipFfmpegShort') : tClip('clipFfmpegTrim');
     }
 
     const startSec = Math.max(0, parseFloat(numClipStart?.value || '0') || 0);
@@ -4267,14 +4272,21 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
       if (btnReveal) btnReveal.classList.remove('hidden');
       if (statusEl) {
         statusEl.style.color = '#4ade80';
-        statusEl.textContent = `✅ Fertig: ${res.outPath}`;
+        statusEl.textContent = tClip('clipExportDone', { path: res.outPath });
       }
       refreshList();
     } else if (statusEl) {
       statusEl.style.color = '#f87171';
-      statusEl.textContent = `❌ ${res?.error || 'Export fehlgeschlagen.'}`;
+      statusEl.textContent = `❌ ${res?.error || tClip('clipExportFailed')}`;
     }
   }
+
+  window.refreshClipStudioMainI18n = () => {
+    updateRangeDurationLabel();
+    if (!selectedMusicPath && lblMusicName) lblMusicName.textContent = tClip('clipNoMusic');
+    if (!selectedSubPath && lblSubName) lblSubName.textContent = tClip('clipNoSub');
+    if (lastListRes) renderReplays(lastListRes);
+  };
 
   btnExport?.addEventListener('click', () => runClipExport('short'));
   btnTrimOrig?.addEventListener('click', () => runClipExport('trim'));
@@ -8946,6 +8958,8 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
     if (typeof updateObsWsUI === 'function' && window.__latestObsWsState) {
       updateObsWsUI(window.__latestObsWsState);
     }
+    if (typeof window.refreshClipStudioMainI18n === 'function') window.refreshClipStudioMainI18n();
+    if (typeof window.refreshClipMarkersI18n === 'function') window.refreshClipMarkersI18n();
   }
 
   selLang?.addEventListener('change', async () => {
@@ -10278,10 +10292,11 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
     }
 
     listEl.innerHTML = '';
+    const tM = (k, vars) => (typeof window.tDyn === 'function' ? window.tDyn(k, vars) : k);
     if (!markers.length) {
       const hint = document.createElement('div');
       hint.style.color = '#64748b';
-      hint.textContent = 'Noch keine Marker gesetzt – spiele das Video ab und klicke „🚩 Marker jetzt“ oder „➕ Auswahl merken“.';
+      hint.textContent = tM('clipNoMarkers');
       listEl.appendChild(hint);
       return;
     }
@@ -10314,17 +10329,18 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
         return b;
       };
 
-      const btnPlay = mkBtn('▶', 'Segment anspringen & abspielen', () => {
+      const btnPlay = mkBtn('▶', tM('clipSegPlayTitle'), () => {
         applyRangeToControls(m.start, m.end);
         document.getElementById('btnClipPlayRange')?.click();
       });
-      const btnLoad = mkBtn('📍', 'In Timeline-Regler laden', () => applyRangeToControls(m.start, m.end));
-      const btnDel = mkBtn('🗑️', 'Marker entfernen', () => { markers.splice(idx, 1); renderMarkers(); });
+      const btnLoad = mkBtn('📍', tM('clipSegLoadTitle'), () => applyRangeToControls(m.start, m.end));
+      const btnDel = mkBtn('🗑️', tM('clipSegDelTitle'), () => { markers.splice(idx, 1); renderMarkers(); });
 
       row.append(idxEl, lblInp, timeEl, btnPlay, btnLoad, btnDel);
       listEl.appendChild(row);
     });
   };
+  window.refreshClipMarkersI18n = renderMarkers;
 
   videoEl.addEventListener('loadedmetadata', () => {
     const src = videoEl.getAttribute('src') || '';
@@ -10359,6 +10375,7 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
   });
 
   const exportAllMarkers = async (mode) => {
+    const tM = (k, vars) => (typeof window.tDyn === 'function' ? window.tDyn(k, vars) : k);
     const filePath = getActiveFilePath();
     if (!filePath || !markers.length) return;
     if (btnExpAll) btnExpAll.disabled = true;
@@ -10368,7 +10385,7 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
       const m = markers[i];
       if (statusEl) {
         statusEl.style.color = '#38bdf8';
-        statusEl.textContent = `⏳ Exportiere Marker ${i + 1}/${markers.length} (${m.label})...`;
+        statusEl.textContent = tM('clipExportingMarker', { idx: i + 1, total: markers.length, label: m.label });
       }
       const proOpts = typeof window.getClipStudioProOptions === 'function'
         ? window.getClipStudioProOptions(mode === 'short')
@@ -10392,13 +10409,14 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
     }
     if (statusEl) {
       statusEl.style.color = okCount > 0 ? '#4ade80' : '#f87171';
-      statusEl.textContent = `✅ ${okCount}/${markers.length} Marker erfolgreich exportiert!`;
+      statusEl.textContent = tM('clipMarkersExported', { ok: okCount, total: markers.length });
     }
     document.getElementById('btnClipRefresh')?.click();
     renderMarkers();
   };
 
   const exportMontage = async (isVertical) => {
+    const tM = (k, vars) => (typeof window.tDyn === 'function' ? window.tDyn(k, vars) : k);
     const filePath = getActiveFilePath();
     if (!filePath || markers.length < 2) return;
     if (btnMontage169) btnMontage169.disabled = true;
@@ -10406,7 +10424,7 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
     const proOpts = typeof window.getClipStudioProOptions === 'function' ? window.getClipStudioProOptions(isVertical) : {};
     if (statusEl) {
       statusEl.style.color = '#38bdf8';
-      statusEl.textContent = `⏳ Rendere Highlight-Montage (${markers.length} Segmente, ${isVertical ? '9:16' : '16:9'}) mit Crossfades...`;
+      statusEl.textContent = tM('clipRenderingMontage', { count: markers.length, aspect: isVertical ? '9:16' : '16:9' });
     }
     const res = await window.omnichat.clipStudioMontage?.({
       inputPath: filePath,
@@ -10420,10 +10438,10 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
     if (statusEl) {
       if (res?.ok) {
         statusEl.style.color = '#4ade80';
-        statusEl.textContent = `🎞️ Highlight-Montage fertig: ${res.fileName}`;
+        statusEl.textContent = tM('clipMontageDone', { file: res.fileName });
       } else {
         statusEl.style.color = '#f87171';
-        statusEl.textContent = `❌ ${res?.error || 'Highlight-Montage fehlgeschlagen.'}`;
+        statusEl.textContent = `❌ ${res?.error || tM('clipMontageFailed')}`;
       }
     }
     document.getElementById('btnClipRefresh')?.click();
