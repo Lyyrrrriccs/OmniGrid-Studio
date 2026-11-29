@@ -651,6 +651,12 @@
     #stage.champ-fx-zaun-lab .pv-ab-fx-lab { display: block; }
     #stage.champ-fx-final-boss .pv-ab-fx-finalboss { display: block; }
     #stage.champ-fx-creator-viktor .pv-ab-fx-viktor { display: block; }
+    #stage.champ-fx-kda-all-out .pv-ab-fx-sona { display: flex; }
+    #stage.champ-fx-withered-rose-zeri :is(.gs-card, .lb-bar, .map-cover, .sp-card, .goal-wrap, .alert-card) {
+      border: 2px solid rgba(56, 189, 248, 0.8) !important;
+      border-radius: 12px !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 22px rgba(37, 99, 235, 0.35) !important;
+    }
     #stage.champ-fx-creator-viktor :is(.gs-card, .lb-bar, .map-cover, .sp-card, .goal-wrap, .alert-card) {
       position: relative;
       border: 2.5px solid #ff1e2d !important;
@@ -1155,7 +1161,7 @@
       { id: 'sona-dj', name: 'Sona — DJ Sona', icon: '🎧', effect: 'dj-sona', description: 'DJ Sona Kinetic cyan, Concussive bass crimson & Ethereal synth violet with animated audio-equalizer frames, Crescendo Bass-Drop transition & live EQ Client-Frame.', colors: { primary: '#00e5ff', secondary: '#ff2a6d', tertiary: '#c084fc', bgStart: 'rgba(6, 10, 24, 0.96)', bgEnd: 'rgba(12, 6, 26, 0.97)', text: '#f0f9ff' }, mapCoverBadge: 'DJ SONA // DROP THE BEAT 🎧' },
       { id: 'katarina-prestige-black-rose', name: 'Katarina — Prestige Masque of the Black Rose', icon: '🗡️', effect: 'prestige-rose', description: 'Prestige champagne gold, Noxian velvet crimson & platinum daggers with Death Lotus blade-and-petal transition across all OBS overlays.', colors: { primary: '#f5d061', secondary: '#e11d48', tertiary: '#e2e8f0', bgStart: 'rgba(16, 6, 12, 0.97)', bgEnd: 'rgba(8, 5, 11, 0.98)', text: '#fff8eb' }, mapCoverBadge: 'BLACK ROSE // DEATH LOTUS 🗡️' },
       { id: 'twistedfate-crime-city-nightmare', name: 'Twisted Fate — Crime City Nightmare', icon: '🃏', effect: 'crime-city', description: 'Noir Crime City crimson, eldritch nightmare violet & Pick-a-Card gold with animated Art-Deco frames across all OBS overlays.', colors: { primary: '#e11d48', secondary: '#a855f7', tertiary: '#facc15', bgStart: 'rgba(11, 6, 14, 0.97)', bgEnd: 'rgba(6, 5, 10, 0.98)', text: '#faf5ff' }, mapCoverBadge: 'CRIME CITY // PICK A CARD 🃏' },
-      { id: 'singed-laboratory', name: 'Singed — Mad Scientist Laboratory', icon: '🧪', effect: 'zaun-lab', description: 'Mad Scientist Singed radioactive green, high-voltage Tesla cyan & hazard amber with gently animated lab frames and /singed-transition.', colors: { primary: '#76ff03', secondary: '#00e5ff', tertiary: '#facc15', bgStart: 'rgba(7, 16, 18, 0.96)', bgEnd: 'rgba(5, 11, 16, 0.97)', text: '#f0fdf4' }, mapCoverBadge: 'MAD SCIENTIST // LAB EXPERIMENT 🧪' },
+      { id: 'singed-laboratory', name: 'Singed — Mad Scientist Laboratory', icon: '🧪', effect: 'zaun-lab', description: '3D borosilicate glass alchemy tubes with flowing radioactive green & cyan liquid, drifting bubbles, brass corner valves, rising chemtech vapor & /singed-transition.', colors: { primary: '#76ff03', secondary: '#00e5ff', tertiary: '#facc15', bgStart: 'rgba(7, 16, 18, 0.96)', bgEnd: 'rgba(5, 11, 16, 0.97)', text: '#f0fdf4' }, mapCoverBadge: 'MAD SCIENTIST // LAB EXPERIMENT 🧪' },
       { id: 'yunara-spirit-blossom-springs', name: 'Yunara — Spirit Blossom Springs', icon: '♨️', effect: 'blossom-springs', description: 'Serene onsen hot-spring aqua, warm sakura-peach petals & golden lantern mist.', colors: { primary: '#5eead4', secondary: '#fb7185', tertiary: '#fde68a', bgStart: 'rgba(10, 18, 28, 0.94)', bgEnd: 'rgba(22, 12, 26, 0.95)', text: '#fff1f2' }, mapCoverBadge: 'SPIRIT BLOSSOM SPRINGS // ONSEN ♨️' },
       { id: 'wukong-radiant', name: 'Wukong — Radiant', icon: '☁️', effect: 'radiant-cloud', description: 'Imperial golden cloud, lunar jade emerald & vermilion dragon accents.', colors: { primary: '#fbbf24', secondary: '#34d399', tertiary: '#f43f5e', bgStart: 'rgba(8, 18, 16, 0.96)', bgEnd: 'rgba(20, 13, 8, 0.97)', text: '#fefce8' }, mapCoverBadge: 'RADIANT // MONKEY KING ☁️' },
       { id: 'darius-divine-god-king', name: 'Darius — Divine God-King', icon: '🐺', effect: 'god-king', description: 'Sacred crimson wolf fury, sovereign divine gold & heavy obsidian warplate.', colors: { primary: '#ef4444', secondary: '#fbbf24', tertiary: '#fef3c7', bgStart: 'rgba(18, 6, 8, 0.97)', bgEnd: 'rgba(12, 8, 12, 0.98)', text: '#fef2f2' }, mapCoverBadge: 'GOD-KING // SOVEREIGN WOLF 🐺' },
@@ -1194,7 +1200,7 @@
       'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose',
       'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige',
       'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter',
-      'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist'
+      'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist'
     ];
 
     const SKIN_ART_MAP = {
@@ -1247,7 +1253,7 @@
       'nightbringer': 'embers', 'god-king': 'embers', 'risen-legend': 'streaks', 'kda-all-out': 'stars',
       'dark-cosmic': 'orbit', 'prestige-cosmic': 'orbit', 'black-rose': 'petals', 'spirit-blossom': 'petals',
       'blossom-springs': 'bubbles', 'ravenborn': 'feathers', 'inkshadow': 'ink', 'elementalist': 'orbs',
-      'radiant-cloud': 'orbs', 'arcane-prestige': 'diamonds', 'project-cyber': 'cyber', 'ruined-mist': 'mist', 'revenant-reign': 'mist', 'final-boss': 'cyber', 'creator-viktor': 'sparks', 'zaun-lab': 'bubbles', 'crime-city': 'cards', 'prestige-rose': 'petals', 'dj-sona': 'eq', 'arcane-fractured': 'shards', 'eve-firestarter': 'embers', 'ahri-firestarter': 'shards', 'unbound-thresh': 'mist'
+      'radiant-cloud': 'orbs', 'arcane-prestige': 'diamonds', 'project-cyber': 'cyber', 'ruined-mist': 'mist', 'revenant-reign': 'mist', 'final-boss': 'cyber', 'creator-viktor': 'sparks', 'withered-rose-zeri': 'sparks', 'zaun-lab': 'bubbles', 'crime-city': 'cards', 'prestige-rose': 'petals', 'dj-sona': 'eq', 'arcane-fractured': 'shards', 'eve-firestarter': 'embers', 'ahri-firestarter': 'shards', 'unbound-thresh': 'mist'
     };
     const csParticles = Array.from({ length: 44 }, () => ({
       x: Math.random() * 960, y: Math.random() * 540, r: 1.4 + Math.random() * 2.8,
@@ -1473,7 +1479,7 @@
       });
       syncPvViktorLightning(pack.effect === 'creator-viktor');
       syncPvAkaliEdgeFx(pack.effect === 'kda-firestarter');
-      const sigFx = ['revenant-reign', 'dj-sona', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+      const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
       syncPvSigEdgeFx(sigFx.includes(pack.effect) ? pack.effect : '');
     }
 
@@ -1555,8 +1561,8 @@
           }
         }
         ctx.clearRect(0, 0, pvSigCanvas.width, pvSigCanvas.height);
-        ctx.globalCompositeOperation = 'lighter';
         const m = pvSigMode, t = now * 0.00024;
+        ctx.globalCompositeOperation = m === 'zaun-lab' ? 'source-over' : 'lighter';
         for (let i = 0; i < cachedPolys.length; i++) {
           const poly = cachedPolys[i], ph = t + i * 0.29;
           let head = null, moteCol = '#ffffff';
@@ -1603,16 +1609,100 @@
             head = pvSigRibbon(ctx, poly, ph*1.3, 0.20, '#ff2e97', '#00f0ff', 2.5, jit, 28, now);
             pvSigRibbon(ctx, poly, -ph*1.2+0.45, 0.16, '#00f0ff', '#ffe14d', 2.0, jit*0.9, 24, now);
             moteCol = Math.random() < 0.4 ? '#00f0ff' : (Math.random() < 0.5 ? '#ff2e97' : '#ffe14d');
+          } else if (m === 'kda-all-out') {
+            head = pvSigRibbon(ctx, poly, ph*0.72, 0.24, '#67e8f9', '#ffffff', 1.8, 0, 0, now);
+            pvSigRibbon(ctx, poly, ph*0.72+0.5, 0.20, '#f472b6', '#c4b5fd', 1.5, 0, 0, now);
+            for (let g = 0; g < 3; g++) {
+              const gp = pvSamplePoly(poly, (ph*0.62 + g/3 + i*0.19) % 1);
+              const tw = Math.pow(Math.max(0, Math.sin(now*0.0045 + g*2.1 + i)), 2);
+              pvSigGlint(ctx, gp[0], gp[1], 5 + tw*8, g===0?'#ffffff':(g===1?'#67e8f9':'#f472b6'), 0.4 + tw*0.6);
+            }
+            if (motes.length < 48 && Math.random() < 0.18) {
+              const np = pvSamplePoly(poly, Math.random());
+              const nc = ['#67e8f9', '#f472b6', '#c4b5fd', '#ffffff'];
+              motes.push({ x: np[0], y: np[1], vx: (Math.random()-0.5)*0.45, vy: -0.55-Math.random()*0.7, life: 1, col: nc[Math.floor(Math.random()*4)], r: 2.2+Math.random()*1.1, note: true, doubleNote: Math.random()<0.35, sway: Math.random()*6.28 });
+            }
+          } else if (m === 'zaun-lab') {
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            const pulse = 0.82 + 0.18 * Math.sin(now * 0.0038 + i);
+            const traceTube = () => { ctx.beginPath(); ctx.moveTo(poly[0][0], poly[0][1]); for (let k=1; k<poly.length; k++) ctx.lineTo(poly[k][0], poly[k][1]); };
+            traceTube(); ctx.globalAlpha = 0.12*pulse; ctx.strokeStyle = '#76ff03'; ctx.lineWidth = 15; ctx.stroke();
+            traceTube(); ctx.globalAlpha = 0.96; ctx.strokeStyle = '#05110e'; ctx.lineWidth = 10; ctx.stroke();
+            traceTube(); ctx.globalAlpha = 0.95; ctx.strokeStyle = '#0c2d25'; ctx.lineWidth = 8; ctx.stroke();
+            traceTube(); ctx.globalAlpha = 0.88; ctx.strokeStyle = '#15803d'; ctx.lineWidth = 5.8; ctx.stroke();
+            ctx.save();
+            traceTube(); ctx.setLineDash([44, 20, 20, 24]); ctx.lineDashOffset = -(now*0.052 + i*41); ctx.globalAlpha = 0.92; ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 5.0; ctx.stroke();
+            traceTube(); ctx.setLineDash([28, 26, 14, 32]); ctx.lineDashOffset = -(now*0.074 + i*57); ctx.globalAlpha = 0.95; ctx.strokeStyle = '#76ff03'; ctx.lineWidth = 3.5; ctx.stroke();
+            traceTube(); ctx.setLineDash([16, 42, 10, 38]); ctx.lineDashOffset = -(now*0.095 + i*29); ctx.globalAlpha = 0.88; ctx.strokeStyle = '#ecfccb'; ctx.lineWidth = 1.8; ctx.stroke();
+            traceTube(); ctx.setLineDash([14, 70]); ctx.lineDashOffset = -(now*0.064 + i*19 + 30); ctx.globalAlpha = 0.82; ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 2.0; ctx.stroke();
+            ctx.restore();
+            for (let b = 0; b < 14; b++) {
+              const bp = pvSamplePoly(poly, (now*(0.000075+(b%4)*0.000018)+b/14+i*0.13)%1);
+              const br = 1.1 + (b%3)*0.6;
+              ctx.globalAlpha = 0.92; ctx.fillStyle = b%4===0?'#67e8f9':'#d9f99d'; ctx.beginPath(); ctx.arc(bp[0], bp[1], br, 0, Math.PI*2); ctx.fill();
+              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(bp[0]-br*0.3, bp[1]-br*0.3, br*0.38, 0, Math.PI*2); ctx.fill();
+            }
+            ctx.save(); ctx.translate(-1.6, -1.6); traceTube(); ctx.globalAlpha = 0.55; ctx.strokeStyle = '#f0fff8'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+            const jPts = poly.length === 5 ? [0,1,2,3] : [0,1,2,3,4,5,6,7,8];
+            for (let j = 0; j < jPts.length; j++) {
+              const pt = poly[jPts[j]]; if (!pt) continue;
+              ctx.globalAlpha = 0.96; ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#eab308'; ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.arc(pt[0], pt[1], 6.2, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = j%3===0?'#00e5ff':'#76ff03'; ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.4*pulse, 0, Math.PI*2); ctx.fill();
+            }
+            if (motes.length < 62 && Math.random() < 0.25) {
+              const vp = pvSamplePoly(poly, Math.random());
+              motes.push({ x: vp[0], y: vp[1], vx: (Math.random()-0.5)*0.4, vy: -0.38-Math.random()*0.5, life: 1, col: Math.random()<0.25?'#00e5ff':'#76ff03', r: 4.2+Math.random()*5, vapor: true, sway: Math.random()*6.28 });
+            }
+          } else if (m === 'withered-rose-zeri') {
+            const drawBlueBolt = (uStart, uSpan, disp, lwS) => {
+              const segs = 10, pts = [];
+              for (let s = 0; s <= segs; s++) {
+                const p0 = pvSamplePoly(poly, uStart + (uSpan*s)/segs);
+                if (s > 0 && s < segs) {
+                  const pPrev = pvSamplePoly(poly, uStart + (uSpan*(s-1))/segs);
+                  const dx = p0[0]-pPrev[0], dy = p0[1]-pPrev[1], l = Math.hypot(dx, dy) || 1;
+                  const j = (Math.random()-0.5)*disp*Math.sin((s/segs)*Math.PI);
+                  pts.push([p0[0]+(-dy/l)*j, p0[1]+(dx/l)*j]);
+                } else pts.push(p0);
+              }
+              const tr = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let k=1; k<pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]); };
+              ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+              tr(); ctx.globalAlpha = 0.22; ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 9*lwS; ctx.stroke();
+              tr(); ctx.globalAlpha = 0.65; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4*lwS; ctx.stroke();
+              tr(); ctx.globalAlpha = 0.96; ctx.strokeStyle = '#f0f9ff'; ctx.lineWidth = 1.4*lwS; ctx.stroke();
+              return pts[pts.length-1];
+            };
+            head = drawBlueBolt(ph*1.35, 0.22, 12, 1.0);
+            drawBlueBolt(-ph*1.2+0.5, 0.18, 10, 0.85);
+            if (motes.length < 55 && Math.random() < 0.14) {
+              const pp = pvSamplePoly(poly, Math.random());
+              motes.push({ x: pp[0], y: pp[1], vx: (Math.random()-0.5)*0.6, vy: -0.45-Math.random()*0.6, life: 1, col: Math.random()<0.5?'#2563eb':'#60a5fa', r: 3.2+Math.random()*1.6, petal: true, rot: Math.random()*6.28, sway: Math.random()*6.28 });
+            }
           }
-          if (head && motes.length < 55 && Math.random() < 0.34) {
+          if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && motes.length < 55 && Math.random() < 0.34) {
             motes.push({ x: head[0]+(Math.random()-0.5)*4, y: head[1]+(Math.random()-0.5)*4, vx: (Math.random()-0.5)*1.3, vy: -0.6-Math.random()*1.4, life: 1, col: moteCol, r: 1.5+Math.random()*1.7, shard: m==='ahri-firestarter'||m==='arcane-fractured'||m==='risen-legend' });
           }
         }
         for (let i = motes.length - 1; i >= 0; i--) {
-          const sp = motes[i]; sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.026;
+          const sp = motes[i];
+          if (sp.note) { sp.x += sp.vx + Math.sin(now*0.004+sp.sway)*0.35; sp.y += sp.vy; sp.life -= 0.015; }
+          else if (sp.vapor) { sp.x += sp.vx + Math.sin(now*0.0025+sp.sway)*0.45; sp.y += sp.vy; sp.r += 0.14; sp.life -= 0.014; }
+          else if (sp.petal) { sp.x += sp.vx + Math.sin(now*0.0035+sp.sway)*0.45; sp.y += sp.vy; sp.rot += 0.04; sp.life -= 0.015; }
+          else { sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.026; }
           if (sp.life <= 0) { motes.splice(i, 1); continue; }
-          ctx.globalAlpha = sp.life * 0.9; ctx.fillStyle = sp.col;
-          if (sp.shard) { ctx.beginPath(); ctx.moveTo(sp.x, sp.y-sp.r*1.5); ctx.lineTo(sp.x+sp.r, sp.y); ctx.lineTo(sp.x, sp.y+sp.r*1.5); ctx.lineTo(sp.x-sp.r, sp.y); ctx.closePath(); ctx.fill(); }
+          ctx.globalAlpha = sp.life * 0.9; ctx.fillStyle = sp.col; ctx.strokeStyle = sp.col;
+          if (sp.vapor) {
+            ctx.globalAlpha = sp.life * 0.14; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r*1.45, 0, Math.PI*2); ctx.fill();
+            ctx.globalAlpha = sp.life * 0.22; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r*0.78, 0, Math.PI*2); ctx.fill();
+          } else if (sp.petal) {
+            ctx.save(); ctx.translate(sp.x, sp.y); ctx.rotate(sp.rot); ctx.beginPath(); ctx.ellipse(0, 0, sp.r, sp.r*0.52, 0, 0, Math.PI*2); ctx.fill(); ctx.restore();
+          } else if (sp.note) {
+            const nr = sp.r; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(sp.x, sp.y, nr, nr*0.72, -0.35, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(sp.x+nr*0.8, sp.y); ctx.lineTo(sp.x+nr*0.8, sp.y-nr*3.3);
+            if (sp.doubleNote) { ctx.lineTo(sp.x+nr*3.1, sp.y-nr*3.8); ctx.lineTo(sp.x+nr*3.1, sp.y-nr*0.5); ctx.stroke(); ctx.beginPath(); ctx.ellipse(sp.x+nr*2.3, sp.y-nr*0.5, nr, nr*0.72, -0.35, 0, Math.PI*2); ctx.fill(); }
+            else { ctx.quadraticCurveTo(sp.x+nr*2.3, sp.y-nr*2.8, sp.x+nr*2.0, sp.y-nr*1.5); ctx.stroke(); }
+          } else if (sp.shard) { ctx.beginPath(); ctx.moveTo(sp.x, sp.y-sp.r*1.5); ctx.lineTo(sp.x+sp.r, sp.y); ctx.lineTo(sp.x, sp.y+sp.r*1.5); ctx.lineTo(sp.x-sp.r, sp.y); ctx.closePath(); ctx.fill(); }
           else { ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r*sp.life, 0, Math.PI*2); ctx.fill(); }
         }
         ctx.globalAlpha = 1;
@@ -1897,7 +1987,7 @@
     const initialPack = PACK_CATALOG.find((p) => p.id === initialId) || PACK_CATALOG[1];
     applyPack(initialPack);
   </script>
-  <script src="./assets/transition-preview.js?v=20261128-2"></script>
+  <script src="./assets/transition-preview.js?v=20261129-1"></script>
   <script>
     document.getElementById('btnPreviewTransition')?.addEventListener('click', () => {
       const activeId = document.querySelector('#packList .pack-item.active')?.dataset?.id || 'none';
