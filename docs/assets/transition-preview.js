@@ -171,7 +171,8 @@
       'forecast-janna': 'janna-forecast-transition.mp4',
       'arcade-hecarim': 'hecarim-arcade-transition.mp4',
       'space-groove-gwen': 'gwen-space-groove-transition.mp4',
-      'arcane-fractured': 'jinx-arcane-fractured-transition.mp4'
+      'arcane-fractured': 'jinx-arcane-fractured-transition.mp4',
+      'true-damage-ekko': 'ekko-true-damage-transition.mp4'
     };
     if (videoClips[fx] && vid) {
       vid.src = './assets/' + videoClips[fx] + '?t=' + Date.now();

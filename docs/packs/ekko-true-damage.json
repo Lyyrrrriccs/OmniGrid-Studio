@@ -1,0 +1,27 @@
+{
+  "id": "ekko-true-damage",
+  "name": "Ekko — True Damage (Chronobreak Audio)",
+  "icon": "⏱️",
+  "championMatch": [
+    "ekko"
+  ],
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "effect": "true-damage-ekko",
+  "description": "True Damage Ekko Streetwear-Tech & Hip-Hop Audio-Visualizer HUD (#0D0E12 / #39FF14 / #00E5FF / #A855F7 / #FACC15) with live music-coupled EQ bars, Z-Drive clock emblem, 12/3/6/9 clock-tick 3px minimap, REWIND // +4.0s glitch alerts & 60fps Chronobreak Rewind transition.",
+  "colors": {
+    "primary": "#39ff14",
+    "secondary": "#00e5ff",
+    "tertiary": "#a855f7",
+    "bgStart": "rgba(13, 14, 18, 0.97)",
+    "bgEnd": "rgba(16, 15, 24, 0.98)",
+    "text": "#ffffff",
+    "muted": "#86efac"
+  },
+  "mapCoverBadge": "TRUE DAMAGE // REWIND +4.0s ⏱️",
+  "skinArt": {
+    "championId": "Ekko",
+    "skinQuery": "True Damage",
+    "skinNum": 19
+  }
+}
