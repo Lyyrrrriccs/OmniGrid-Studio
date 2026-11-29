@@ -33,7 +33,17 @@ int main(int argc, char **argv) {
       getClient(dispatch_get_main_queue(), ^(id client) {
         NSString *bid = (client && getBid) ? [(getBid(client) ?: @"") lowercaseString] : @"";
         NSString *dname = (client && getName) ? [(getName(client) ?: @"") lowercaseString] : @"";
-        BOOL isMusicApp = ([bid containsString:@"spotify"] || [bid containsString:@"amazon"] || [bid containsString:@"com.apple.music"] || [bid containsString:@"com.apple.itunes"] || [dname isEqualToString:@"music"] || [dname containsString:@"spotify"] || [dname containsString:@"amazon music"]);
+        BOOL isMusicApp = (
+          [bid containsString:@"spotify"] || [bid containsString:@"amazon"] ||
+          [bid containsString:@"com.apple.music"] || [bid containsString:@"com.apple.itunes"] ||
+          [bid containsString:@"tidal"] || [bid containsString:@"deezer"] || [bid containsString:@"youtube"] ||
+          [bid containsString:@"chrome"] || [bid containsString:@"safari"] || [bid containsString:@"firefox"] ||
+          [bid containsString:@"brave"] || [bid containsString:@"edge"] || [bid containsString:@"arc"] ||
+          [bid containsString:@"opera"] || [bid containsString:@"vivaldi"] || [bid containsString:@"webkit"] ||
+          [dname isEqualToString:@"music"] || [dname containsString:@"spotify"] || [dname containsString:@"amazon music"] ||
+          [dname containsString:@"youtube"] || [dname containsString:@"chrome"] || [dname containsString:@"safari"] ||
+          [dname containsString:@"firefox"] || [dname containsString:@"brave"] || [dname containsString:@"edge"] || [dname containsString:@"arc"]
+        );
         if (!isMusicApp) {
           exit(2);
         }
@@ -79,19 +89,60 @@ int main(int argc, char **argv) {
 }
 `;
 
-function mapMusicSourceFromClient(bundleId, appName) {
+function mapMusicSourceFromClient(bundleId, appName, title = '') {
   const combined = `${bundleId || ''} ${appName || ''}`.toLowerCase();
+  const lowTitle = String(title || '').toLowerCase();
   if (combined.includes('amazon')) return 'Amazon Music';
   if (combined.includes('spotify')) return 'Spotify';
   if (combined.includes('com.apple.music') || combined.includes('com.apple.itunes') || appName === 'Music') {
     return 'Apple Music';
   }
+  if (combined.includes('youtube music') || combined.includes('ytmusic') || combined.includes('th-ch')) {
+    return 'YouTube Music';
+  }
+  if (combined.includes('tidal')) return 'TIDAL';
+  if (combined.includes('deezer')) return 'Deezer';
+  if (combined.includes('soundcloud')) return 'SoundCloud';
+  const isBrowser = /chrome|safari|firefox|brave|edge|arc|opera|vivaldi|webkit|chromium|zen/.test(combined);
+  if (isBrowser) {
+    if (lowTitle.includes('youtube music')) return 'YouTube Music';
+    if (lowTitle.includes('soundcloud')) return 'SoundCloud';
+    if (lowTitle.includes('spotify')) return 'Spotify Web';
+    if (lowTitle.includes('deezer')) return 'Deezer';
+    if (lowTitle.includes('tidal')) return 'TIDAL';
+    if (lowTitle.includes('youtube')) return 'YouTube';
+    return 'Web Music';
+  }
   return '';
 }
 
+function cleanWebTrackMeta(rawTitle, rawArtist, source) {
+  let title = String(rawTitle || '').trim();
+  let artist = String(rawArtist || '').trim();
+  // Strip common browser & web-player suffixes
+  title = title
+    .replace(/\s*[-|–—]\s*(Google Chrome|Microsoft Edge|Safari|Brave|Mozilla Firefox|Arc|Opera|Vivaldi)\s*$/i, '')
+    .replace(/\s*[-|–—]\s*(YouTube Music|YouTube|SoundCloud|Spotify|Deezer|TIDAL)\s*$/i, '')
+    .replace(/^\(\d+\)\s*/, '')
+    .trim();
+  // If browser didn't report separate artist, split "Artist - Song"
+  if (!artist && title.includes(' - ')) {
+    const idx = title.indexOf(' - ');
+    const left = title.slice(0, idx).trim();
+    const right = title.slice(idx + 3).trim();
+    if (left && right) {
+      artist = left;
+      title = right;
+    }
+  }
+  // Clean "- Topic" suffix from YouTube Music auto-generated artist channels
+  artist = artist.replace(/\s*-\s*Topic$/i, '').trim();
+  return { title, artist, source };
+}
+
 /**
- * Zero-Config Local Music Desktop Bridge (Spotify, Apple Music & Amazon Music on macOS & Windows)
- * Reads the currently playing track directly from the local desktop music player
+ * Zero-Config Local Music Bridge (Spotify, Apple Music, Amazon Music, YouTube Music, SoundCloud & Web Players on macOS & Windows)
+ * Reads the currently playing track directly from local desktop players or web browsers
  * without requiring any Developer API keys or OAuth setup.
  */
 class SpotifyBridge extends EventEmitter {
@@ -109,7 +160,7 @@ class SpotifyBridge extends EventEmitter {
     };
     this._lastKey = '';
     this._artworkCache = new Map();
-    this._mrHelperPath = path.join(os.tmpdir(), 'omnigrid_mr_helper_v2');
+    this._mrHelperPath = path.join(os.tmpdir(), 'omnigrid_mr_helper_v3');
     this._mrCompiling = null;
   }
 
@@ -162,14 +213,16 @@ class SpotifyBridge extends EventEmitter {
         if (err || !stdout) return resolve(null);
         try {
           const data = JSON.parse(stdout.trim());
-          const source = mapMusicSourceFromClient(data.bundleId, data.appName);
+          const source = mapMusicSourceFromClient(data.bundleId, data.appName, data.title);
           if (!source || !data.title) return resolve(null);
+          const cleaned = cleanWebTrackMeta(data.title, data.artist, source);
+          if (!cleaned.title) return resolve(null);
           resolve({
             running: true,
             playing: Boolean(data.playing),
-            source,
-            artist: data.artist || '',
-            title: data.title || '',
+            source: cleaned.source,
+            artist: cleaned.artist,
+            title: cleaned.title,
             artworkUrl: ''
           });
         } catch (e) {
@@ -293,12 +346,17 @@ class SpotifyBridge extends EventEmitter {
         '$sp = Get-Process Spotify -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1;',
         '$az = Get-Process "Amazon Music" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1;',
         '$am = Get-Process AppleMusic, iTunes -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1;',
+        '$ytm = Get-Process "YouTube Music", "YouTube Music Desktop App" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1;',
+        '$web = Get-Process chrome, msedge, brave, firefox, opera, vivaldi, arc -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match "YouTube Music|SoundCloud|Spotify|TIDAL|Deezer| - YouTube" } | Select-Object -First 1;',
         'if ($az -and $az.MainWindowTitle -notmatch "^Amazon Music$") { "Amazon Music||" + $az.MainWindowTitle }',
         'elseif ($sp -and $sp.MainWindowTitle -notmatch "^Spotify( Free| Premium)?$") { "Spotify||" + $sp.MainWindowTitle }',
         'elseif ($am -and $am.MainWindowTitle -notmatch "^(Apple Music|iTunes)$") { "Apple Music||" + $am.MainWindowTitle }',
+        'elseif ($ytm -and $ytm.MainWindowTitle -notmatch "^YouTube Music") { "YouTube Music||" + $ytm.MainWindowTitle }',
+        'elseif ($web) { $wt = $web.MainWindowTitle; $ws = if ($wt -match "YouTube Music") { "YouTube Music" } elseif ($wt -match "SoundCloud") { "SoundCloud" } elseif ($wt -match "Spotify") { "Spotify Web" } elseif ($wt -match "TIDAL") { "TIDAL" } elseif ($wt -match "Deezer") { "Deezer" } else { "YouTube" }; $ws + "||" + $wt }',
         'elseif ($az) { "Amazon Music||PAUSED" }',
         'elseif ($sp) { "Spotify||PAUSED" }',
         'elseif ($am) { "Apple Music||PAUSED" }',
+        'elseif ($ytm) { "YouTube Music||PAUSED" }',
         'else { "OFF||" }'
       ].join(' ');
       exec(
@@ -315,16 +373,14 @@ class SpotifyBridge extends EventEmitter {
             this._updateTrack({ ...this.currentTrack, running: true, playing: false, source });
             return;
           }
-          const sepIdx = rawTitle.indexOf(' - ');
-          const artist = sepIdx !== -1 ? rawTitle.slice(0, sepIdx).trim() : '';
-          const title = sepIdx !== -1 ? rawTitle.slice(sepIdx + 3).trim() : rawTitle;
-          const artworkUrl = title ? await this._lookupArtwork(artist, title) : '';
+          const cleaned = cleanWebTrackMeta(rawTitle, '', source);
+          const artworkUrl = cleaned.title ? await this._lookupArtwork(cleaned.artist, cleaned.title) : '';
           this._updateTrack({
             running: true,
             playing: true,
-            source,
-            artist,
-            title,
+            source: cleaned.source,
+            artist: cleaned.artist,
+            title: cleaned.title,
             artworkUrl
           });
         }
@@ -358,6 +414,17 @@ class SpotifyBridge extends EventEmitter {
             resolve({ ok: !err });
           });
           return;
+        }
+
+        if (['YouTube Music', 'YouTube', 'SoundCloud', 'Spotify Web', 'Deezer', 'TIDAL', 'Web Music'].includes(source)) {
+          const bin = await this._ensureMacMrHelper();
+          if (bin) {
+            execFile(bin, [action], { timeout: 2500 }, (mrErr) => {
+              setTimeout(() => this.pollNow(), 350);
+              resolve({ ok: !mrErr });
+            });
+            return;
+          }
         }
 
         if (source === 'Amazon Music') {
@@ -435,10 +502,12 @@ class SpotifyBridge extends EventEmitter {
         const lParam = appCmdMap[action];
         const source = this.currentTrack?.source || '';
         const procOrder = source === 'Amazon Music'
-          ? '"Amazon Music","Spotify","AppleMusic","iTunes"'
+          ? '"Amazon Music","Spotify","AppleMusic","iTunes","chrome","msedge","brave","firefox"'
           : source === 'Apple Music'
-            ? '"AppleMusic","iTunes","Spotify","Amazon Music"'
-            : '"Spotify","Amazon Music","AppleMusic","iTunes"';
+            ? '"AppleMusic","iTunes","Spotify","Amazon Music","chrome","msedge","brave","firefox"'
+            : ['YouTube Music', 'YouTube', 'SoundCloud', 'Spotify Web', 'Deezer', 'TIDAL', 'Web Music'].includes(source)
+              ? '"YouTube Music","chrome","msedge","brave","firefox","opera","vivaldi","Spotify","Amazon Music"'
+              : '"Spotify","Amazon Music","AppleMusic","iTunes","chrome","msedge","brave","firefox"';
         const ps = `$sig='[DllImport("user32.dll")]public static extern IntPtr SendMessageW(IntPtr hWnd,int Msg,IntPtr wParam,IntPtr lParam);';$t=Add-Type -MemberDefinition $sig -Name M -Namespace W -PassThru;$p=$null;foreach($n in @(${procOrder})){$p=Get-Process -Name $n -ErrorAction SilentlyContinue|Where-Object{$_.MainWindowHandle -ne 0}|Select-Object -First 1;if($p){break}};if($p){$t::SendMessageW($p.MainWindowHandle,0x0319,[IntPtr]::Zero,[IntPtr]${lParam})|Out-Null;'OK'}else{'NONE'}`;
         exec(`powershell -NoProfile -Command "${ps}"`, { timeout: 2500 }, (err, stdout) => {
           setTimeout(() => this.pollNow(), 350);
