@@ -2479,6 +2479,7 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
     body.fx-true-damage-ekko .bg-splash,
     body.fx-bewitching-mf .bg-splash,
     body.fx-arcana-duo .bg-splash,
+    body.fx-arcanist-zoe .bg-splash,
     body.fx-zaun-lab .bg-splash,
     body.fx-crime-city .bg-splash,
     body.fx-prestige-rose .bg-splash,
@@ -2765,6 +2766,7 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
         'true-damage-ekko': 'eq',
         'bewitching-mf': 'embers',
         'arcana-duo': 'feathers',
+        'arcanist-zoe': 'stars',
         'zaun-lab': 'bubbles',
         'crime-city': 'cards',
         'prestige-rose': 'petals',
@@ -4377,6 +4379,28 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
           }
           spawnBubbles();
           drawBubbles();
+        } else if (activeEffect === 'arcanist-zoe') {
+          if (customVideo) {
+            customVideo.src = '/api/theme-asset/zoe-arcanist-transition.mp4?t=' + Date.now();
+            customVideo.muted = true;
+            customVideo.load();
+            customVideo.currentTime = 0;
+            customVideo.style.display = 'block';
+            customVideo.onended = () => resetCustomMedia();
+            customVideo.onerror = () => {
+              resetCustomMedia();
+              spawnBubbles();
+              drawBubbles();
+            };
+            customVideo.play().catch(() => {});
+            timer = setTimeout(() => {
+              stage.classList.remove('playing');
+              resetCustomMedia();
+            }, 2400);
+            return;
+          }
+          spawnBubbles();
+          drawBubbles();
         } else if (activeEffect === 'final-boss') {
           if (customVideo) {
             customVideo.src = '/api/theme-asset/veigar-final-boss-transition.mp4?t=' + Date.now();
@@ -4816,6 +4840,7 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
     body.champ-fx-bewitching-mf .ab-svg { filter: drop-shadow(0 0 12px rgba(255, 107, 0, 0.72)) drop-shadow(0 0 6px rgba(45, 212, 191, 0.55)); }
     /* Arcana Xayah & Rakan: Art-Deco Tarot Gold & Crimson */
     body.champ-fx-arcana-duo .ab-svg { filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.75)) drop-shadow(0 0 6px rgba(220, 38, 38, 0.65)); }
+    body.champ-fx-arcanist-zoe .ab-svg { filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.78)) drop-shadow(0 0 6px rgba(250, 204, 21, 0.65)); }
     .ab-viktor-arc-a { animation: abViktorArcA 1.15s steps(3, end) infinite; }
     .ab-viktor-arc-b { animation: abViktorArcB 1.45s steps(3, end) infinite; }
     @keyframes abViktorArcA {
@@ -7710,6 +7735,89 @@ body.champ-fx-blossom-springs .goal-fill,
 body.champ-fx-blossom-springs .sp-prog-fill,
 body.champ-fx-blossom-springs .val-rr-fill { background: linear-gradient(90deg, #5eead4, #fb7185, #fde68a) !important; }
 
+@keyframes zoeRuneSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+body.champ-fx-arcanist-zoe .msg-row {
+  background:
+    linear-gradient(90deg, rgba(139, 92, 246, 0.16), rgba(250, 204, 21, 0.08) 60%, transparent),
+    linear-gradient(135deg, #0e1126, #1e1b4b) !important;
+  border: 1.5px solid rgba(250, 204, 21, 0.72) !important;
+  border-left: 4px solid #8b5cf6 !important;
+  border-radius: 7px !important;
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.24), inset 0 0 10px rgba(30, 27, 75, 0.45) !important;
+}
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.map-cover' && s !== '.cover').map((s) => `body.champ-fx-arcanist-zoe ${s}`).join(',\n')} {
+  background:
+    radial-gradient(circle at 12% 16%, rgba(139, 92, 246, 0.22), transparent 46%),
+    radial-gradient(circle at 88% 84%, rgba(250, 204, 21, 0.16), transparent 46%),
+    linear-gradient(145deg, rgba(14, 17, 38, 0.97), rgba(30, 27, 75, 0.98)) !important;
+  border: 2px solid #facc15 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 22px rgba(139, 92, 246, 0.28), inset 0 0 0 3px rgba(14, 17, 38, 0.92), inset 0 0 0 4px rgba(250, 204, 21, 0.5) !important;
+}
+/* Modul 2: Ultra-thin 3px Celestial Gold & Indigo Minimap Frame (unobstructed interior) */
+body.champ-fx-arcanist-zoe .map-cover,
+body.champ-fx-arcanist-zoe .cover {
+  background: linear-gradient(155deg, rgba(14, 17, 38, 0.94), rgba(30, 27, 75, 0.96)) !important;
+  border: 2.5px solid #facc15 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.34) !important;
+}
+/* Modul 4: Dark-blue Spellbook Alert Plaque with Astrolabe Gold border + rotating E Rune Seal left & Starlight Sparks right */
+body.champ-fx-arcanist-zoe .alert-card.visible {
+  border: 2px solid #facc15 !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.76), 0 0 26px rgba(139, 92, 246, 0.45), inset 0 0 0 3px #0e1126, inset 0 0 0 4.5px rgba(250, 204, 21, 0.75) !important;
+}
+body.champ-fx-arcanist-zoe .alert-card.visible::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='11' fill='none' stroke='%238b5cf6' stroke-width='1.8' stroke-dasharray='4 2'/%3E%3Ccircle cx='14' cy='14' r='7' fill='%231e1b4b' stroke='%23facc15' stroke-width='1.3'/%3E%3Cpath d='M14 5 L16 12 L23 14 L16 16 L14 23 L12 16 L5 14 L12 12 Z' fill='%23e0f2fe'/%3E%3C/svg%3E");
+  animation: zoeRuneSpin 9s linear infinite;
+  pointer-events: none;
+  z-index: 9;
+}
+body.champ-fx-arcanist-zoe .alert-card.visible::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 L14 9 L21 11 L14 13 L12 20 L10 13 L3 11 L10 9 Z' fill='%23facc15'/%3E%3Ccircle cx='19' cy='5' r='2' fill='%23e0f2fe'/%3E%3Ccircle cx='5' cy='19' r='1.6' fill='%238b5cf6'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9;
+}
+body.champ-fx-arcanist-zoe .gs-title,
+body.champ-fx-arcanist-zoe .gs-champ-name,
+body.champ-fx-arcanist-zoe .lb-rank,
+body.champ-fx-arcanist-zoe .sp-title,
+body.champ-fx-arcanist-zoe .goal-title,
+body.champ-fx-arcanist-zoe .poll-q,
+body.champ-fx-arcanist-zoe .gw-title,
+body.champ-fx-arcanist-zoe .sched-title,
+body.champ-fx-arcanist-zoe .al-author,
+body.champ-fx-arcanist-zoe .lt-topic,
+body.champ-fx-arcanist-zoe .qna-author,
+body.champ-fx-arcanist-zoe .tron-topic,
+body.champ-fx-arcanist-zoe .val-rank-name { font-family: Georgia, "Times New Roman", serif !important; color: #e0f2fe !important; text-shadow: 0 0 10px rgba(139, 92, 246, 0.78), 0 0 8px rgba(250, 204, 21, 0.55) !important; }
+body.champ-fx-arcanist-zoe .gs-lp-fill,
+body.champ-fx-arcanist-zoe .lb-lp-fill,
+body.champ-fx-arcanist-zoe .goal-fill,
+body.champ-fx-arcanist-zoe .sp-prog-fill,
+body.champ-fx-arcanist-zoe .val-rr-fill { background: linear-gradient(90deg, #1e1b4b, #8b5cf6, #facc15, #e0f2fe) !important; }
+
 body.champ-fx-arcana-duo .msg-row {
   background:
     linear-gradient(90deg, rgba(220, 38, 38, 0.14), rgba(245, 158, 11, 0.08) 60%, transparent),
@@ -9319,7 +9427,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
   }
   function applyChampPack(pack){
     const r = document.documentElement;
-    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-true-damage-ekko', 'champ-fx-bewitching-mf', 'champ-fx-arcana-duo', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
+    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-true-damage-ekko', 'champ-fx-bewitching-mf', 'champ-fx-arcana-duo', 'champ-fx-arcanist-zoe', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
     r.style.removeProperty('--ct-skin-splash');
     if (!pack || !pack.id) return;
     document.body.classList.add('champ-pack-active');
@@ -9354,7 +9462,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
     }
     syncViktorLightning(Boolean(pack && pack.effect === 'creator-viktor'));
     syncAkaliEdgeFx(Boolean(pack && pack.effect === 'kda-firestarter'));
-    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
     syncSignatureEdgeFx(pack && sigFx.indexOf(pack.effect) >= 0 ? pack.effect : '');
   }
 
@@ -10803,9 +10911,91 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
               });
             }
           }
+        } else if (m === 'arcanist-zoe') {
+          // Arcanist Zoe Celestial Spellbook & Astrolabe (#0E1126 / #8B5CF6 / #FACC15 / #E0F2FE / #1E1B4B):
+          // Minimap: ultra-thin 3px gold/indigo border with 4 small crescent-moon & 4-pointed star corners (interior 100% free!)
+          // Cards/Webcam: offset Arcane Portal Rings (R) top-left & bottom-right with violet geometric runes + Golden Key & Spellbook bottom-center!
+          if (poly._thin && poly.length === 5) {
+            const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+            for (let c = 0; c < 4; c++) {
+              const pt = poly[c], dx = dirs[c][0], dy = dirs[c][1];
+              ctx.globalAlpha = 0.94;
+              ctx.strokeStyle = '#facc15';
+              ctx.lineWidth = 2.0;
+              ctx.beginPath();
+              ctx.moveTo(pt[0] + dx * 15, pt[1]); ctx.lineTo(pt[0], pt[1]); ctx.lineTo(pt[0], pt[1] + dy * 15);
+              ctx.stroke();
+              // Alternating Crescent Moon & 4-pointed Star corner rune
+              if (c % 2 === 0) {
+                ctx.fillStyle = '#e0f2fe';
+                ctx.beginPath(); ctx.moveTo(pt[0], pt[1] - 4.5); ctx.lineTo(pt[0] + 1.4, pt[1] - 1.4); ctx.lineTo(pt[0] + 4.5, pt[1]); ctx.lineTo(pt[0] + 1.4, pt[1] + 1.4); ctx.lineTo(pt[0], pt[1] + 4.5); ctx.lineTo(pt[0] - 1.4, pt[1] + 1.4); ctx.lineTo(pt[0] - 4.5, pt[1]); ctx.lineTo(pt[0] - 1.4, pt[1] - 1.4); ctx.closePath(); ctx.fill();
+              } else {
+                ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(pt[0], pt[1], 3.8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#0e1126'; ctx.beginPath(); ctx.arc(pt[0] + 1.4, pt[1] - 0.8, 2.8, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+          } else {
+            // Arcane violet & celestial gold astrolabe energy ribbons
+            head = drawBatchedRibbon(ctx, poly, ph * 0.82, 0.25, '#8b5cf6', '#e0f2fe', 2.0, 1.4, 8, now);
+            drawBatchedRibbon(ctx, poly, -ph * 0.72 + 0.5, 0.22, '#facc15', '#8b5cf6', 1.7, 1.2, 8, now);
+
+            if (poly.length === 5) {
+              // Modul 1 — Offset Arcane Portal Rings (R) at Top-Left & Bottom-Right
+              const portals = [[poly[0][0] + 7, poly[0][1] + 7, 1], [poly[2][0] - 7, poly[2][1] - 7, -1]];
+              for (let pIdx = 0; pIdx < 2; pIdx++) {
+                const px = portals[pIdx][0], py = portals[pIdx][1], dir = portals[pIdx][2];
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.rotate(now * 0.0014 * dir);
+                ctx.globalAlpha = 0.94;
+                ctx.fillStyle = 'rgba(14, 17, 38, 0.9)';
+                ctx.strokeStyle = '#8b5cf6';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath(); ctx.arc(0, 0, 6.2, 0, Math.PI * 1.45); ctx.stroke();
+                ctx.fillStyle = '#e0f2fe';
+                for (let r = 0; r < 4; r++) {
+                  const a = r * Math.PI * 0.5;
+                  ctx.beginPath(); ctx.arc(Math.cos(a) * 9.5, Math.sin(a) * 9.5, 1.4, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.restore();
+              }
+
+              // Modul 1 — Bottom-Center: Golden Key & Spellbook Emblem
+              const bcX = (poly[2][0] + poly[3][0]) * 0.5, bcY = poly[2][1];
+              ctx.save();
+              ctx.translate(bcX, bcY);
+              ctx.globalAlpha = 0.96;
+              // Open Spellbook pages
+              ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.moveTo(0, -4); ctx.quadraticCurveTo(-8, -7, -13, -3); ctx.lineTo(-12, 5); ctx.quadraticCurveTo(-6, 3, 0, 5); ctx.quadraticCurveTo(6, 3, 12, 5); ctx.lineTo(13, -3); ctx.quadraticCurveTo(8, -7, 0, -4); ctx.closePath();
+              ctx.fill(); ctx.stroke();
+              // Stylized Golden Key vertically across center
+              ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.arc(0, -6.5, 2.8, 0, Math.PI * 2); ctx.moveTo(0, -3.5); ctx.lineTo(0, 6.5); ctx.moveTo(0, 3.5); ctx.lineTo(3, 3.5); ctx.moveTo(0, 5.5); ctx.lineTo(2.4, 5.5); ctx.stroke();
+              ctx.restore();
+            }
+
+            // Floating moonlight starlight sparks
+            if (motes.length < 52 && Math.random() < 0.24) {
+              const sp = samplePoly(poly, Math.random());
+              motes.push({
+                x: sp[0] + (Math.random() - 0.5) * 6,
+                y: sp[1] + (Math.random() - 0.5) * 6,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: -0.5 - Math.random() * 0.85,
+                life: 1,
+                col: Math.random() < 0.45 ? '#e0f2fe' : (Math.random() < 0.55 ? '#facc15' : '#8b5cf6'),
+                r: 1.5 + Math.random() * 1.4,
+                shard: true
+              });
+            }
+          }
         }
 
-        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && m !== 'bewitching-mf' && m !== 'arcana-duo' && motes.length < 55 && Math.random() < 0.34) {
+        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && m !== 'bewitching-mf' && m !== 'arcana-duo' && m !== 'arcanist-zoe' && motes.length < 55 && Math.random() < 0.34) {
           motes.push({
             x: head[0] + (Math.random() - 0.5) * 4,
             y: head[1] + (Math.random() - 0.5) * 4,

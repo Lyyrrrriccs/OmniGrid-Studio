@@ -174,7 +174,8 @@
       'arcane-fractured': 'jinx-arcane-fractured-transition.mp4',
       'true-damage-ekko': 'ekko-true-damage-transition.mp4',
       'bewitching-mf': 'missfortune-bewitching-transition.mp4',
-      'arcana-duo': 'xayah-rakan-arcana-transition.mp4'
+      'arcana-duo': 'xayah-rakan-arcana-transition.mp4',
+      'arcanist-zoe': 'zoe-arcanist-transition.mp4'
     };
     if (videoClips[fx] && vid) {
       vid.src = './assets/' + videoClips[fx] + '?t=' + Date.now();
