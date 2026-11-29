@@ -5145,11 +5145,12 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
         const obsLv = fresh && typeof liveEq.level === 'number' ? liveEq.level : 0;
         const delta = Math.max(0, obsLv - prevObsLevel);
         prevObsLevel = prevObsLevel * 0.82 + obsLv * 0.18;
+        const hasLiveSignal = (bands && bands.some((v) => v >= 0.015)) || (fresh && obsLv >= 0.015);
         for (let i = 0; i < bars.length; i++) {
           let h = 8;
-          if (bands) {
+          if (bands && hasLiveSignal) {
             h = bands[i] < 0.015 ? 8 : Math.max(16, Math.min(100, Math.round(bands[i] * 125)));
-          } else if (fresh && typeof liveEq.level === 'number') {
+          } else if (fresh && obsLv >= 0.015) {
             const side = i < 9 ? (liveEq.left ?? obsLv) : (liveEq.right ?? obsLv);
             const curve = 0.52 + 0.48 * Math.sin((i / 17) * Math.PI);
             const ripple = 0.38 + 0.62 * Math.abs(Math.sin(now * 0.011 + i * 0.72) * Math.cos(now * 0.006 - i * 0.31));
@@ -5162,7 +5163,7 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
             h = 8;
           }
           bars[i].style.height = h + '%';
-          bars[i].style.opacity = (!fresh && !musicPlaying) || (fresh && !bands && obsLv < 0.015) ? '0.28' : '0.96';
+          bars[i].style.opacity = (hasLiveSignal || musicPlaying) ? '0.96' : '0.28';
         }
       }
       requestAnimationFrame(tickAbEq);
@@ -5944,14 +5945,15 @@ const OBS_DJ_STAGE_HTML = `<!DOCTYPE html>
       const baseY = h - 78;
       const maxBarH = Math.max(40, h - 92);
 
+      const hasLiveSignal = (fft && fft.some((v) => v >= 0.015)) || (fresh && obsLv >= 0.012);
       let avgEnergy = 0;
       for (let i = 0; i < barCount; i++) {
         const distMid = Math.abs(i - (barCount - 1) / 2) / ((barCount - 1) / 2);
         const bandIdx = Math.min(17, Math.floor(distMid * 17));
         let target = 0.04;
-        if (fft) {
+        if (fft && hasLiveSignal) {
           target = fft[bandIdx] < 0.015 ? 0.04 : Math.max(0.05, fft[bandIdx]);
-        } else if (fresh && typeof liveEq.level === 'number') {
+        } else if (fresh && obsLv >= 0.012) {
           const side = i < barCount / 2 ? (liveEq.left ?? obsLv) : (liveEq.right ?? obsLv);
           if (side < 0.012) {
             target = 0.04;
@@ -6127,7 +6129,7 @@ const OBS_DJ_NOWPLAYING_HTML = `<!DOCTYPE html>
       for (let i = 0; i < bars.length; i++) {
         let h = 10;
         if (fft) h = fft[i] < 0.015 ? 10 : Math.max(10, Math.min(100, Math.round(fft[i] * 100)));
-        else if (fresh && typeof liveEq.level === 'number') h = obsLv < 0.012 ? 10 : Math.max(10, Math.min(100, Math.round(12 + obsLv * (0.45 + 0.55 * Math.abs(Math.sin(now * 0.014 + i * 0.7))) * 96)));
+        else if (fresh && obsLv >= 0.012) h = Math.max(10, Math.min(100, Math.round(12 + obsLv * (0.45 + 0.55 * Math.abs(Math.sin(now * 0.014 + i * 0.7))) * 96)));
         else if (musicPlaying) h = Math.round(18 + Math.abs(Math.sin(now * 0.006 + i * 0.55)) * 74);
         bars[i].style.height = h + '%';
       }
@@ -10123,32 +10125,32 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           drawBatchedRibbon(ctx, poly, -ph * 0.85 + 0.5, 0.18, '#a855f7', '#38bdf8', 2.2, 4.0, 12, now);
           moteCol = Math.random() < 0.5 ? '#a855f7' : '#38bdf8';
         } else if (m === 'dj-sona') {
-          const freshAudio = (now - djLiveAudioAt) < 900;
-          const activeAudio = freshAudio ? djLiveAudioLevel > 0.015 : djMusicPlaying;
+          const hasLive = (now - djLiveAudioAt) < 900 && djLiveAudioLevel > 0.015;
+          const activeAudio = hasLive || djMusicPlaying;
           if (i === 0) {
             document.body.classList.toggle('dj-audio-idle', !activeAudio);
-            const eqScale = freshAudio
-              ? (djLiveAudioLevel < 0.015 ? 0.22 : (0.45 + djLiveAudioLevel * 0.95))
+            const eqScale = hasLive
+              ? (0.45 + djLiveAudioLevel * 0.95)
               : (djMusicPlaying ? (0.55 + Math.abs(Math.sin(now * 0.008)) * 0.65) : 0.22);
             document.body.style.setProperty('--dj-eq-scale', eqScale.toFixed(2));
           }
           const si = djStanceIdx % 3;
           const colA = sonaCols[si], colB = sonaCols[(si + 1) % 3];
-          const beatAmp = freshAudio
-            ? (djLiveAudioLevel < 0.015 ? 0 : (1.2 + djLiveAudioLevel * 10.5))
+          const beatAmp = hasLive
+            ? (1.2 + djLiveAudioLevel * 10.5)
             : (djMusicPlaying ? (2.2 + Math.pow(Math.max(0, Math.sin(now * 0.013)), 3) * 6.0) : 0);
           const speedMul = activeAudio ? 1.15 : 0.22;
           head = drawBatchedRibbon(ctx, poly, ph * speedMul, 0.30, colA, colB, 2.6, beatAmp, 24, now);
           drawBatchedRibbon(ctx, poly, ph * speedMul + 0.5, 0.28, colB, colA, 2.2, beatAmp * 0.85, 22, now);
           moteCol = colA;
         } else if (m === 'kda-all-out') {
-          const freshAudio = (now - djLiveAudioAt) < 1500;
-          const activeAudio = freshAudio ? djLiveAudioLevel > 0.012 : djMusicPlaying;
-          const energy = freshAudio ? djLiveAudioLevel : (djMusicPlaying ? (0.45 + 0.4 * Math.abs(Math.sin(now * 0.007))) : 0);
+          const hasLive = (now - djLiveAudioAt) < 1500 && djLiveAudioLevel > 0.012;
+          const activeAudio = hasLive || djMusicPlaying;
+          const energy = hasLive ? djLiveAudioLevel : (djMusicPlaying ? (0.45 + 0.4 * Math.abs(Math.sin(now * 0.007))) : 0);
           if (i === 0) {
             document.body.classList.toggle('dj-audio-idle', !activeAudio);
-            const eqScale = freshAudio
-              ? (djLiveAudioLevel < 0.012 ? 0.2 : (0.48 + djLiveAudioLevel * 1.05))
+            const eqScale = hasLive
+              ? (0.48 + djLiveAudioLevel * 1.05)
               : (djMusicPlaying ? (0.55 + Math.abs(Math.sin(now * 0.008)) * 0.65) : 0.2);
             document.body.style.setProperty('--dj-eq-scale', eqScale.toFixed(2));
           }
@@ -10839,9 +10841,9 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           // True Damage Ekko (#0D0E12 / #39FF14 / #00E5FF / #A855F7 / #FACC15):
           // Minimap: ultra-clean 3px 45-deg corners + 12/3/6/9 o'clock neon-green ticks (free interior!)
           // Cards/Webcam: live music-coupled bottom Audio-EQ bars + top-right Z-Drive clock emblem with chromatic aberration!
-          const freshAudio = (now - djLiveAudioAt) < 1500;
-          const activeAudio = freshAudio ? djLiveAudioLevel > 0.012 : djMusicPlaying;
-          const energy = freshAudio ? djLiveAudioLevel : (djMusicPlaying ? (0.48 + 0.42 * Math.abs(Math.sin(now * 0.008))) : 0);
+          const hasLive = (now - djLiveAudioAt) < 1500 && djLiveAudioLevel > 0.012;
+          const activeAudio = hasLive || djMusicPlaying;
+          const energy = hasLive ? djLiveAudioLevel : (djMusicPlaying ? (0.48 + 0.42 * Math.abs(Math.sin(now * 0.008))) : 0);
           if (poly._thin && poly.length === 5) {
             // Modul 2: 12, 3, 6, 9 o'clock neon-green ticks on the 4 side midpoints + 45-deg corner accents
             const cx = (poly[0][0] + poly[1][0]) * 0.5;
