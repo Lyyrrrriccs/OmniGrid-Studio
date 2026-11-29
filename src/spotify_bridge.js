@@ -126,7 +126,9 @@ function mapMusicSourceFromClient(bundleId, appName, title = '', album = '', bro
     if (lowMeta.includes('spotify')) return 'Spotify Web';
     if (lowMeta.includes('deezer')) return 'Deezer';
     if (lowMeta.includes('tidal')) return 'TIDAL';
-    return '';
+    // Fallback when AppleScript tab inspection isn't available (e.g. Firefox or missing Automation permission):
+    // caller already verified duration > 0 (not a livestream) & not on Twitch/Kick/Netflix blocklist
+    return 'Web Music';
   }
   return '';
 }
@@ -306,11 +308,15 @@ class SpotifyBridge extends EventEmitter {
             // Never pick up Twitch/Kick/Netflix streams or live streams (duration <= 0)
             if (isBlockedNonMusicMedia(data.title, data.artist, data.album)) return resolve(null);
             const dur = Number(data.duration || 0);
-            if (!Number.isFinite(dur) || dur <= 0) return resolve(null);
+            if (!Number.isFinite(dur) || dur <= 0 || dur > 3600) return resolve(null);
           }
           const browserTabSource = fromBrowser
             ? await this._detectMacBrowserMusicSource(data.bundleId, data.appName, data.title)
             : '';
+          if (fromBrowser && !browserTabSource && !String(data.artist || '').trim()) {
+            // Without tab URL confirmation, require a real artist name so random browser videos aren't treated as music
+            return resolve(null);
+          }
           const source = mapMusicSourceFromClient(data.bundleId, data.appName, data.title, data.album, browserTabSource);
           if (!source) return resolve(null);
           const cleaned = cleanWebTrackMeta(data.title, data.artist, source);
