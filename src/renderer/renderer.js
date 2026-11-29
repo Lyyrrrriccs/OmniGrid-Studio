@@ -10457,24 +10457,29 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
 
 (() => {
   const sel = document.getElementById('gaChampThemeSelect');
+  const seSel = document.getElementById('seChampThemeSelect');
   const statusEl = document.getElementById('gaStatus');
-  if (!sel) return;
+  if (!sel && !seSel) return;
 
   const renderThemes = (data) => {
     if (!data) return;
     const packs = Array.isArray(data.packs) ? data.packs : [];
     const mode = data.mode && data.mode !== 'auto' ? data.mode : 'none';
-    sel.innerHTML = '';
+    const isEn = window.__appLang === 'en';
     const opts = [
-      { value: 'none', label: '⚔️ Standard-Design (kein Pack aktiv)' },
+      { value: 'none', label: isEn ? '⚔️ Default Design (no pack active)' : '⚔️ Standard-Design (kein Pack aktiv)' },
       ...packs.map((p) => ({ value: p.id, label: `${p.icon || '🎨'} ${p.name}` }))
     ];
-    opts.forEach((o) => {
-      const el = document.createElement('option');
-      el.value = o.value;
-      el.textContent = o.label;
-      if (o.value === mode) el.selected = true;
-      sel.appendChild(el);
+    [sel, seSel].forEach((targetSel) => {
+      if (!targetSel) return;
+      targetSel.innerHTML = '';
+      opts.forEach((o) => {
+        const el = document.createElement('option');
+        el.value = o.value;
+        el.textContent = o.label;
+        if (o.value === mode) el.selected = true;
+        targetSel.appendChild(el);
+      });
     });
   };
 
@@ -10483,17 +10488,31 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
     if (res?.ok) renderThemes(res);
   };
 
-  sel.addEventListener('change', async () => {
-    const res = await window.omnichat.themesSelect?.(sel.value);
+  const handleThemeChange = async (value, fromSceneEditor = false) => {
+    if (sel && sel.value !== value) sel.value = value;
+    if (seSel && seSel.value !== value) seSel.value = value;
+    const res = await window.omnichat.themesSelect?.(value);
     if (res?.ok && statusEl) {
+      const isEn = window.__appLang === 'en';
       statusEl.style.color = '#ff69b4';
       statusEl.textContent = res.active
-        ? `💥 Design-Pack aktiv: ${res.active.icon} ${res.active.name} (live auf allen OBS-Overlays!)`
-        : '⚔️ Standard-Design aktiv (kein Champion-Pack ausgewählt).';
+        ? (isEn
+          ? `💥 Design pack active: ${res.active.icon} ${res.active.name} (live on all OBS overlays!)`
+          : `💥 Design-Pack aktiv: ${res.active.icon} ${res.active.name} (live auf allen OBS-Overlays!)`)
+        : (isEn
+          ? '⚔️ Default design active (no pack selected).'
+          : '⚔️ Standard-Design aktiv (kein Champion-Pack ausgewählt).');
     }
-  });
+    if (fromSceneEditor) {
+      setTimeout(() => document.getElementById('btnSeRefresh')?.click(), 380);
+    }
+  };
 
-  document.getElementById('btnGaInstallThemePack')?.addEventListener('click', async () => {
+  sel?.addEventListener('change', () => handleThemeChange(sel.value, false));
+  seSel?.addEventListener('change', () => handleThemeChange(seSel.value, true));
+  document.getElementById('btnOpenSceneEditor')?.addEventListener('click', loadThemes);
+
+  const handleInstallPack = async (fromSceneEditor = false) => {
     const res = await window.omnichat.themesInstallFile?.();
     if (res?.ok) {
       renderThemes(res);
@@ -10501,11 +10520,17 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
         statusEl.style.color = '#4ade80';
         statusEl.textContent = `✅ Champion-Pack "${res.installedPack?.name}" installiert & live aktiviert!`;
       }
+      if (fromSceneEditor) {
+        setTimeout(() => document.getElementById('btnSeRefresh')?.click(), 380);
+      }
     } else if (res && !res.canceled && statusEl) {
       statusEl.style.color = '#f87171';
       statusEl.textContent = `⚠️ ${res.error || 'Pack konnte nicht installiert werden.'}`;
     }
-  });
+  };
+
+  document.getElementById('btnGaInstallThemePack')?.addEventListener('click', () => handleInstallPack(false));
+  document.getElementById('btnSeInstallThemePack')?.addEventListener('click', () => handleInstallPack(true));
 
   document.getElementById('btnGaCheckThemeUpdates')?.addEventListener('click', async () => {
     const isEn = window.__appLang === 'en';

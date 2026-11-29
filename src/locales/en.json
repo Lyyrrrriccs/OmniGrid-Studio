@@ -582,6 +582,7 @@
       "clipSpeedTimelapse": "2× (Timelapse)",
       "clipNoMusicLabel": "No music",
       "clipNoSubLabel": "No subtitles",
+      "seOverlayDesignLabel": "🎨 Overlay Design:",
       "ssHeading": "📅 Discord, Go-Live & Schedule Studio",
       "ssSub": "Automatically post Go-Live alerts & your stream schedule to Discord, Bluesky, Mastodon, Twitch Schedule & more.",
       "ssTabGoLive": "🚀 Post Go-Live",
@@ -1219,7 +1220,9 @@
     "t_clip_timeline": "Drag start (purple) & end (blue) handles to trim",
     "t_clip_montage169": "Merge all segments with crossfades into a 16:9 highlight video",
     "t_clip_montage916": "Merge all segments with crossfades into a 9:16 highlight montage",
-    "t_clip_music_vol": "Music volume"
+    "t_clip_music_vol": "Music volume",
+    "t_se_theme_sel": "Select active Overlay Design Pack live for all OBS overlays",
+    "t_se_theme_install": "Install & activate a new Overlay Design Pack (.json)"
   },
   "placeholders": {
     "p_1": "e.g. YourName",
