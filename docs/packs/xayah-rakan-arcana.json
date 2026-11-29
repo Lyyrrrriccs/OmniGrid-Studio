@@ -1,0 +1,28 @@
+{
+  "id": "xayah-rakan-arcana",
+  "name": "Xayah & Rakan — Arcana (Dual Botlane)",
+  "icon": "🃏",
+  "championMatch": [
+    "xayah",
+    "rakan"
+  ],
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "effect": "arcana-duo",
+  "description": "Arcana Xayah & Rakan Dual-Botlane Tarot HUD (#120B0E / #DC2626 / #F59E0B / #991B1B / #F5F5F4) with Art-Deco gold filigree, Xayah moon & feather-blades top-left, Rakan sun-rays & wing curves bottom-right, top-center tarot diamond emblem, 3px feather-tip minimap & 60fps Special Delivery Tarot Seal transition.",
+  "colors": {
+    "primary": "#f59e0b",
+    "secondary": "#dc2626",
+    "tertiary": "#991b1b",
+    "bgStart": "rgba(18, 11, 14, 0.97)",
+    "bgEnd": "rgba(26, 12, 16, 0.98)",
+    "text": "#f5f5f4",
+    "muted": "#fcd34d"
+  },
+  "mapCoverBadge": "ARCANA // SPECIAL DELIVERY 🃏",
+  "skinArt": {
+    "championId": "Xayah",
+    "skinQuery": "Arcana",
+    "skinNum": 28
+  }
+}

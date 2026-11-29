@@ -167,7 +167,17 @@
       'dj-sona': 'dj-sona-transition.mp4',
       'final-boss': 'veigar-final-boss-transition.mp4',
       'creator-viktor': 'viktor-creator-transition.mp4',
-      'withered-rose-zeri': 'zeri-withered-rose-transition.mp4'
+      'withered-rose-zeri': 'zeri-withered-rose-transition.mp4',
+      'forecast-janna': 'janna-forecast-transition.mp4',
+      'arcade-hecarim': 'hecarim-arcade-transition.mp4',
+      'space-groove-gwen': 'gwen-space-groove-transition.mp4',
+      'arcane-fractured': 'jinx-arcane-fractured-transition.mp4',
+      'true-damage-ekko': 'ekko-true-damage-transition.mp4',
+      'bewitching-mf': 'missfortune-bewitching-transition.mp4',
+      'arcana-duo': 'xayah-rakan-arcana-transition.mp4',
+      'arcanist-zoe': 'zoe-arcanist-transition.mp4',
+      'rain-shepherd-milio': 'milio-rain-shepherd-transition.mp4',
+      'inkshadow': 'masteryi-inkshadow-transition.mp4'
     };
     if (videoClips[fx] && vid) {
       vid.src = './assets/' + videoClips[fx] + '?t=' + Date.now();

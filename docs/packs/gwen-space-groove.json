@@ -1,0 +1,27 @@
+{
+  "id": "gwen-space-groove",
+  "name": "Gwen — Space Groove (70s Retro-Sci-Fi)",
+  "icon": "✂️",
+  "championMatch": [
+    "gwen"
+  ],
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "effect": "space-groove-gwen",
+  "description": "70s Retro-Sci-Fi Pop-Art Space Groove Gwen HUD (#190E2B / #F472B6 / #06B6D4 / #FACC15) with rounded capsule frames, symmetrical scissor-handle top ornaments, fine stitching lines, lava-lamp blobs, disco stars, needle-tip corner minimap frame & 60fps Scissor-Snip Stinger transition.",
+  "colors": {
+    "primary": "#f472b6",
+    "secondary": "#06b6d4",
+    "tertiary": "#facc15",
+    "bgStart": "rgba(25, 14, 43, 0.96)",
+    "bgEnd": "rgba(38, 16, 62, 0.97)",
+    "text": "#fdf4ff",
+    "muted": "#67e8f9"
+  },
+  "mapCoverBadge": "SPACE GROOVE // SNIP SNIP ✂️",
+  "skinArt": {
+    "championId": "Gwen",
+    "skinQuery": "Space Groove",
+    "skinNum": 1
+  }
+}

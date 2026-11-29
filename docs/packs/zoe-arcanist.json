@@ -1,0 +1,24 @@
+{
+  "id": "zoe-arcanist",
+  "name": "Zoe — Arcanist (Celestial Spellbook)",
+  "icon": "✨",
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "description": "Arcanist Zoe Celestial Spellbook & Astrolabe HUD (#0E1126 / #8B5CF6 / #FACC15 / #E0F2FE / #1E1B4B) with offset Arcane Portal Rings (R) top-left & bottom-right, Golden Key & Spellbook bottom-center emblem, 3px moon/star minimap, rotating Sleepy Trouble Bubble (E) rune alerts & 60fps Portal + Paddle Star (Q) transition.",
+  "championMatch": ["zoe"],
+  "skinArt": {
+    "championId": "Zoe",
+    "skinQuery": "Arcanist",
+    "skinNum": 9
+  },
+  "colors": {
+    "primary": "#facc15",
+    "secondary": "#8b5cf6",
+    "tertiary": "#e0f2fe",
+    "bgStart": "rgba(14, 17, 38, 0.97)",
+    "bgEnd": "rgba(30, 27, 75, 0.98)",
+    "text": "#e0f2fe"
+  },
+  "effect": "arcanist-zoe",
+  "mapCoverBadge": "ARCANIST // PADDLE STAR ✨"
+}
