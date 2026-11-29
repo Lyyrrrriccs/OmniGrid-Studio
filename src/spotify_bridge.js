@@ -126,7 +126,7 @@ function mapMusicSourceFromClient(bundleId, appName, title = '', album = '', bro
     if (lowMeta.includes('spotify')) return 'Spotify Web';
     if (lowMeta.includes('deezer')) return 'Deezer';
     if (lowMeta.includes('tidal')) return 'TIDAL';
-    return 'Web Music';
+    return '';
   }
   return '';
 }
@@ -220,7 +220,7 @@ class SpotifyBridge extends EventEmitter {
     return this._mrCompiling;
   }
 
-  _detectMacBrowserMusicSource(bundleId, appName) {
+  _detectMacBrowserMusicSource(bundleId, appName, trackTitle = '') {
     const low = `${bundleId || ''} ${appName || ''}`.toLowerCase();
     let appTarget = '';
     let isSafari = false;
@@ -233,49 +233,61 @@ class SpotifyBridge extends EventEmitter {
     else if (low.includes('chrome')) appTarget = 'Google Chrome';
     if (!appTarget) return Promise.resolve('');
 
-    const script = isSafari
-      ? [
-          'tell application "Safari"',
-          '  set allUrls to ""',
-          '  repeat with w in windows',
-          '    repeat with t in tabs of w',
-          '      try',
-          '        set allUrls to allUrls & (URL of t) & "\\n"',
-          '      end try',
-          '    end repeat',
-          '  end repeat',
-          '  return allUrls',
-          'end tell'
-        ].join('\n')
-      : [
-          `tell application "${appTarget}"`,
-          '  set allUrls to ""',
-          '  repeat with w in windows',
-          '    repeat with t in tabs of w',
-          '      try',
-          '        set allUrls to allUrls & (URL of t) & "\\n"',
-          '      end try',
-          '    end repeat',
-          '  end repeat',
-          '  return allUrls',
-          'end tell'
-        ].join('\n');
+    const titleProp = isSafari ? 'name of t' : 'title of t';
+    const script = [
+      `tell application "${appTarget}"`,
+      '  set outLines to ""',
+      '  repeat with w in windows',
+      '    repeat with t in tabs of w',
+      '      try',
+      `        set outLines to outLines & (URL of t) & "|||" & (${titleProp}) & "\\n"`,
+      '      end try',
+      '    end repeat',
+      '  end repeat',
+      '  return outLines',
+      'end tell'
+    ].join('\n');
+
+    const classifyMusicUrl = (u) => {
+      if (u.includes('music.youtube.com')) return 'YouTube Music';
+      if (u.includes('open.spotify.com')) return 'Spotify Web';
+      if (u.includes('soundcloud.com')) return 'SoundCloud';
+      if (u.includes('tidal.com')) return 'TIDAL';
+      if (u.includes('deezer.com')) return 'Deezer';
+      if (u.includes('music.apple.com')) return 'Apple Music';
+      if (u.includes('music.amazon.')) return 'Amazon Music';
+      if (u.includes('bandcamp.com')) return 'Bandcamp';
+      if (u.includes('mixcloud.com')) return 'Mixcloud';
+      return '';
+    };
+    const isBlockedUrl = (u) => /twitch\.tv|kick\.com|netflix\.com|tiktok\.com|disneyplus\.com|primevideo\.com|crunchyroll\.com/.test(u);
 
     return new Promise((resolve) => {
       execFile('osascript', ['-e', script], { timeout: 900 }, (err, stdout) => {
         if (err || !stdout) return resolve('');
-        const urls = String(stdout).toLowerCase();
-        if (urls.includes('music.youtube.com')) return resolve('YouTube Music');
-        if (urls.includes('open.spotify.com')) return resolve('Spotify Web');
-        if (urls.includes('soundcloud.com')) return resolve('SoundCloud');
-        if (urls.includes('tidal.com')) return resolve('TIDAL');
-        if (urls.includes('deezer.com')) return resolve('Deezer');
-        if (urls.includes('music.apple.com')) return resolve('Apple Music');
-        if (urls.includes('music.amazon.')) return resolve('Amazon Music');
-        if (urls.includes('bandcamp.com')) return resolve('Bandcamp');
-        if (urls.includes('mixcloud.com')) return resolve('Mixcloud');
-        // Browser responded cleanly and has NO music website open (e.g. only Twitch/Kick/Netflix) -> ignore!
-        return resolve('NONE');
+        const lines = String(stdout).split('\n').map((l) => l.trim()).filter(Boolean);
+        const needle = String(trackTitle || '').toLowerCase().trim();
+        let fallbackMusic = '';
+        let hasTwitchTab = false;
+        for (const line of lines) {
+          const [rawUrl = '', rawTabTitle = ''] = line.split('|||');
+          const u = rawUrl.toLowerCase();
+          const tt = rawTabTitle.toLowerCase();
+          if (isBlockedUrl(u)) hasTwitchTab = true;
+          const matchedTitle = needle.length >= 3 && (tt.includes(needle) || (tt.length >= 4 && needle.includes(tt)));
+          if (matchedTitle) {
+            if (isBlockedUrl(u)) return resolve('NONE');
+            const mSrc = classifyMusicUrl(u);
+            return resolve(mSrc || 'NONE');
+          }
+          if (!fallbackMusic) {
+            const mSrc = classifyMusicUrl(u);
+            if (mSrc) fallbackMusic = mSrc;
+          }
+        }
+        // If no tab title matched the playing track and a Twitch/stream tab is open, do NOT misattribute it!
+        if (hasTwitchTab && !fallbackMusic) return resolve('NONE');
+        return resolve(fallbackMusic || 'NONE');
       });
     });
   }
@@ -297,7 +309,7 @@ class SpotifyBridge extends EventEmitter {
             if (!Number.isFinite(dur) || dur <= 0) return resolve(null);
           }
           const browserTabSource = fromBrowser
-            ? await this._detectMacBrowserMusicSource(data.bundleId, data.appName)
+            ? await this._detectMacBrowserMusicSource(data.bundleId, data.appName, data.title)
             : '';
           const source = mapMusicSourceFromClient(data.bundleId, data.appName, data.title, data.album, browserTabSource);
           if (!source) return resolve(null);

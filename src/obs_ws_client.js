@@ -250,7 +250,7 @@ class ObsWsClient extends EventEmitter {
         const name = String(inp?.inputName || '');
         const low = name.toLowerCase();
         if (micLow && low === micLow) continue;
-        if (/\b(mic|mikro|mikrofon)\b/i.test(low)) continue;
+        if (/\b(mic|mikro|mikrofon|twitch)\b/i.test(low)) continue;
         if (/\bheadset\b/i.test(low) && !/desktop|ausgabe|output|music|musik|spotify|system/i.test(low)) continue;
         const ch = Array.isArray(inp?.inputLevelsMul) ? inp.inputLevelsMul : [];
         if (!ch.length) continue;
