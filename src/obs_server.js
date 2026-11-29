@@ -4425,6 +4425,28 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
           }
           spawnBubbles();
           drawBubbles();
+        } else if (activeEffect === 'inkshadow') {
+          if (customVideo) {
+            customVideo.src = '/api/theme-asset/masteryi-inkshadow-transition.mp4?t=' + Date.now();
+            customVideo.muted = true;
+            customVideo.load();
+            customVideo.currentTime = 0;
+            customVideo.style.display = 'block';
+            customVideo.onended = () => resetCustomMedia();
+            customVideo.onerror = () => {
+              resetCustomMedia();
+              spawnBubbles();
+              drawBubbles();
+            };
+            customVideo.play().catch(() => {});
+            timer = setTimeout(() => {
+              stage.classList.remove('playing');
+              resetCustomMedia();
+            }, 2400);
+            return;
+          }
+          spawnBubbles();
+          drawBubbles();
         } else if (activeEffect === 'final-boss') {
           if (customVideo) {
             customVideo.src = '/api/theme-asset/veigar-final-boss-transition.mp4?t=' + Date.now();
@@ -4866,6 +4888,7 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
     body.champ-fx-arcana-duo .ab-svg { filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.75)) drop-shadow(0 0 6px rgba(220, 38, 38, 0.65)); }
     body.champ-fx-arcanist-zoe .ab-svg { filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.78)) drop-shadow(0 0 6px rgba(250, 204, 21, 0.65)); }
     body.champ-fx-rain-shepherd-milio .ab-svg { filter: drop-shadow(0 0 12px rgba(45, 212, 191, 0.72)) drop-shadow(0 0 6px rgba(125, 211, 252, 0.65)); }
+    body.champ-fx-inkshadow .ab-svg { filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.78)) drop-shadow(0 0 6px rgba(0, 229, 255, 0.72)); }
     .ab-viktor-arc-a { animation: abViktorArcA 1.15s steps(3, end) infinite; }
     .ab-viktor-arc-b { animation: abViktorArcB 1.45s steps(3, end) infinite; }
     @keyframes abViktorArcA {
@@ -7232,24 +7255,64 @@ body.champ-fx-risen-legend .val-rr-fill { background: linear-gradient(90deg, #ff
 
 body.champ-fx-inkshadow .msg-row {
   background:
-    repeating-linear-gradient(-35deg, rgba(20, 241, 198, 0.06) 0 6px, rgba(255, 59, 78, 0.04) 6px 12px, transparent 12px 28px),
-    linear-gradient(135deg, var(--ct-bg-start, rgba(8, 9, 14, 0.97)), var(--ct-bg-end, rgba(14, 12, 22, 0.98))) !important;
-  border: 1.5px solid var(--ct-primary, #14f1c6) !important;
-  border-left: 4px solid var(--ct-secondary, #ff3b4e) !important;
+    linear-gradient(90deg, rgba(147, 51, 234, 0.16), rgba(0, 229, 255, 0.08) 65%, transparent),
+    linear-gradient(135deg, #0b0c10, #140d20) !important;
+  border: 1.5px solid rgba(147, 51, 234, 0.8) !important;
+  border-left: 4px solid #00e5ff !important;
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 8px, 100% 100%, 12px 100%, 0 calc(100% - 8px));
   border-radius: 0 !important;
-  box-shadow: 0 0 16px rgba(20, 241, 198, 0.24), -2px 0 0 rgba(255, 59, 78, 0.5) !important;
+  box-shadow: 0 0 16px rgba(147, 51, 234, 0.28), -2px 0 0 rgba(0, 229, 255, 0.55) !important;
 }
-${ALL_OVERLAY_CARDS_SEL.map((s) => `body.champ-fx-inkshadow ${s}`).join(',\n')} {
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.map-cover' && s !== '.cover').map((s) => `body.champ-fx-inkshadow ${s}`).join(',\n')} {
   background:
-    radial-gradient(circle at 12% 18%, rgba(20, 241, 198, 0.16), transparent 45%),
-    radial-gradient(circle at 88% 82%, rgba(255, 59, 78, 0.16), transparent 48%),
-    repeating-linear-gradient(-40deg, rgba(248, 250, 252, 0.03) 0 4px, transparent 4px 22px),
-    linear-gradient(145deg, var(--ct-bg-start, rgba(8, 9, 14, 0.97)), var(--ct-bg-end, rgba(14, 12, 22, 0.98))) !important;
-  border: 2px solid var(--ct-primary, #14f1c6) !important;
+    radial-gradient(circle at 88% 12%, rgba(0, 229, 255, 0.16), transparent 45%),
+    radial-gradient(circle at 12% 88%, rgba(147, 51, 234, 0.22), transparent 48%),
+    linear-gradient(145deg, rgba(11, 12, 16, 0.98), rgba(20, 13, 32, 0.98)) !important;
+  border: 2px solid #9333ea !important;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 12px, 100% 100%, 16px 100%, 0 calc(100% - 12px));
   border-radius: 0 !important;
-  animation: inkshadowPulse 4s ease-in-out infinite;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78), 0 0 22px rgba(147, 51, 234, 0.34), inset 0 0 0 1px rgba(0, 229, 255, 0.35) !important;
+}
+/* Modul 2: Minimalist 3px Sharp Sumi-e Katana Minimap Frame (unobstructed interior) */
+body.champ-fx-inkshadow .map-cover,
+body.champ-fx-inkshadow .cover {
+  background: linear-gradient(155deg, rgba(11, 12, 16, 0.95), rgba(20, 13, 32, 0.97)) !important;
+  border: 2.5px solid #9333ea !important;
+  border-radius: 2px !important;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.32) !important;
+}
+/* Modul 4: Obsidian Ink Plaque Alert with Diagonal Alpha-Strike (Q) Slash left & Crimson Seal right */
+body.champ-fx-inkshadow .alert-card.visible {
+  border: 2px solid #9333ea !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), 0 0 26px rgba(147, 51, 234, 0.45), inset 0 0 0 2px #0b0c10, inset 0 0 0 3.5px rgba(0, 229, 255, 0.55) !important;
+}
+body.champ-fx-inkshadow .alert-card.visible::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M3 25 L25 3' stroke='%239333ea' stroke-width='5.5' stroke-linecap='round'/%3E%3Cpath d='M4 24 L24 4' stroke='%23f8fafc' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M8 25 L25 8' stroke='%2300e5ff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9;
+}
+body.champ-fx-inkshadow .alert-card.visible::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' fill='%23e11d48' stroke='%23f8fafc' stroke-width='1.4'/%3E%3Cpath d='M8 8 H16 M12 8 V16 M8 13 H16' stroke='%23f8fafc' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9;
 }
 body.champ-fx-inkshadow .gs-title,
 body.champ-fx-inkshadow .gs-champ-name,
@@ -7263,12 +7326,12 @@ body.champ-fx-inkshadow .al-author,
 body.champ-fx-inkshadow .lt-topic,
 body.champ-fx-inkshadow .qna-author,
 body.champ-fx-inkshadow .tron-topic,
-body.champ-fx-inkshadow .val-rank-name { color: #f8fafc !important; text-shadow: 0 0 12px rgba(20, 241, 198, 0.72), 1px 0 0 rgba(255, 59, 78, 0.55) !important; }
+body.champ-fx-inkshadow .val-rank-name { color: #f8fafc !important; text-shadow: 0 0 12px rgba(147, 51, 234, 0.8), 1px 0 0 rgba(0, 229, 255, 0.7) !important; }
 body.champ-fx-inkshadow .gs-lp-fill,
 body.champ-fx-inkshadow .lb-lp-fill,
 body.champ-fx-inkshadow .goal-fill,
 body.champ-fx-inkshadow .sp-prog-fill,
-body.champ-fx-inkshadow .val-rr-fill { background: linear-gradient(90deg, #14f1c6, #f8fafc, #ff3b4e) !important; }
+body.champ-fx-inkshadow .val-rr-fill { background: linear-gradient(90deg, #9333ea, #c084fc, #00e5ff, #f8fafc) !important; }
 
 body.champ-fx-kda-all-out .msg-row {
   background:
@@ -9566,7 +9629,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
     }
     syncViktorLightning(Boolean(pack && pack.effect === 'creator-viktor'));
     syncAkaliEdgeFx(Boolean(pack && pack.effect === 'kda-firestarter'));
-    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'rain-shepherd-milio', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'rain-shepherd-milio', 'inkshadow', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
     syncSignatureEdgeFx(pack && sigFx.indexOf(pack.effect) >= 0 ? pack.effect : '');
   }
 
@@ -11170,9 +11233,75 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
               });
             }
           }
+        } else if (m === 'inkshadow') {
+          // Inkshadow Master Yi Sumi-e Katana & 7-Lenses (#0B0C10 / #9333EA / #C084FC / #00E5FF / #E11D48 / #F8FAFC):
+          // Minimap: ultra-thin 3px sharp ink-brush frame with diagonally sliced Katana corners (interior 100% free!)
+          // Cards/Webcam: 7-Lenses of Insight visor top-right, diagonal white-violet Katana Slash + ink splatters + Crimson Seal bottom-left!
+          if (poly._thin && poly.length === 5) {
+            const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+            for (let c = 0; c < 4; c++) {
+              const pt = poly[c], dx = dirs[c][0], dy = dirs[c][1];
+              ctx.globalAlpha = 0.96;
+              ctx.strokeStyle = '#9333ea';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(pt[0] + dx * 16, pt[1]); ctx.lineTo(pt[0] + dx * 4, pt[1]); ctx.lineTo(pt[0], pt[1] + dy * 4); ctx.lineTo(pt[0], pt[1] + dy * 16);
+              ctx.stroke();
+              ctx.strokeStyle = '#00e5ff';
+              ctx.lineWidth = 1.0;
+              ctx.beginPath(); ctx.moveTo(pt[0] + dx * 14, pt[1] + dy * 2); ctx.lineTo(pt[0] + dx * 2, pt[1] + dy * 14); ctx.stroke();
+            }
+          } else {
+            // Fast Sumi-e violet & spectral-cyan blade ribbons
+            head = drawBatchedRibbon(ctx, poly, ph * 0.96, 0.24, '#9333ea', '#f8fafc', 2.1, 0, 0, now);
+            drawBatchedRibbon(ctx, poly, -ph * 0.88 + 0.5, 0.2, '#00e5ff', '#c084fc', 1.7, 0, 0, now);
+
+            if (poly.length === 5) {
+              // Modul 1 — Top-Right: Stylized 7-Lenses of Insight Visor Geometry
+              const tr = poly[1];
+              ctx.save();
+              ctx.translate(tr[0] - 13, tr[1] + 10);
+              ctx.globalAlpha = 0.96;
+              const lenses = [[0,-5],[ -6,-2],[6,-2],[-9,3],[0,1],[9,3],[0,6]];
+              for (let l = 0; l < 7; l++) {
+                ctx.fillStyle = l === 4 ? '#f8fafc' : '#00e5ff';
+                ctx.beginPath(); ctx.arc(lenses[l][0], lenses[l][1], l === 4 ? 2.2 : 1.6, 0, Math.PI * 2); ctx.fill();
+              }
+              ctx.restore();
+
+              // Modul 1 — Bottom-Left: Diagonal White-Violet Katana Slash + Ink Splatters + Crimson Seal (#E11D48)
+              const bl = poly[3];
+              ctx.save();
+              ctx.translate(bl[0] + 10, bl[1] - 10);
+              ctx.globalAlpha = 0.96;
+              ctx.strokeStyle = '#9333ea'; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(-12, 10); ctx.lineTo(18, -12); ctx.stroke();
+              ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.moveTo(-10, 9); ctx.lineTo(16, -11); ctx.stroke();
+              // Small Crimson Calligraphy Seal Stamp
+              ctx.fillStyle = '#e11d48'; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.0;
+              ctx.fillRect(10, -2, 8, 8); ctx.strokeRect(10, -2, 8, 8);
+              ctx.restore();
+            }
+
+            // Drifting Sumi-e ink splatter & cyan spirit sparks
+            if (motes.length < 52 && Math.random() < 0.24) {
+              const ip = samplePoly(poly, Math.random());
+              motes.push({
+                x: ip[0] + (Math.random() - 0.5) * 6,
+                y: ip[1] + (Math.random() - 0.5) * 6,
+                vx: (Math.random() - 0.5) * 0.7,
+                vy: -0.55 - Math.random() * 0.95,
+                life: 1,
+                col: Math.random() < 0.45 ? '#9333ea' : (Math.random() < 0.65 ? '#00e5ff' : '#e11d48'),
+                r: 1.6 + Math.random() * 1.5,
+                shard: true
+              });
+            }
+          }
         }
 
-        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && m !== 'bewitching-mf' && m !== 'arcana-duo' && m !== 'arcanist-zoe' && m !== 'rain-shepherd-milio' && motes.length < 55 && Math.random() < 0.34) {
+        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && m !== 'bewitching-mf' && m !== 'arcana-duo' && m !== 'arcanist-zoe' && m !== 'rain-shepherd-milio' && m !== 'inkshadow' && motes.length < 55 && Math.random() < 0.34) {
           motes.push({
             x: head[0] + (Math.random() - 0.5) * 4,
             y: head[1] + (Math.random() - 0.5) * 4,

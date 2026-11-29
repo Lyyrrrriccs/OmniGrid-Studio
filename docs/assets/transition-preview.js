@@ -176,7 +176,8 @@
       'bewitching-mf': 'missfortune-bewitching-transition.mp4',
       'arcana-duo': 'xayah-rakan-arcana-transition.mp4',
       'arcanist-zoe': 'zoe-arcanist-transition.mp4',
-      'rain-shepherd-milio': 'milio-rain-shepherd-transition.mp4'
+      'rain-shepherd-milio': 'milio-rain-shepherd-transition.mp4',
+      'inkshadow': 'masteryi-inkshadow-transition.mp4'
     };
     if (videoClips[fx] && vid) {
       vid.src = './assets/' + videoClips[fx] + '?t=' + Date.now();

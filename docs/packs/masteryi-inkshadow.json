@@ -1,28 +1,29 @@
 {
   "id": "masteryi-inkshadow",
-  "name": "Master Yi — Inkshadow",
+  "name": "Master Yi — Inkshadow (Sumi-e Alpha Strike)",
   "icon": "🖌️",
   "championMatch": [
     "master yi",
     "masteryi",
     "yi"
   ],
-  "version": "1.0.0",
+  "version": "2.0.0",
   "author": "OmniGrid Studio",
   "effect": "inkshadow",
-  "description": "Sumi-e obsidian ink wash, spectral Jade Spirit glow & Vermilion seal accents with sharp katana-cut edges across all OBS overlays.",
+  "description": "Sumi-e Obsidian Ink & Katana HUD (#0B0C10 / #9333EA / #C084FC / #00E5FF / #E11D48 / #F8FAFC) with 7-Lenses of Insight visor top-right, diagonal katana slash & crimson seal bottom-left, 3px sliced katana minimap, Alpha-Strike (Q) alerts & 60fps Triple-Slash Ink Explosion transition.",
   "colors": {
-    "primary": "#14f1c6",
-    "secondary": "#ff3b4e",
-    "tertiary": "#f8fafc",
-    "bgStart": "rgba(8, 9, 14, 0.97)",
-    "bgEnd": "rgba(14, 12, 22, 0.98)",
+    "primary": "#9333ea",
+    "secondary": "#00e5ff",
+    "tertiary": "#e11d48",
+    "bgStart": "rgba(11, 12, 16, 0.98)",
+    "bgEnd": "rgba(18, 12, 28, 0.98)",
     "text": "#f8fafc",
     "muted": "#cbd5e1"
   },
   "mapCoverBadge": "INKSHADOW // ALPHA STRIKE 🖌️",
   "skinArt": {
     "championId": "MasterYi",
-    "skinQuery": "Inkshadow"
+    "skinQuery": "Inkshadow",
+    "skinNum": 52
   }
 }
