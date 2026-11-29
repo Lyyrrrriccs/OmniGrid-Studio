@@ -7517,14 +7517,12 @@ body.champ-fx-zaun-lab .msg-row {
 }
 ${ALL_OVERLAY_CARDS_SEL.map((s) => `body.champ-fx-zaun-lab ${s}`).join(',\n')} {
   background:
-    radial-gradient(circle at 14% 16%, rgba(57, 255, 20, 0.22), transparent 46%),
-    radial-gradient(circle at 86% 84%, rgba(0, 229, 160, 0.22), transparent 50%),
-    repeating-linear-gradient(-35deg, rgba(163, 230, 53, 0.04) 0 5px, transparent 5px 22px),
-    linear-gradient(145deg, var(--ct-bg-start, rgba(6, 18, 12, 0.96)), var(--ct-bg-end, rgba(4, 12, 14, 0.97))) !important;
-  border: 2px solid var(--ct-primary, #39ff14) !important;
-  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
-  border-radius: 0 !important;
-  animation: zaunLabFramePulse 3.6s ease-in-out infinite;
+    radial-gradient(circle at 14% 16%, rgba(118, 255, 3, 0.16), transparent 46%),
+    radial-gradient(circle at 86% 84%, rgba(0, 229, 255, 0.14), transparent 50%),
+    linear-gradient(145deg, var(--ct-bg-start, rgba(7, 16, 18, 0.96)), var(--ct-bg-end, rgba(5, 11, 16, 0.97))) !important;
+  border: 3px solid rgba(10, 28, 22, 0.92) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(118, 255, 3, 0.12) !important;
 }
 body.champ-fx-zaun-lab .gs-title,
 body.champ-fx-zaun-lab .gs-champ-name,
@@ -8708,7 +8706,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
     }
     syncViktorLightning(Boolean(pack && pack.effect === 'creator-viktor'));
     syncAkaliEdgeFx(Boolean(pack && pack.effect === 'kda-firestarter'));
-    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
     syncSignatureEdgeFx(pack && sigFx.indexOf(pack.effect) >= 0 ? pack.effect : '');
   }
 
@@ -9166,8 +9164,8 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
         }
       }
       ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = 'lighter';
       const m = sigEdgeMode;
+      ctx.globalCompositeOperation = m === 'zaun-lab' ? 'source-over' : 'lighter';
       const t = now * 0.00024;
 
       for (let i = 0; i < cachedPolys.length; i++) {
@@ -9285,6 +9283,109 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           head = drawBatchedRibbon(ctx, poly, ph * 1.3, 0.20, '#ff2e97', '#00f0ff', 2.6, jitter, 28, now);
           drawBatchedRibbon(ctx, poly, -ph * 1.2 + 0.45, 0.16, '#00f0ff', '#ffe14d', 2.1, jitter * 0.9, 24, now);
           moteCol = Math.random() < 0.4 ? '#00f0ff' : (Math.random() < 0.5 ? '#ff2e97' : '#ffe14d');
+        } else if (m === 'zaun-lab') {
+          // 3D Glass Chemtech Alchemy Tubes with flowing toxic liquid, moving bubbles & brass/gunmetal corner clamps
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          const traceTube = () => {
+            ctx.beginPath();
+            ctx.moveTo(poly[0][0], poly[0][1]);
+            for (let k = 1; k < poly.length; k++) ctx.lineTo(poly[k][0], poly[k][1]);
+          };
+          // 1. Soft radioactive outer aura
+          traceTube();
+          ctx.globalAlpha = 0.2;
+          ctx.strokeStyle = '#76ff03';
+          ctx.lineWidth = 13;
+          ctx.stroke();
+          // 2. Dark metallic/glass outer tube wall
+          traceTube();
+          ctx.globalAlpha = 0.94;
+          ctx.strokeStyle = '#071612';
+          ctx.lineWidth = 9.2;
+          ctx.stroke();
+          // 3. Inner hollow glass channel
+          traceTube();
+          ctx.globalAlpha = 0.96;
+          ctx.strokeStyle = '#0d2b22';
+          ctx.lineWidth = 6.4;
+          ctx.stroke();
+          // 4. Base toxic liquid fill inside the tube
+          traceTube();
+          ctx.globalAlpha = 0.78;
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 4.6;
+          ctx.stroke();
+          // 5. Flowing pressurized radioactive liquid surges (animated dash flow)
+          ctx.save();
+          traceTube();
+          ctx.setLineDash([42, 22, 18, 26]);
+          ctx.lineDashOffset = -(now * 0.055 + i * 37);
+          ctx.globalAlpha = 0.92;
+          ctx.strokeStyle = '#76ff03';
+          ctx.lineWidth = 4.2;
+          ctx.stroke();
+          // 6. Bright bioluminescent core stream (slightly faster inner flow)
+          traceTube();
+          ctx.setLineDash([24, 34, 12, 40]);
+          ctx.lineDashOffset = -(now * 0.082 + i * 51);
+          ctx.globalAlpha = 0.85;
+          ctx.strokeStyle = '#d9f99d';
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          // 7. Secondary cyan chemical reagent vein
+          traceTube();
+          ctx.setLineDash([16, 68]);
+          ctx.lineDashOffset = -(now * 0.068 + i * 29 + 28);
+          ctx.globalAlpha = 0.75;
+          ctx.strokeStyle = '#00e5ff';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+          // 8. Drifting micro-bubbles inside the liquid
+          const bubbleCount = poly.length === 5 ? 14 : 18;
+          for (let b = 0; b < bubbleCount; b++) {
+            const bu = ((now * (0.000085 + (b % 3) * 0.000018) + b / bubbleCount + i * 0.13) % 1);
+            const bp = samplePoly(poly, bu);
+            const br = 1.2 + (b % 3) * 0.55;
+            ctx.globalAlpha = 0.88;
+            ctx.fillStyle = b % 4 === 0 ? '#00e5ff' : '#ecfccb';
+            ctx.beginPath();
+            ctx.arc(bp[0], bp[1], br, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 0.95;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(bp[0] - br * 0.3, bp[1] - br * 0.3, br * 0.38, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // 9. Crisp curved-glass specular highlight
+          ctx.save();
+          ctx.translate(-1.3, -1.3);
+          traceTube();
+          ctx.globalAlpha = 0.42;
+          ctx.strokeStyle = '#e0fff4';
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+          ctx.restore();
+          // 10. Industrial Zaun metal pipe couplings at corners
+          const jointPts = poly.length === 5 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5, 6, 7, 8];
+          for (let j = 0; j < jointPts.length; j++) {
+            const pt = poly[jointPts[j]];
+            if (!pt) continue;
+            ctx.globalAlpha = 0.98;
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(pt[0], pt[1], 6.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = j % 2 === 0 ? '#76ff03' : '#facc15';
+            ctx.beginPath();
+            ctx.arc(pt[0], pt[1], 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
         if (head && m !== 'kda-all-out' && motes.length < 55 && Math.random() < 0.34) {
