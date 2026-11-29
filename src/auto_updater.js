@@ -67,6 +67,71 @@ function fetchJson(url) {
   });
 }
 
+function fetchText(url, hops = 0) {
+  if (hops > 6) return Promise.reject(new Error('Zu viele Weiterleitungen beim Update-Check'));
+  return new Promise((resolve, reject) => {
+    const req = https.get(
+      url,
+      {
+        headers: {
+          'User-Agent': 'OmniGrid-Studio-Updater',
+          Accept: 'text/html,application/xhtml+xml'
+        }
+      },
+      (res) => {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          res.resume();
+          const nextUrl = res.headers.location.startsWith('http')
+            ? res.headers.location
+            : new URL(res.headers.location, url).toString();
+          return resolve(fetchText(nextUrl, hops + 1));
+        }
+        let body = '';
+        res.on('data', (c) => {
+          if (body.length < 131072) body += c;
+        });
+        res.on('end', () => {
+          if (res.statusCode < 200 || res.statusCode >= 300) {
+            return reject(new Error(`GitHub Web HTTP ${res.statusCode}`));
+          }
+          resolve({ html: body, finalUrl: url });
+        });
+      }
+    );
+    req.on('error', reject);
+    req.setTimeout(12000, () => req.destroy(new Error('GitHub Web Update-Check Timeout')));
+  });
+}
+
+async function fetchLatestReleaseWebFallback() {
+  const latestUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`;
+  const { html, finalUrl } = await fetchText(latestUrl);
+  const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+  const titleText = titleMatch ? titleMatch[1].trim() : '';
+  const tagMatch = finalUrl.match(/\/releases\/tag\/([^/?#]+)/i);
+  const tagName = tagMatch ? decodeURIComponent(tagMatch[1]) : 'latest-build';
+  const assets = [
+    {
+      name: 'OmniGridStudio-macOS.zip',
+      browser_download_url: `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest/download/OmniGridStudio-macOS.zip`,
+      updated_at: ''
+    },
+    {
+      name: 'OmniGridStudio-Windows.zip',
+      browser_download_url: `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest/download/OmniGridStudio-Windows.zip`,
+      updated_at: ''
+    }
+  ];
+  return {
+    tag_name: tagName,
+    name: titleText,
+    html_url: finalUrl || latestUrl,
+    body: '',
+    published_at: '',
+    assets
+  };
+}
+
 function downloadFile(url, destPath, onProgress, hops = 0) {
   if (hops > 8) return Promise.reject(new Error('Zu viele Weiterleitungen beim Download'));
   const partPath = `${destPath}.part`;
@@ -200,12 +265,18 @@ class GitHubAutoUpdater {
 
     try {
       const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`;
-      let rel = await fetchJson(apiUrl);
-      if (rel?.notFound) {
-        const list = await fetchJson(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases?per_page=1`);
-        rel = Array.isArray(list) && list[0] ? list[0] : { notFound: true };
+      let rel = null;
+      try {
+        rel = await fetchJson(apiUrl);
+        if (rel?.notFound) {
+          const list = await fetchJson(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases?per_page=1`);
+          rel = Array.isArray(list) && list[0] ? list[0] : { notFound: true };
+        }
+      } catch (apiErr) {
+        // GitHub API rate limit (HTTP 403/429) or transient API failure -> seamless rate-limit-free web fallback
+        rel = await fetchLatestReleaseWebFallback();
       }
-      if (rel?.notFound) {
+      if (!rel || rel?.notFound) {
         return this.emit({ status: 'up-to-date', latestVersion: currentVersion, error: '' });
       }
       const rawTag = String(rel.tag_name || '');
