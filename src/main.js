@@ -2147,7 +2147,7 @@ function triggerTransitionRule(rule) {
 let lastAudioEqBroadcastAt = 0;
 let lastAudioStatusUiAt = 0;
 obsWs.on('audio-meter', (meter) => {
-  const activePack = obsServer.getEffectiveChampionTheme?.();
+  const activePack = obsServer.currentChampionTheme || obsServer.getEffectiveChampionTheme?.();
   const activeAddon = obsServer.currentGameStats?.addonId;
   const now = Date.now();
   if (now - lastAudioStatusUiAt >= 120) {
@@ -2158,7 +2158,8 @@ obsWs.on('audio-meter', (meter) => {
       sourceName: meter.sourceName || ''
     });
   }
-  if ((!activePack || (activePack.effect !== 'dj-sona' && activePack.effect !== 'kda-all-out' && activePack.effect !== 'true-damage-ekko')) && activeAddon !== 'djstream') return;
+  const hasEqPack = activePack && (activePack.effect === 'dj-sona' || activePack.effect === 'kda-all-out' || activePack.effect === 'true-damage-ekko');
+  if (!hasEqPack && activeAddon !== 'djstream') return;
   if (now - lastAudioEqBroadcastAt < 33) return;
   lastAudioEqBroadcastAt = now;
   obsServer.broadcastAudioEq({ source: 'obs', level: meter.level, left: meter.left, right: meter.right, sourceName: meter.sourceName || '', ts: now });
