@@ -2475,6 +2475,7 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
     body.fx-withered-rose-zeri .bg-splash,
     body.fx-forecast-janna .bg-splash,
     body.fx-arcade-hecarim .bg-splash,
+    body.fx-space-groove-gwen .bg-splash,
     body.fx-zaun-lab .bg-splash,
     body.fx-crime-city .bg-splash,
     body.fx-prestige-rose .bg-splash,
@@ -2757,6 +2758,7 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
         'withered-rose-zeri': 'sparks',
         'forecast-janna': 'streaks',
         'arcade-hecarim': 'cyber',
+        'space-groove-gwen': 'stars',
         'zaun-lab': 'bubbles',
         'crime-city': 'cards',
         'prestige-rose': 'petals',
@@ -4262,6 +4264,28 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
           }
           spawnBubbles();
           drawBubbles();
+        } else if (activeEffect === 'space-groove-gwen') {
+          if (customVideo) {
+            customVideo.src = '/api/theme-asset/gwen-space-groove-transition.mp4?t=' + Date.now();
+            customVideo.muted = true;
+            customVideo.load();
+            customVideo.currentTime = 0;
+            customVideo.style.display = 'block';
+            customVideo.onended = () => resetCustomMedia();
+            customVideo.onerror = () => {
+              resetCustomMedia();
+              spawnBubbles();
+              drawBubbles();
+            };
+            customVideo.play().catch(() => {});
+            timer = setTimeout(() => {
+              stage.classList.remove('playing');
+              resetCustomMedia();
+            }, 2400);
+            return;
+          }
+          spawnBubbles();
+          drawBubbles();
         } else if (activeEffect === 'final-boss') {
           if (customVideo) {
             customVideo.src = '/api/theme-asset/veigar-final-boss-transition.mp4?t=' + Date.now();
@@ -4690,6 +4714,8 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
     /* Arcade Hecarim: Retro 16-Bit Synthwave Magenta/Cyan Pixel Glow */
     body.champ-fx-arcade-hecarim .ab-fx-finalboss { display: block; }
     body.champ-fx-arcade-hecarim .ab-svg { filter: drop-shadow(3px 3px 0 #120824) drop-shadow(0 0 12px rgba(255, 42, 133, 0.78)) drop-shadow(0 0 6px rgba(0, 240, 255, 0.65)); }
+    /* Space Groove Gwen: 70s Retro-Sci-Fi Capsule Pink/Cyan/Yellow Glow */
+    body.champ-fx-space-groove-gwen .ab-svg { filter: drop-shadow(0 0 14px rgba(244, 114, 182, 0.8)) drop-shadow(0 0 6px rgba(6, 182, 212, 0.7)); }
     .ab-viktor-arc-a { animation: abViktorArcA 1.15s steps(3, end) infinite; }
     .ab-viktor-arc-b { animation: abViktorArcB 1.45s steps(3, end) infinite; }
     @keyframes abViktorArcA {
@@ -7584,6 +7610,53 @@ body.champ-fx-blossom-springs .goal-fill,
 body.champ-fx-blossom-springs .sp-prog-fill,
 body.champ-fx-blossom-springs .val-rr-fill { background: linear-gradient(90deg, #5eead4, #fb7185, #fde68a) !important; }
 
+body.champ-fx-space-groove-gwen .msg-row {
+  background:
+    radial-gradient(circle at 8% 50%, rgba(244, 114, 182, 0.2), transparent 42%),
+    radial-gradient(circle at 92% 50%, rgba(6, 182, 212, 0.18), transparent 44%),
+    linear-gradient(135deg, #190e2b, #26103e) !important;
+  border: 2px solid #f472b6 !important;
+  border-left: 5px solid #06b6d4 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 0 18px rgba(244, 114, 182, 0.32), inset 0 0 12px rgba(250, 204, 21, 0.1) !important;
+}
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.map-cover' && s !== '.cover').map((s) => `body.champ-fx-space-groove-gwen ${s}`).join(',\n')} {
+  background:
+    radial-gradient(circle at 14% 18%, rgba(244, 114, 182, 0.26), transparent 44%),
+    radial-gradient(circle at 86% 82%, rgba(6, 182, 212, 0.24), transparent 46%),
+    radial-gradient(circle at 52% 92%, rgba(250, 204, 21, 0.14), transparent 42%),
+    linear-gradient(155deg, rgba(25, 14, 43, 0.96), rgba(38, 16, 62, 0.97)) !important;
+  border: 2.5px solid #f472b6 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.58), 0 0 24px rgba(244, 114, 182, 0.34), inset 0 0 0 1.5px rgba(6, 182, 212, 0.45) !important;
+}
+/* Space Groove Gwen Minimap: slim unobstructed border with needle-tip corners only */
+body.champ-fx-space-groove-gwen .map-cover,
+body.champ-fx-space-groove-gwen .cover {
+  background: linear-gradient(155deg, rgba(25, 14, 43, 0.94), rgba(38, 16, 62, 0.96)) !important;
+  border: 1.5px solid rgba(244, 114, 182, 0.48) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.22) !important;
+}
+body.champ-fx-space-groove-gwen .gs-title,
+body.champ-fx-space-groove-gwen .gs-champ-name,
+body.champ-fx-space-groove-gwen .lb-rank,
+body.champ-fx-space-groove-gwen .sp-title,
+body.champ-fx-space-groove-gwen .goal-title,
+body.champ-fx-space-groove-gwen .poll-q,
+body.champ-fx-space-groove-gwen .gw-title,
+body.champ-fx-space-groove-gwen .sched-title,
+body.champ-fx-space-groove-gwen .al-author,
+body.champ-fx-space-groove-gwen .lt-topic,
+body.champ-fx-space-groove-gwen .qna-author,
+body.champ-fx-space-groove-gwen .tron-topic,
+body.champ-fx-space-groove-gwen .val-rank-name { color: #fdf4ff !important; text-shadow: 0 0 12px rgba(244, 114, 182, 0.85), 0 0 8px rgba(6, 182, 212, 0.65) !important; }
+body.champ-fx-space-groove-gwen .gs-lp-fill,
+body.champ-fx-space-groove-gwen .lb-lp-fill,
+body.champ-fx-space-groove-gwen .goal-fill,
+body.champ-fx-space-groove-gwen .sp-prog-fill,
+body.champ-fx-space-groove-gwen .val-rr-fill { background: linear-gradient(90deg, #f472b6, #facc15, #06b6d4) !important; }
+
 @keyframes arcadeAlertFlash {
   0%, 100% { border-color: #ff2a85; box-shadow: 4px 4px 0 #090414, 0 0 26px rgba(255, 42, 133, 0.65), inset 0 0 18px rgba(0, 240, 255, 0.2); }
   50% { border-color: #00f0ff; box-shadow: 4px 4px 0 #090414, 0 0 32px rgba(0, 240, 255, 0.75), inset 0 0 22px rgba(255, 42, 133, 0.25); }
@@ -8907,7 +8980,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
   }
   function applyChampPack(pack){
     const r = document.documentElement;
-    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
+    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
     r.style.removeProperty('--ct-skin-splash');
     if (!pack || !pack.id) return;
     document.body.classList.add('champ-pack-active');
@@ -8942,7 +9015,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
     }
     syncViktorLightning(Boolean(pack && pack.effect === 'creator-viktor'));
     syncAkaliEdgeFx(Boolean(pack && pack.effect === 'kda-firestarter'));
-    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
     syncSignatureEdgeFx(pack && sigFx.indexOf(pack.effect) >= 0 ? pack.effect : '');
   }
 
@@ -9943,9 +10016,120 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
               }
             }
           }
+        } else if (m === 'space-groove-gwen') {
+          // 70s Retro-Sci-Fi Space Groove Gwen:
+          // Minimap (.map-cover / .cover): ONLY slim needle-tip corner ornaments (edges stay 100% unobstructed for pings/vision!)
+          // All other overlays: fine animated stitching lines, symmetrical scissor-handle top corners, disco stars & floating lava-lamp blobs!
+          if (poly._thin && poly.length === 5) {
+            const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+            for (let c = 0; c < 4; c++) {
+              const pt = poly[c];
+              const dx = dirs[c][0], dy = dirs[c][1];
+              // Sharp needle-tip bracket along corner
+              ctx.globalAlpha = 0.92;
+              ctx.strokeStyle = c % 2 === 0 ? '#06b6d4' : '#f472b6';
+              ctx.lineWidth = 2.0;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(pt[0] + dx * 20, pt[1]);
+              ctx.lineTo(pt[0], pt[1]);
+              ctx.lineTo(pt[0], pt[1] + dy * 20);
+              ctx.stroke();
+              // Needle point tip + tiny golden needle eye
+              ctx.fillStyle = '#facc15';
+              ctx.beginPath();
+              ctx.arc(pt[0], pt[1], 2.4, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(pt[0] + dx * 18, pt[1], 1.3, 0, Math.PI * 2);
+              ctx.arc(pt[0], pt[1] + dy * 18, 1.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            // 1. Fine animated sewing stitch lines gliding along the capsule border
+            const tracePoly = () => {
+              ctx.beginPath();
+              ctx.moveTo(poly[0][0], poly[0][1]);
+              for (let k = 1; k < poly.length; k++) ctx.lineTo(poly[k][0], poly[k][1]);
+            };
+            ctx.save();
+            tracePoly();
+            ctx.setLineDash([7, 6]);
+            ctx.lineDashOffset = -(now * 0.022 + i * 19);
+            ctx.globalAlpha = 0.82;
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.restore();
+
+            // 2. Smooth bubblegum-pink & electric-cyan groove ribbon shimmer
+            head = drawBatchedRibbon(ctx, poly, ph * 0.85, 0.24, '#f472b6', '#06b6d4', 2.2, 0, 0, now);
+            drawBatchedRibbon(ctx, poly, ph * 0.85 + 0.5, 0.20, '#06b6d4', '#facc15', 1.8, 0, 0, now);
+
+            // 3. Symmetrical Scissor-Handle Ornaments in BOTH top corners (top-left & top-right)
+            if (poly.length === 5) {
+              const drawScissorHandle = (x, y, side) => {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(side, 1);
+                // Outer pink finger loop
+                ctx.globalAlpha = 0.94;
+                ctx.strokeStyle = '#f472b6';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.ellipse(-6, -6, 7.5, 5.2, -0.55, 0, Math.PI * 2);
+                ctx.stroke();
+                // Inner cyan finger loop
+                ctx.strokeStyle = '#06b6d4';
+                ctx.lineWidth = 2.3;
+                ctx.beginPath();
+                ctx.ellipse(5, -7, 6.2, 4.4, 0.45, 0, Math.PI * 2);
+                ctx.stroke();
+                // Sunny-yellow pivot rivet & glossy highlight
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-1, -1, 1.1, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              };
+              drawScissorHandle(poly[0][0], poly[0][1], 1);
+              drawScissorHandle(poly[1][0], poly[1][1], -1);
+            }
+
+            // 4. Sparkling 4-point Retro Disco Stars along edges
+            for (let g = 0; g < 3; g++) {
+              const gp = samplePoly(poly, (ph * 0.7 + g / 3 + i * 0.23) % 1);
+              const tw = Math.pow(Math.max(0, Math.sin(now * 0.005 + g * 2.1 + i)), 2);
+              const sCol = g === 0 ? '#facc15' : (g === 1 ? '#06b6d4' : '#f472b6');
+              drawDiamondGlint(ctx, gp[0], gp[1], 5 + tw * 7, sCol, 0.4 + tw * 0.6);
+            }
+
+            // 5. Floating glossy Lava-Lamp Blobs (pink, cyan, sunny yellow)
+            if (motes.length < 52 && Math.random() < 0.16) {
+              const lp = samplePoly(poly, Math.random());
+              const lCols = ['#f472b6', '#06b6d4', '#facc15'];
+              motes.push({
+                x: lp[0] + (Math.random() - 0.5) * 6,
+                y: lp[1] + (Math.random() - 0.5) * 6,
+                vx: (Math.random() - 0.5) * 0.45,
+                vy: -0.45 - Math.random() * 0.65,
+                life: 1,
+                col: lCols[Math.floor(Math.random() * lCols.length)],
+                r: 3.4 + Math.random() * 3.6,
+                lavaBlob: true,
+                swayPhase: Math.random() * Math.PI * 2
+              });
+            }
+          }
         }
 
-        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && motes.length < 55 && Math.random() < 0.34) {
+        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && motes.length < 55 && Math.random() < 0.34) {
           motes.push({
             x: head[0] + (Math.random() - 0.5) * 4,
             y: head[1] + (Math.random() - 0.5) * 4,
@@ -9997,6 +10181,10 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           sp.x += sp.vx;
           sp.y += sp.vy;
           sp.life -= 0.025;
+        } else if (sp.lavaBlob) {
+          sp.x += sp.vx + Math.sin(now * 0.0038 + sp.swayPhase) * 0.5;
+          sp.y += sp.vy;
+          sp.life -= 0.014;
         } else {
           sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.026;
         }
@@ -10053,6 +10241,16 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           const sz = sp.r * sp.life;
           ctx.globalAlpha = sp.life * 0.95;
           ctx.fillRect(sp.x - sz * 0.5, sp.y - sz * 0.5, sz, sz);
+        } else if (sp.lavaBlob) {
+          const rx = sp.r * (0.85 + 0.25 * Math.sin(now * 0.008 + sp.swayPhase)) * sp.life;
+          const ry = sp.r * (1.15 - 0.2 * Math.sin(now * 0.008 + sp.swayPhase)) * sp.life;
+          ctx.globalAlpha = sp.life * 0.24;
+          ctx.beginPath(); ctx.ellipse(sp.x, sp.y, rx * 1.45, ry * 1.45, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = sp.life * 0.84;
+          ctx.beginPath(); ctx.ellipse(sp.x, sp.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = sp.life * 0.92;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(sp.x - rx * 0.3, sp.y - ry * 0.3, Math.max(0.8, rx * 0.28), 0, Math.PI * 2); ctx.fill();
         } else if (sp.petal) {
           ctx.save();
           ctx.translate(sp.x, sp.y);
