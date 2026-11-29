@@ -1641,10 +1641,28 @@
             }
             moteCol = colB;
           } else if (m === 'arcane-fractured') {
-            const jit = ((Math.floor(now / 70) + i) % 2 === 0) ? 5.2 : 2.6;
-            head = pvSigRibbon(ctx, poly, ph*1.3, 0.20, '#ff2e97', '#00f0ff', 2.5, jit, 28, now);
-            pvSigRibbon(ctx, poly, -ph*1.2+0.45, 0.16, '#00f0ff', '#ffe14d', 2.0, jit*0.9, 24, now);
-            moteCol = Math.random() < 0.4 ? '#00f0ff' : (Math.random() < 0.5 ? '#ff2e97' : '#ffe14d');
+            const jit = ((Math.floor(now / 85) + i) % 2 === 0) ? 4.8 : 2.2;
+            if (poly._thin && poly.length === 5) {
+              const dirs = [[1,1],[-1,1],[-1,-1],[1,-1]];
+              for (let c = 0; c < 4; c++) {
+                const pt = poly[c], dx = dirs[c][0], dy = dirs[c][1];
+                ctx.globalAlpha = 0.92; ctx.strokeStyle = c%2===0?'#ff1e8e':'#00e5ff'; ctx.lineWidth = 2.4;
+                ctx.beginPath(); ctx.moveTo(pt[0]+dx*18, pt[1]); ctx.lineTo(pt[0], pt[1]); ctx.lineTo(pt[0], pt[1]+dy*18); ctx.stroke();
+              }
+              pvSigRibbon(ctx, poly, ph*0.9, 0.14, '#ff1e8e', '#00e5ff', 1.5, 2.2, 18, now);
+            } else {
+              head = pvSigRibbon(ctx, poly, ph*1.15, 0.22, '#ff1e8e', '#00e5ff', 2.4, jit, 24, now);
+              pvSigRibbon(ctx, poly, -ph*1.05+0.5, 0.18, '#00e5ff', '#9d4edd', 2.0, jit*0.85, 20, now);
+              if (poly.length === 5) {
+                const tl = poly[0]; ctx.save(); ctx.translate(tl[0]+6, tl[1]+2); ctx.globalAlpha = 0.92; ctx.fillStyle = '#0f0d15'; ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.moveTo(0, 0); for (let ti=0; ti<4; ti++) { ctx.lineTo(ti*9+4.5, 8); ctx.lineTo((ti+1)*9, 0); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+                const br = poly[2]; ctx.save(); ctx.translate(br[0]-12, br[1]-12); ctx.globalAlpha = 0.94; ctx.strokeStyle = '#ff1e8e'; ctx.lineWidth = 2.3; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(-14,-9); ctx.lineTo(2,7); ctx.moveTo(2,-9); ctx.lineTo(-14,7); ctx.stroke();
+                ctx.fillStyle = '#0f0d15'; ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(6,-1,7.2,0,Math.PI*2); ctx.fill(); ctx.stroke();
+                ctx.restore();
+              }
+              moteCol = Math.random() < 0.42 ? '#ff1e8e' : (Math.random() < 0.55 ? '#00e5ff' : '#9d4edd');
+            }
           } else if (m === 'kda-all-out') {
             head = pvSigRibbon(ctx, poly, ph*0.72, 0.24, '#67e8f9', '#ffffff', 1.8, 0, 0, now);
             pvSigRibbon(ctx, poly, ph*0.72+0.5, 0.20, '#f472b6', '#c4b5fd', 1.5, 0, 0, now);
@@ -2113,7 +2131,7 @@
     const initialPack = PACK_CATALOG.find((p) => p.id === initialId) || PACK_CATALOG[1];
     applyPack(initialPack);
   </script>
-  <script src="./assets/transition-preview.js?v=20261129-4"></script>
+  <script src="./assets/transition-preview.js?v=20261129-5"></script>
   <script>
     document.getElementById('btnPreviewTransition')?.addEventListener('click', () => {
       const activeId = document.querySelector('#packList .pack-item.active')?.dataset?.id || 'none';

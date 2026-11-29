@@ -2,19 +2,21 @@
   "id": "jinx-arcane-fractured",
   "name": "Jinx — Arcane Fractured",
   "icon": "💣",
-  "championMatch": ["jinx"],
-  "version": "1.0.0",
+  "championMatch": [
+    "jinx"
+  ],
+  "version": "2.0.0",
   "author": "OmniGrid Studio",
   "effect": "arcane-fractured",
-  "description": "Exalted Arcane Fractured Jinx shimmer magenta, Hextech anomaly cyan & graffiti gold with shattered-glass frames, Fractured Shatter transition & shard Client-Frame.",
+  "description": "Arcane Fractured Jinx Zaun-Punk & Shimmer-Glitch HUD (#0F0D15 / #FF1E8E / #00E5FF / #9D4EDD) with shattered-glass cracks, Fishbones shark-teeth top-left, neon graffiti X & Monkey-tag bottom-right, 3px crosshair minimap, chromatic-aberration alerts & 60fps Super Mega Death Rocket shatter transition.",
   "colors": {
-    "primary": "#ff2e97",
-    "secondary": "#00f0ff",
-    "tertiary": "#ffe14d",
-    "bgStart": "rgba(14, 6, 22, 0.97)",
-    "bgEnd": "rgba(6, 12, 22, 0.98)",
-    "text": "#fff5fb",
-    "muted": "#f9a8d4"
+    "primary": "#ff1e8e",
+    "secondary": "#00e5ff",
+    "tertiary": "#9d4edd",
+    "bgStart": "rgba(15, 13, 21, 0.97)",
+    "bgEnd": "rgba(18, 12, 28, 0.98)",
+    "text": "#ffffff",
+    "muted": "#c4b5fd"
   },
   "mapCoverBadge": "FRACTURED // POW-POW 💣",
   "skinArt": {

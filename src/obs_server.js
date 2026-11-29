@@ -4152,6 +4152,25 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
           spawnDjCrescendo();
           drawDjCrescendo();
         } else if (activeEffect === 'arcane-fractured') {
+          if (customVideo) {
+            customVideo.src = '/api/theme-asset/jinx-arcane-fractured-transition.mp4?t=' + Date.now();
+            customVideo.muted = true;
+            customVideo.load();
+            customVideo.currentTime = 0;
+            customVideo.style.display = 'block';
+            customVideo.onended = () => resetCustomMedia();
+            customVideo.onerror = () => {
+              resetCustomMedia();
+              spawnFracturedShatter();
+              drawFracturedShatter();
+            };
+            customVideo.play().catch(() => {});
+            timer = setTimeout(() => {
+              stage.classList.remove('playing');
+              resetCustomMedia();
+            }, 2400);
+            return;
+          }
           spawnFracturedShatter();
           drawFracturedShatter();
         } else if (activeEffect === 'eve-firestarter') {
@@ -4648,11 +4667,11 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
     body.champ-fx-prestige-rose .ab-fx-rose,
     body.champ-fx-black-rose .ab-fx-rose { display: block; }
 
-    /* Jinx Arcane Fractured / Zaun Glitch */
+    /* Jinx Arcane Fractured / Zaun Glitch (minimalist clean Ability-Bar for Fractured Jinx) */
     body.champ-fx-arcane-fractured .ab-fx-jinx,
     body.champ-fx-jinx-glitch .ab-fx-jinx { display: block; }
-    body.champ-fx-jinx-glitch .ab-stage,
-    body.champ-fx-arcane-fractured .ab-stage { animation: abJinxJitter 4.2s infinite; }
+    body.champ-fx-jinx-glitch .ab-stage { animation: abJinxJitter 4.2s infinite; }
+    body.champ-fx-arcane-fractured .ab-svg { filter: drop-shadow(0 0 10px rgba(255, 30, 142, 0.72)) drop-shadow(0 0 5px rgba(0, 229, 255, 0.65)); }
 
     /* Singed Mad Scientist Lab: Hazard stripes */
     body.champ-fx-zaun-lab .ab-fx-lab { display: block; }
@@ -8273,29 +8292,52 @@ body.champ-fx-dj-sona .gw-winner {
 }
 
 @keyframes fracturedJinxPulse {
-  0%, 100% { border-color: #ff2e97; box-shadow: 0 0 22px rgba(255, 46, 151, 0.52), inset 0 0 14px rgba(0, 240, 255, 0.16); }
-  45% { border-color: #00f0ff; box-shadow: 0 0 24px rgba(0, 240, 255, 0.55), inset 0 0 14px rgba(255, 46, 151, 0.18); }
-  78% { border-color: #ffe14d; box-shadow: 0 0 20px rgba(255, 225, 77, 0.45), inset 0 0 12px rgba(255, 46, 151, 0.18); }
+  0%, 100% { border-color: #ff1e8e; box-shadow: 0 0 22px rgba(255, 30, 142, 0.48), inset 0 0 14px rgba(0, 229, 255, 0.16); }
+  50% { border-color: #00e5ff; box-shadow: 0 0 24px rgba(0, 229, 255, 0.5), inset 0 0 14px rgba(157, 78, 221, 0.22); }
 }
 body.champ-fx-arcane-fractured .msg-row {
   background:
-    repeating-linear-gradient(-32deg, rgba(255, 46, 151, 0.07) 0 5px, rgba(0, 240, 255, 0.05) 5px 11px, transparent 11px 26px),
-    linear-gradient(135deg, var(--ct-bg-start, rgba(14, 6, 22, 0.97)), var(--ct-bg-end, rgba(6, 12, 22, 0.98))) !important;
-  border: 1.5px solid var(--ct-primary, #ff2e97) !important;
-  border-left: 4px solid var(--ct-secondary, #00f0ff) !important;
+    repeating-linear-gradient(-32deg, rgba(255, 30, 142, 0.07) 0 4px, rgba(0, 229, 255, 0.05) 4px 9px, transparent 9px 24px),
+    linear-gradient(135deg, #0f0d15, #161024) !important;
+  border: 1.5px solid #ff1e8e !important;
+  border-left: 4px solid #00e5ff !important;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 10px));
   border-radius: 0 !important;
-  animation: fracturedJinxPulse 4.2s ease-in-out infinite;
 }
-${ALL_OVERLAY_CARDS_SEL.map((s) => `body.champ-fx-arcane-fractured ${s}`).join(',\n')} {
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.map-cover' && s !== '.cover').map((s) => `body.champ-fx-arcane-fractured ${s}`).join(',\n')} {
   background:
-    radial-gradient(circle at 14% 16%, rgba(255, 46, 151, 0.25), transparent 46%),
-    radial-gradient(circle at 86% 84%, rgba(0, 240, 255, 0.24), transparent 50%),
-    linear-gradient(145deg, var(--ct-bg-start, rgba(14, 6, 22, 0.97)), var(--ct-bg-end, rgba(6, 12, 22, 0.98))) !important;
-  border: 2px solid var(--ct-primary, #ff2e97) !important;
+    radial-gradient(circle at 12% 14%, rgba(255, 30, 142, 0.22), transparent 44%),
+    radial-gradient(circle at 88% 86%, rgba(0, 229, 255, 0.2), transparent 46%),
+    radial-gradient(circle at 50% 50%, rgba(157, 78, 221, 0.12), transparent 62%),
+    linear-gradient(145deg, rgba(15, 13, 21, 0.97), rgba(18, 12, 28, 0.98)) !important;
+  border: 2px solid #ff1e8e !important;
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 10px);
   border-radius: 0 !important;
-  animation: fracturedJinxPulse 3.8s ease-in-out infinite;
+  animation: fracturedJinxPulse 4.0s ease-in-out infinite;
+}
+/* Modul 2: Minimalist 3px Minimap Frame with beveled corners — unobstructed view for pings & vision icons */
+body.champ-fx-arcane-fractured .map-cover,
+body.champ-fx-arcane-fractured .cover {
+  background: linear-gradient(155deg, rgba(15, 13, 21, 0.94), rgba(18, 12, 28, 0.96)) !important;
+  border: 2.5px solid rgba(255, 30, 142, 0.72) !important;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  border-radius: 0 !important;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.25) !important;
+}
+/* Modul 4: Fractured Dark-Glass Stream Alerts with subtle Cyan/Magenta Chromatic Aberration */
+body.champ-fx-arcane-fractured .alert-card.visible {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255, 30, 142, 0.28), transparent 46%),
+    radial-gradient(circle at 84% 80%, rgba(0, 229, 255, 0.24), transparent 48%),
+    linear-gradient(135deg, #0f0d15, #191029) !important;
+  border: 2px solid #ff1e8e !important;
+  box-shadow: 0 0 28px rgba(255, 30, 142, 0.55), -3px 0 0 rgba(0, 229, 255, 0.65), 3px 0 0 rgba(255, 30, 142, 0.65) !important;
+}
+body.champ-fx-arcane-fractured .al-author,
+body.champ-fx-arcane-fractured .al-top,
+body.champ-fx-arcane-fractured .al-summary {
+  color: #ffffff !important;
+  text-shadow: -1.5px 0 #00e5ff, 1.5px 0 #ff1e8e !important;
 }
 body.champ-fx-arcane-fractured .gs-title,
 body.champ-fx-arcane-fractured .gs-champ-name,
@@ -8305,16 +8347,15 @@ body.champ-fx-arcane-fractured .goal-title,
 body.champ-fx-arcane-fractured .poll-q,
 body.champ-fx-arcane-fractured .gw-title,
 body.champ-fx-arcane-fractured .sched-title,
-body.champ-fx-arcane-fractured .al-author,
 body.champ-fx-arcane-fractured .lt-topic,
 body.champ-fx-arcane-fractured .qna-author,
 body.champ-fx-arcane-fractured .tron-topic,
-body.champ-fx-arcane-fractured .val-rank-name { color: #fff5fb !important; text-shadow: 0 0 12px rgba(255, 46, 151, 0.9), 0 0 8px rgba(0, 240, 255, 0.7) !important; }
+body.champ-fx-arcane-fractured .val-rank-name { color: #ffffff !important; text-shadow: -1.2px 0 rgba(0, 229, 255, 0.85), 1.2px 0 rgba(255, 30, 142, 0.85) !important; }
 body.champ-fx-arcane-fractured .gs-lp-fill,
 body.champ-fx-arcane-fractured .lb-lp-fill,
 body.champ-fx-arcane-fractured .goal-fill,
 body.champ-fx-arcane-fractured .sp-prog-fill,
-body.champ-fx-arcane-fractured .val-rr-fill { background: linear-gradient(90deg, #ff2e97, #00f0ff, #ffe14d) !important; }
+body.champ-fx-arcane-fractured .val-rr-fill { background: linear-gradient(90deg, #ff1e8e, #9d4edd, #00e5ff) !important; }
 body.champ-fx-arcane-fractured .alert-card {
   position: relative;
   animation: fracturedJinxPulse 2.6s ease-in-out infinite !important;
@@ -9592,10 +9633,89 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           }
           moteCol = colB;
         } else if (m === 'arcane-fractured') {
-          const jitter = ((Math.floor(now / 70) + i) % 2 === 0) ? 5.5 : 2.8;
-          head = drawBatchedRibbon(ctx, poly, ph * 1.3, 0.20, '#ff2e97', '#00f0ff', 2.6, jitter, 28, now);
-          drawBatchedRibbon(ctx, poly, -ph * 1.2 + 0.45, 0.16, '#00f0ff', '#ffe14d', 2.1, jitter * 0.9, 24, now);
-          moteCol = Math.random() < 0.4 ? '#00f0ff' : (Math.random() < 0.5 ? '#ff2e97' : '#ffe14d');
+          // Arcane Fractured Jinx (#0F0D15 / #FF1E8E / #00E5FF / #9D4EDD):
+          // Minimap (.map-cover/.cover): clean 3px crosshair corners + subtle side glitch cracks (free interior!)
+          // Cards/Webcam: shattered-glass cracks, Fishbones shark-teeth top-left, neon graffiti X + Monkey-tag bottom-right!
+          const jit = ((Math.floor(now / 85) + i) % 2 === 0) ? 4.8 : 2.2;
+          if (poly._thin && poly.length === 5) {
+            // Modul 2: Minimalist crosshair corner brackets + subtle side glitch fractures
+            const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+            for (let c = 0; c < 4; c++) {
+              const pt = poly[c], dx = dirs[c][0], dy = dirs[c][1];
+              ctx.globalAlpha = 0.92;
+              ctx.strokeStyle = c % 2 === 0 ? '#ff1e8e' : '#00e5ff';
+              ctx.lineWidth = 2.4;
+              ctx.beginPath();
+              ctx.moveTo(pt[0] + dx * 18, pt[1]); ctx.lineTo(pt[0], pt[1]); ctx.lineTo(pt[0], pt[1] + dy * 18);
+              ctx.stroke();
+              // Crosshair tick
+              ctx.strokeStyle = '#9d4edd';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.moveTo(pt[0] + dx * 6, pt[1] + dy * 6); ctx.lineTo(pt[0] + dx * 11, pt[1] + dy * 11);
+              ctx.stroke();
+            }
+            drawBatchedRibbon(ctx, poly, ph * 0.9, 0.14, '#ff1e8e', '#00e5ff', 1.5, 2.2, 18, now);
+          } else {
+            // Shattered-glass crack ribbons in strict #FF1E8E / #00E5FF / #9D4EDD palette
+            head = drawBatchedRibbon(ctx, poly, ph * 1.15, 0.22, '#ff1e8e', '#00e5ff', 2.4, jit, 24, now);
+            drawBatchedRibbon(ctx, poly, -ph * 1.05 + 0.5, 0.18, '#00e5ff', '#9d4edd', 2.0, jit * 0.85, 20, now);
+            if (poly.length === 5) {
+              // Modul 1 — Top-Left: Stylized Fishbones Shark-Teeth Silhouette
+              const tl = poly[0];
+              ctx.save();
+              ctx.translate(tl[0] + 6, tl[1] + 2);
+              ctx.globalAlpha = 0.92;
+              ctx.fillStyle = '#0f0d15';
+              ctx.strokeStyle = '#00e5ff';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              for (let tIdx = 0; tIdx < 4; tIdx++) {
+                ctx.lineTo(tIdx * 9 + 4.5, 8);
+                ctx.lineTo((tIdx + 1) * 9, 0);
+              }
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+
+              // Modul 1 — Bottom-Right: Glowing Neon Graffiti "X" Scratch + Mini Monkey-Tag Badge
+              const br = poly[2];
+              ctx.save();
+              ctx.translate(br[0] - 12, br[1] - 12);
+              ctx.globalAlpha = 0.94;
+              // Hand-drawn neon magenta X scratch
+              ctx.strokeStyle = '#ff1e8e';
+              ctx.lineWidth = 2.4;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(-14, -9); ctx.lineTo(2, 7);
+              ctx.moveTo(2, -9); ctx.lineTo(-14, 7);
+              ctx.stroke();
+              // Mini Cyan Monkey-Tag icon badge beside the X
+              ctx.fillStyle = '#0f0d15';
+              ctx.strokeStyle = '#00e5ff';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.arc(6, -1, 7.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              // Monkey X-eyes & jagged grin
+              ctx.strokeStyle = '#ff1e8e';
+              ctx.lineWidth = 1.3;
+              ctx.beginPath();
+              ctx.moveTo(2.5, -3.5); ctx.lineTo(5, -1); ctx.moveTo(5, -3.5); ctx.lineTo(2.5, -1);
+              ctx.moveTo(7.2, -3.5); ctx.lineTo(9.7, -1); ctx.moveTo(9.7, -3.5); ctx.lineTo(7.2, -1);
+              ctx.stroke();
+              ctx.strokeStyle = '#00e5ff';
+              ctx.beginPath();
+              ctx.moveTo(2.5, 2.5); ctx.lineTo(4.8, 1.2); ctx.lineTo(7.2, 2.8); ctx.lineTo(9.5, 1.5);
+              ctx.stroke();
+              ctx.restore();
+            }
+            moteCol = Math.random() < 0.42 ? '#ff1e8e' : (Math.random() < 0.55 ? '#00e5ff' : '#9d4edd');
+          }
         } else if (m === 'zaun-lab') {
           // AAA 3D Borosilicate Glass Chemtech Tubes with cylindrical shading, dual glass reflections,
           // multi-layer flowing radioactive liquid, calibration rings, brass/steel corner valves & rising chemtech vapor/droplets
