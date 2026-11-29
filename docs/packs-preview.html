@@ -657,6 +657,12 @@
       border-radius: 12px !important;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 22px rgba(37, 99, 235, 0.35) !important;
     }
+    #stage.champ-fx-forecast-janna :is(.gs-card, .lb-bar, .map-cover, .sp-card, .goal-wrap, .alert-card) {
+      border: 2px solid rgba(56, 189, 248, 0.82) !important;
+      border-top: 3px solid #fbbf24 !important;
+      border-radius: 12px !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62), 0 0 22px rgba(56, 189, 248, 0.3) !important;
+    }
     #stage.champ-fx-creator-viktor :is(.gs-card, .lb-bar, .map-cover, .sp-card, .goal-wrap, .alert-card) {
       position: relative;
       border: 2.5px solid #ff1e2d !important;
@@ -1151,6 +1157,7 @@
   <script>
     const PACK_CATALOG = [
       { id: 'none', name: 'Standard (LoL Hextech)', icon: '⚔️', effect: 'none', description: 'Default OmniGrid Studio Hextech design across all OBS overlays.', colors: { primary: '#c8aa6e', secondary: '#0ac8b9', tertiary: '#38bdf8', bgStart: 'rgba(9, 20, 40, 0.96)', bgEnd: 'rgba(1, 10, 19, 0.97)', text: '#f0e6d2' }, mapCoverBadge: '🛡️ Streamer-Modus' },
+      { id: 'janna-forecast', name: 'Janna — Forecast (Weather Report)', icon: '🌦️', effect: 'forecast-janna', description: 'TV Weather Broadcast HUD with slanted rain streaks, bouncing raindrop splashes, swirling gale wind ribbons, storm lightning & 60fps Weather Report transition.', colors: { primary: '#38bdf8', secondary: '#fbbf24', tertiary: '#e0f2fe', bgStart: 'rgba(8, 20, 38, 0.96)', bgEnd: 'rgba(12, 29, 52, 0.97)', text: '#f8fafc' }, mapCoverBadge: 'FORECAST NEWS // 100% GALE WARNING 🌦️' },
       { id: 'zeri-withered-rose', name: 'Zeri — Withered Rose', icon: '⚡', effect: 'withered-rose-zeri', description: 'Gothic cobalt-blue & electric-white fractal lightning borders, drifting indigo rose petals & 60fps cel-shaded Lightning Crash Ultimate transition.', colors: { primary: '#38bdf8', secondary: '#2563eb', tertiary: '#e0f2fe', bgStart: 'rgba(7, 10, 24, 0.96)', bgEnd: 'rgba(11, 16, 38, 0.97)', text: '#f0f9ff' }, mapCoverBadge: 'WITHERED ROSE // LIGHTNING CRASH ⚡' },
       { id: 'viktor-creator', name: 'Viktor — Creator', icon: '🦾', effect: 'creator-viktor', description: 'Armored Battlecast tech & Dr. Doom iron-overlord HUD with brushed gunmetal plates, animated red-white high-voltage lightning arcs & 60fps Chaos Storm transition.', colors: { primary: '#ff1e2d', secondary: '#f8fafc', tertiary: '#64748b', bgStart: 'rgba(11, 12, 16, 0.98)', bgEnd: 'rgba(22, 8, 12, 0.98)', text: '#f8fafc' }, mapCoverBadge: 'CREATOR // GLORIOUS EVOLUTION 🦾' },
       { id: 'veigar-final-boss', name: 'Veigar — Final Boss', icon: '👾', effect: 'final-boss', description: '8-bit retro arcade boss HUD with neon-green pixel borders, CRT scanlines, glitch voxels, Arcade Ability-Bar & 60fps Primordial Burst (R) Ultimate transition.', colors: { primary: '#22ff66', secondary: '#a855f7', tertiary: '#00f0ff', bgStart: 'rgba(8, 6, 20, 0.97)', bgEnd: 'rgba(16, 6, 28, 0.98)', text: '#ecfdf5' }, mapCoverBadge: 'FINAL BOSS // GAME OVER 👾' },
@@ -1200,7 +1207,7 @@
       'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose',
       'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige',
       'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter',
-      'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist'
+      'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist'
     ];
 
     const SKIN_ART_MAP = {
@@ -1229,6 +1236,7 @@
       'veigar-final-boss': { championId: 'Veigar', skinQuery: 'Final Boss' },
       'viktor-creator': { championId: 'Viktor', skinQuery: 'Creator' },
       'zeri-withered-rose': { championId: 'Zeri', skinQuery: 'Withered Rose', skinNum: 1 },
+      'janna-forecast': { championId: 'Janna', skinQuery: 'Forecast', skinNum: 5 },
       'viego-ruined': { championId: 'Viego', skinQuery: 'Revenant Reign', directUrl: './assets/viego-revenant-reign.jpg' },
       'wukong-radiant': { championId: 'MonkeyKing', skinQuery: 'Radiant' },
       'yasuo-nightbringer': { championId: 'Yasuo', skinQuery: 'Nightbringer' },
@@ -1253,7 +1261,7 @@
       'nightbringer': 'embers', 'god-king': 'embers', 'risen-legend': 'streaks', 'kda-all-out': 'stars',
       'dark-cosmic': 'orbit', 'prestige-cosmic': 'orbit', 'black-rose': 'petals', 'spirit-blossom': 'petals',
       'blossom-springs': 'bubbles', 'ravenborn': 'feathers', 'inkshadow': 'ink', 'elementalist': 'orbs',
-      'radiant-cloud': 'orbs', 'arcane-prestige': 'diamonds', 'project-cyber': 'cyber', 'ruined-mist': 'mist', 'revenant-reign': 'mist', 'final-boss': 'cyber', 'creator-viktor': 'sparks', 'withered-rose-zeri': 'sparks', 'zaun-lab': 'bubbles', 'crime-city': 'cards', 'prestige-rose': 'petals', 'dj-sona': 'eq', 'arcane-fractured': 'shards', 'eve-firestarter': 'embers', 'ahri-firestarter': 'shards', 'unbound-thresh': 'mist'
+      'radiant-cloud': 'orbs', 'arcane-prestige': 'diamonds', 'project-cyber': 'cyber', 'ruined-mist': 'mist', 'revenant-reign': 'mist', 'final-boss': 'cyber', 'creator-viktor': 'sparks', 'withered-rose-zeri': 'sparks', 'forecast-janna': 'streaks', 'zaun-lab': 'bubbles', 'crime-city': 'cards', 'prestige-rose': 'petals', 'dj-sona': 'eq', 'arcane-fractured': 'shards', 'eve-firestarter': 'embers', 'ahri-firestarter': 'shards', 'unbound-thresh': 'mist'
     };
     const csParticles = Array.from({ length: 44 }, () => ({
       x: Math.random() * 960, y: Math.random() * 540, r: 1.4 + Math.random() * 2.8,
@@ -1479,7 +1487,7 @@
       });
       syncPvViktorLightning(pack.effect === 'creator-viktor');
       syncPvAkaliEdgeFx(pack.effect === 'kda-firestarter');
-      const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+      const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
       syncPvSigEdgeFx(sigFx.includes(pack.effect) ? pack.effect : '');
     }
 
@@ -1679,8 +1687,22 @@
               const pp = pvSamplePoly(poly, Math.random());
               motes.push({ x: pp[0], y: pp[1], vx: (Math.random()-0.5)*0.6, vy: -0.45-Math.random()*0.6, life: 1, col: Math.random()<0.5?'#2563eb':'#60a5fa', r: 3.2+Math.random()*1.6, petal: true, rot: Math.random()*6.28, sway: Math.random()*6.28 });
             }
+          } else if (m === 'forecast-janna') {
+            head = pvSigRibbon(ctx, poly, ph*1.18, 0.30, '#38bdf8', '#e0f2fe', 2.4, 3.8, 12, now);
+            pvSigRibbon(ctx, poly, ph*1.18+0.5, 0.24, '#7dd3fc', '#ffffff', 1.8, 4.4, 14, now);
+            pvSigRibbon(ctx, poly, -ph*0.85+0.25, 0.16, '#fbbf24', '#fef3c7', 1.5, 2.2, 9, now);
+            if (motes.length < 80) {
+              if (Math.random() < 0.72) {
+                const rx0 = poly[0][0] - 20, rw = (poly.length===5 ? poly[1][0]-poly[0][0] : 520) + 40;
+                motes.push({ x: rx0 + Math.random()*rw, y: poly[0][1] - 20 + Math.random()*55, vx: -2.4-Math.random()*1.3, vy: 6.0+Math.random()*3.2, life: 1, col: Math.random()<0.35?'#ffffff':'#bae6fd', r: 1.0+Math.random()*0.6, rain: true });
+              }
+              if (Math.random() < 0.32) {
+                const sx = poly[0][0] + Math.random()*Math.max(40, poly[1][0]-poly[0][0]);
+                motes.push({ x: sx, y: poly[0][1], vx: (Math.random()-0.5)*1.7, vy: -1.6-Math.random()*1.3, life: 1, col: '#e0f2fe', r: 1.5+Math.random()*1.1, splash: true });
+              }
+            }
           }
-          if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && motes.length < 55 && Math.random() < 0.34) {
+          if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && motes.length < 55 && Math.random() < 0.34) {
             motes.push({ x: head[0]+(Math.random()-0.5)*4, y: head[1]+(Math.random()-0.5)*4, vx: (Math.random()-0.5)*1.3, vy: -0.6-Math.random()*1.4, life: 1, col: moteCol, r: 1.5+Math.random()*1.7, shard: m==='ahri-firestarter'||m==='arcane-fractured'||m==='risen-legend' });
           }
         }
@@ -1689,12 +1711,19 @@
           if (sp.note) { sp.x += sp.vx + Math.sin(now*0.004+sp.sway)*0.35; sp.y += sp.vy; sp.life -= 0.015; }
           else if (sp.vapor) { sp.x += sp.vx + Math.sin(now*0.0025+sp.sway)*0.45; sp.y += sp.vy; sp.r += 0.14; sp.life -= 0.014; }
           else if (sp.petal) { sp.x += sp.vx + Math.sin(now*0.0035+sp.sway)*0.45; sp.y += sp.vy; sp.rot += 0.04; sp.life -= 0.015; }
+          else if (sp.rain) { sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.048; }
+          else if (sp.splash) { sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.18; sp.life -= 0.042; }
           else { sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.026; }
           if (sp.life <= 0) { motes.splice(i, 1); continue; }
           ctx.globalAlpha = sp.life * 0.9; ctx.fillStyle = sp.col; ctx.strokeStyle = sp.col;
           if (sp.vapor) {
             ctx.globalAlpha = sp.life * 0.14; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r*1.45, 0, Math.PI*2); ctx.fill();
             ctx.globalAlpha = sp.life * 0.22; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r*0.78, 0, Math.PI*2); ctx.fill();
+          } else if (sp.rain) {
+            ctx.globalAlpha = sp.life * 0.72; ctx.lineWidth = sp.r; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(sp.x - sp.vx*1.9, sp.y - sp.vy*1.9); ctx.stroke();
+          } else if (sp.splash) {
+            ctx.globalAlpha = sp.life * 0.85; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r*sp.life, 0, Math.PI*2); ctx.fill();
           } else if (sp.petal) {
             ctx.save(); ctx.translate(sp.x, sp.y); ctx.rotate(sp.rot); ctx.beginPath(); ctx.ellipse(0, 0, sp.r, sp.r*0.52, 0, 0, Math.PI*2); ctx.fill(); ctx.restore();
           } else if (sp.note) {
@@ -1987,7 +2016,7 @@
     const initialPack = PACK_CATALOG.find((p) => p.id === initialId) || PACK_CATALOG[1];
     applyPack(initialPack);
   </script>
-  <script src="./assets/transition-preview.js?v=20261129-1"></script>
+  <script src="./assets/transition-preview.js?v=20261129-2"></script>
   <script>
     document.getElementById('btnPreviewTransition')?.addEventListener('click', () => {
       const activeId = document.querySelector('#packList .pack-item.active')?.dataset?.id || 'none';

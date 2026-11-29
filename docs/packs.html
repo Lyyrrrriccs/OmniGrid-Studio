@@ -45,12 +45,24 @@
         <div class="mt-6">
           <a href="./packs-preview.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition">
             <span>👁️</span>
-            <span data-en="Open Interactive Live Preview (All 30 Packs)" data-de="Interaktive Live-Vorschau öffnen (Alle 30 Packs)">Open Interactive Live Preview (All 30 Packs)</span>
+            <span data-en="Open Interactive Live Preview (All 31 Packs)" data-de="Interaktive Live-Vorschau öffnen (Alle 31 Packs)">Open Interactive Live Preview (All 31 Packs)</span>
           </a>
         </div>
       </div>
 
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="glass rounded-xl p-6 flex flex-col justify-between" style="border-color: rgba(56,189,248,0.85); box-shadow: 0 0 28px rgba(56,189,248,0.28), inset 0 2px 0 rgba(251,191,36,0.75);">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-2xl">🌦️</span>
+              <div class="flex gap-1.5"><span class="w-4 h-4 rounded-full" style="background:#38bdf8;"></span><span class="w-4 h-4 rounded-full" style="background:#fbbf24;"></span><span class="w-4 h-4 rounded-full" style="background:#e0f2fe;"></span></div>
+            </div>
+            <h2 class="text-lg font-bold text-white">Janna — Forecast (Weather Report)</h2>
+            <p class="text-sm text-slate-400 mt-2" data-en="TV Weather Broadcast HUD with high-quality slanted rain streaks, bouncing top-border raindrop splashes, swirling gale wind ribbons, storm lightning &amp; 60fps Weather Report transition." data-de="TV-Wetterbericht-HUD mit schrägen Regenschauern, abprallenden Regentropfen-Splashes am Rahmen, wirbelnden Sturmböen, Gewitter-Blitzen &amp; 60fps Wetterbericht-Transition.">TV Weather Broadcast HUD with high-quality slanted rain streaks, bouncing top-border raindrop splashes, swirling gale wind ribbons, storm lightning &amp; 60fps Weather Report transition.</p>
+          </div>
+          <a href="./packs/janna-forecast.json" download="janna-forecast.json" class="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-sm text-slate-950 font-bold transition" style="background: linear-gradient(90deg, #38bdf8, #fbbf24); color: #081426;">⬇️ <span data-en="Download Forecast Janna Pack (.json)" data-de="Forecast-Janna-Pack laden (.json)">Download Forecast Janna Pack (.json)</span></a>
+        </div>
+
         <div class="glass rounded-xl p-6 flex flex-col justify-between" style="border-color: rgba(56,189,248,0.85); box-shadow: 0 0 28px rgba(37,99,235,0.34), inset 0 0 0 1px rgba(224,242,254,0.25);">
           <div>
             <div class="flex items-center justify-between mb-3">
@@ -461,6 +473,7 @@
       'veigar-final-boss': { championId: 'Veigar', skinQuery: 'Final Boss' },
       'viktor-creator': { championId: 'Viktor', skinQuery: 'Creator' },
       'zeri-withered-rose': { championId: 'Zeri', skinQuery: 'Withered Rose', skinNum: 1 },
+      'janna-forecast': { championId: 'Janna', skinQuery: 'Forecast', skinNum: 5 },
       'viego-ruined': { championId: 'Viego', skinQuery: 'Revenant Reign', directUrl: './assets/viego-revenant-reign.jpg' },
       'wukong-radiant': { championId: 'MonkeyKing', skinQuery: 'Radiant' },
       'yasuo-nightbringer': { championId: 'Yasuo', skinQuery: 'Nightbringer' },
@@ -564,6 +577,6 @@
       });
     });
   </script>
-  <script src="./assets/transition-preview.js?v=20261129-1"></script>
+  <script src="./assets/transition-preview.js?v=20261129-2"></script>
 </body>
 </html>

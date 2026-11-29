@@ -1,0 +1,27 @@
+{
+  "id": "janna-forecast",
+  "name": "Janna — Forecast (Weather Report)",
+  "icon": "🌦️",
+  "championMatch": [
+    "janna"
+  ],
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "effect": "forecast-janna",
+  "description": "Forecast Janna TV Weather Broadcast HUD with high-quality slanted rain streaks, bouncing border raindrop splashes, swirling gale wind ribbons, storm lightning flickers & 60fps Weather Report transition.",
+  "colors": {
+    "primary": "#38bdf8",
+    "secondary": "#fbbf24",
+    "tertiary": "#e0f2fe",
+    "bgStart": "rgba(8, 20, 38, 0.96)",
+    "bgEnd": "rgba(12, 29, 52, 0.97)",
+    "text": "#f8fafc",
+    "muted": "#93c5fd"
+  },
+  "mapCoverBadge": "FORECAST NEWS // 100% GALE WARNING 🌦️",
+  "skinArt": {
+    "championId": "Janna",
+    "skinQuery": "Forecast",
+    "skinNum": 5
+  }
+}
