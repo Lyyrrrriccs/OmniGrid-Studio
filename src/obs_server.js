@@ -4076,7 +4076,7 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
         animId = requestAnimationFrame(drawBubbles);
       }
 
-      function resetCustomMedia() {
+      function resetCustomMedia(isInit) {
         if (customVideo) {
           customVideo.pause();
           customVideo.removeAttribute('src');
@@ -4091,6 +4091,7 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
           customFrame.src = 'about:blank';
           customFrame.style.display = 'none';
         }
+        if (!isInit) notifyTransitionDone();
       }
 
       function playTransition(opts) {
@@ -4098,7 +4099,7 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
         if (animId) cancelAnimationFrame(animId);
         stage.classList.remove('playing');
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        resetCustomMedia();
+        resetCustomMedia(true);
 
         if (opts && opts.mode === 'custom-file' && opts.mediaUrl) {
           const url = opts.mediaUrl + (opts.mediaUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
@@ -4565,7 +4566,17 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
           stage.classList.remove('playing');
           if (animId) cancelAnimationFrame(animId);
           ctx.clearRect(0, 0, canvas.width, canvas.height);
+          notifyTransitionDone();
         }, 1820);
+      }
+
+      let activeWs = null;
+      function notifyTransitionDone() {
+        try {
+          if (activeWs && activeWs.readyState === 1) {
+            activeWs.send(JSON.stringify({ type: 'scene-transition-done' }));
+          }
+        } catch (e) {}
       }
 
       fetch('/api/champion-theme', { cache: 'no-store' })
@@ -4576,6 +4587,7 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
       function connectWs() {
         try {
           const ws = new WebSocket('ws://' + location.host);
+          activeWs = ws;
           ws.onmessage = (ev) => {
             try {
               const p = JSON.parse(ev.data);
@@ -4583,7 +4595,10 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
               if (p.type === 'scene-transition' || p.type === 'singed-transition') playTransition(p.data || null);
             } catch (e) {}
           };
-          ws.onclose = () => setTimeout(connectWs, 2500);
+          ws.onclose = () => {
+            if (activeWs === ws) activeWs = null;
+            setTimeout(connectWs, 2500);
+          };
         } catch (e) {}
       }
       connectWs();
@@ -11505,8 +11520,59 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
 })();
 </script>`;
 
+const OVERLAY_TRANSITION_AUTOHIDE_SNIPPET = `
+<style id="omni-transition-autohide-style">
+html.omni-transition-hidden body,
+html.omni-transition-hidden body * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: none !important;
+}
+</style>
+<script>
+(function initOmniTransitionAutoHide(){
+  let hideTimer = null;
+  function setHidden(hidden, durationMs){
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    if (hidden) {
+      document.documentElement.classList.add('omni-transition-hidden');
+      const ms = Math.max(800, Math.min(15000, Number(durationMs) || 2450));
+      hideTimer = setTimeout(() => {
+        document.documentElement.classList.remove('omni-transition-hidden');
+        hideTimer = null;
+      }, ms);
+    } else {
+      document.documentElement.classList.remove('omni-transition-hidden');
+    }
+  }
+  function connectHideWs(){
+    try {
+      const ws = new WebSocket('ws://' + location.host);
+      ws.onmessage = (ev) => {
+        try {
+          const p = JSON.parse(ev.data);
+          if (p.type === 'overlay-transition-visibility' && p.data) {
+            setHidden(Boolean(p.data.hidden), p.data.durationMs);
+          } else if (p.type === 'scene-transition' || p.type === 'singed-transition') {
+            setHidden(true, p.data && p.data.durationMs);
+          }
+        } catch (e) {}
+      };
+      ws.onclose = () => setTimeout(connectHideWs, 2500);
+    } catch (e) {}
+  }
+  connectHideWs();
+})();
+</script>`;
+
+function withTransitionAutoHide(html) {
+  const s = String(html || '');
+  if (s.includes('omni-transition-autohide-style')) return s;
+  return s.replace('</body>', `${OVERLAY_TRANSITION_AUTOHIDE_SNIPPET}</body>`);
+}
+
 function withChampionTheme(html) {
-  return String(html || '').replace('</body>', `${CHAMPION_THEME_INJECT_SNIPPET}</body>`);
+  return withTransitionAutoHide(String(html || '').replace('</body>', `${CHAMPION_THEME_INJECT_SNIPPET}</body>`));
 }
 
 class ObsServer {
@@ -11905,37 +11971,37 @@ class ObsServer {
         } else if (urlPath === '/lol-ability-bar') {
           res.end(withChampionTheme(OBS_LOL_ABILITY_BAR_HTML));
         } else if (urlPath === '/lol-bg') {
-          res.end(OBS_LOL_BG_HTML);
+          res.end(withTransitionAutoHide(OBS_LOL_BG_HTML));
         } else if (urlPath === '/scene-transition' || urlPath === '/singed-transition') {
           res.end(OBS_SCENE_TRANSITION_HTML);
         } else if (urlPath === '/lol-build') {
           res.end(withChampionTheme(OBS_LOL_BUILD_HTML));
         } else if (urlPath === '/jc-lowerthird') {
-          res.end(OBS_JC_LOWERTHIRD_HTML);
+          res.end(withTransitionAutoHide(OBS_JC_LOWERTHIRD_HTML));
         } else if (urlPath === '/jc-qna') {
-          res.end(OBS_JC_QNA_HTML);
+          res.end(withTransitionAutoHide(OBS_JC_QNA_HTML));
         } else if (urlPath === '/tron-talk') {
-          res.end(OBS_TRON_TALK_HTML);
+          res.end(withTransitionAutoHide(OBS_TRON_TALK_HTML));
         } else if (urlPath === '/product-lowerthird') {
-          res.end(OBS_PRODUCT_LOWERTHIRD_HTML);
+          res.end(withTransitionAutoHide(OBS_PRODUCT_LOWERTHIRD_HTML));
         } else if (urlPath === '/product-card') {
-          res.end(OBS_PRODUCT_CARD_HTML);
+          res.end(withTransitionAutoHide(OBS_PRODUCT_CARD_HTML));
         } else if (urlPath === '/dj-stage') {
-          res.end(OBS_DJ_STAGE_HTML);
+          res.end(withTransitionAutoHide(OBS_DJ_STAGE_HTML));
         } else if (urlPath === '/dj-nowplaying') {
-          res.end(OBS_DJ_NOWPLAYING_HTML);
+          res.end(withTransitionAutoHide(OBS_DJ_NOWPLAYING_HTML));
         } else if (urlPath === '/podcast-desk') {
-          res.end(OBS_PODCAST_DESK_HTML);
+          res.end(withTransitionAutoHide(OBS_PODCAST_DESK_HTML));
         } else if (urlPath === '/podcast-guest-bar') {
-          res.end(OBS_PODCAST_GUEST_BAR_HTML);
+          res.end(withTransitionAutoHide(OBS_PODCAST_GUEST_BAR_HTML));
         } else if (urlPath === '/cooking-hud') {
-          res.end(OBS_COOKING_HUD_HTML);
+          res.end(withTransitionAutoHide(OBS_COOKING_HUD_HTML));
         } else if (urlPath === '/cooking-card') {
-          res.end(OBS_COOKING_CARD_HTML);
+          res.end(withTransitionAutoHide(OBS_COOKING_CARD_HTML));
         } else if (urlPath === '/val-bar') {
-          res.end(OBS_VAL_BAR_HTML);
+          res.end(withTransitionAutoHide(OBS_VAL_BAR_HTML));
         } else if (urlPath === '/val-map') {
-          res.end(OBS_VAL_MAP_HTML);
+          res.end(withTransitionAutoHide(OBS_VAL_MAP_HTML));
         } else if (urlPath === '/sponsors') {
           res.end(withChampionTheme(OBS_SPONSORS_HTML));
         } else {
@@ -11985,10 +12051,20 @@ class ObsServer {
         if (this.pinnedMessage) {
           ws.send(JSON.stringify({ type: 'pin', data: this.pinnedMessage }));
         }
+        if (this.transitionUntil > Date.now()) {
+          ws.send(JSON.stringify({
+            type: 'overlay-transition-visibility',
+            data: { hidden: true, durationMs: this.transitionUntil - Date.now(), at: Date.now() }
+          }));
+        }
 
         ws.on('message', (raw) => {
           try {
             const data = JSON.parse(raw.toString());
+            if (data && data.type === 'scene-transition-done') {
+              this.setTransitionActive(false);
+              return;
+            }
             if (this.onClientAction) {
               this.onClientAction(data);
             }
@@ -12148,8 +12224,34 @@ class ObsServer {
     this.customTransitionResolver = typeof fn === 'function' ? fn : null;
   }
 
+  setTransitionActive(active, opts = {}) {
+    if (this._transitionEndTimer) {
+      clearTimeout(this._transitionEndTimer);
+      this._transitionEndTimer = null;
+    }
+    if (active) {
+      const durationMs = Math.max(800, Math.min(15000, Number(opts.durationMs) || 2450));
+      this.transitionUntil = Math.max(this.transitionUntil || 0, Date.now() + durationMs);
+      const remaining = Math.max(200, this.transitionUntil - Date.now());
+      this._transitionEndTimer = setTimeout(() => {
+        this._transitionEndTimer = null;
+        this.transitionUntil = 0;
+        this._broadcast({ type: 'overlay-transition-visibility', data: { hidden: false, at: Date.now() } });
+      }, remaining);
+      this._broadcast({
+        type: 'overlay-transition-visibility',
+        data: { hidden: true, durationMs: remaining, at: Date.now() }
+      });
+    } else {
+      this.transitionUntil = 0;
+      this._broadcast({ type: 'overlay-transition-visibility', data: { hidden: false, at: Date.now() } });
+    }
+  }
+
   broadcastSceneTransition(payload = {}) {
-    this._broadcast({ type: 'scene-transition', data: { at: Date.now(), ...(payload || {}) } });
+    const durationMs = Math.max(800, Math.min(15000, Number(payload?.durationMs) || 2450));
+    this.setTransitionActive(true, { durationMs });
+    this._broadcast({ type: 'scene-transition', data: { at: Date.now(), durationMs, ...(payload || {}) } });
   }
 
   broadcastSingedTransition() {

@@ -2177,6 +2177,9 @@ ipcMain.on('audio-eq-frame', (_ev, payload) => {
 let tempPreviewTransitionPath = '';
 let lastObsConnectedState = false;
 let lastObsProgramScene = '';
+obsWs.on('scene-transition-state', (ev) => {
+  obsServer.setTransitionActive(Boolean(ev?.active), { source: 'obs', durationMs: 4000 });
+});
 obsWs.on('state', (st) => {
   broadcastToWindows('obs-ws-state', st);
   obsServer.broadcastObsWsState(st);
