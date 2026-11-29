@@ -230,6 +230,10 @@ class ObsWsClient extends EventEmitter {
       this._updateState({ recordActive: Boolean(eventData?.outputActive) });
     } else if (eventType === 'ReplayBufferStateChanged') {
       this._updateState({ replayActive: Boolean(eventData?.outputActive) });
+    } else if (eventType === 'SceneTransitionStarted') {
+      this.emit('scene-transition-state', { active: true, transitionName: String(eventData?.transitionName || '') });
+    } else if (eventType === 'SceneTransitionEnded' || eventType === 'SceneTransitionVideoEnded') {
+      this.emit('scene-transition-state', { active: false, transitionName: String(eventData?.transitionName || '') });
     } else if (
       eventType === 'InputMuteStateChanged' &&
       eventData?.inputName &&
