@@ -1,0 +1,27 @@
+{
+  "id": "hecarim-arcade",
+  "name": "Hecarim — Arcade (Retro Synthwave)",
+  "icon": "🕹️",
+  "championMatch": [
+    "hecarim"
+  ],
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "effect": "arcade-hecarim",
+  "description": "Retro 8-bit/16-bit Arcade Hecarim Synthwave HUD (#120824 / #FF2A85 / #00F0FF) with pixel-rainbow borders, pixel hearts & mana bars, animated retro-arcade alerts, distraction-free thin minimap frame & 60fps Synthwave Charge transition.",
+  "colors": {
+    "primary": "#ff2a85",
+    "secondary": "#00f0ff",
+    "tertiary": "#fbbf24",
+    "bgStart": "rgba(18, 8, 36, 0.96)",
+    "bgEnd": "rgba(10, 6, 26, 0.98)",
+    "text": "#f8fafc",
+    "muted": "#67e8f9"
+  },
+  "mapCoverBadge": "ARCADE // INSERT COIN 🕹️",
+  "skinArt": {
+    "championId": "Hecarim",
+    "skinQuery": "Arcade",
+    "skinNum": 4
+  }
+}

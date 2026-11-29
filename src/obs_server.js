@@ -2474,6 +2474,7 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
     body.fx-creator-viktor .bg-splash,
     body.fx-withered-rose-zeri .bg-splash,
     body.fx-forecast-janna .bg-splash,
+    body.fx-arcade-hecarim .bg-splash,
     body.fx-zaun-lab .bg-splash,
     body.fx-crime-city .bg-splash,
     body.fx-prestige-rose .bg-splash,
@@ -2755,6 +2756,7 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
         'creator-viktor': 'sparks',
         'withered-rose-zeri': 'sparks',
         'forecast-janna': 'streaks',
+        'arcade-hecarim': 'cyber',
         'zaun-lab': 'bubbles',
         'crime-city': 'cards',
         'prestige-rose': 'petals',
@@ -4238,6 +4240,28 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
           }
           spawnBubbles();
           drawBubbles();
+        } else if (activeEffect === 'arcade-hecarim') {
+          if (customVideo) {
+            customVideo.src = '/api/theme-asset/hecarim-arcade-transition.mp4?t=' + Date.now();
+            customVideo.muted = true;
+            customVideo.load();
+            customVideo.currentTime = 0;
+            customVideo.style.display = 'block';
+            customVideo.onended = () => resetCustomMedia();
+            customVideo.onerror = () => {
+              resetCustomMedia();
+              spawnBubbles();
+              drawBubbles();
+            };
+            customVideo.play().catch(() => {});
+            timer = setTimeout(() => {
+              stage.classList.remove('playing');
+              resetCustomMedia();
+            }, 2400);
+            return;
+          }
+          spawnBubbles();
+          drawBubbles();
         } else if (activeEffect === 'final-boss') {
           if (customVideo) {
             customVideo.src = '/api/theme-asset/veigar-final-boss-transition.mp4?t=' + Date.now();
@@ -4663,6 +4687,9 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
     body.champ-fx-withered-rose-zeri .ab-svg { filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.85)) drop-shadow(0 0 5px rgba(224, 242, 254, 0.75)); }
     /* Forecast Janna: Broadcast Weather Sky-Blue & Storm Amber */
     body.champ-fx-forecast-janna .ab-svg { filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.82)) drop-shadow(0 0 6px rgba(251, 191, 36, 0.52)); }
+    /* Arcade Hecarim: Retro 16-Bit Synthwave Magenta/Cyan Pixel Glow */
+    body.champ-fx-arcade-hecarim .ab-fx-finalboss { display: block; }
+    body.champ-fx-arcade-hecarim .ab-svg { filter: drop-shadow(3px 3px 0 #120824) drop-shadow(0 0 12px rgba(255, 42, 133, 0.78)) drop-shadow(0 0 6px rgba(0, 240, 255, 0.65)); }
     .ab-viktor-arc-a { animation: abViktorArcA 1.15s steps(3, end) infinite; }
     .ab-viktor-arc-b { animation: abViktorArcB 1.45s steps(3, end) infinite; }
     @keyframes abViktorArcA {
@@ -7557,6 +7584,88 @@ body.champ-fx-blossom-springs .goal-fill,
 body.champ-fx-blossom-springs .sp-prog-fill,
 body.champ-fx-blossom-springs .val-rr-fill { background: linear-gradient(90deg, #5eead4, #fb7185, #fde68a) !important; }
 
+@keyframes arcadeAlertFlash {
+  0%, 100% { border-color: #ff2a85; box-shadow: 4px 4px 0 #090414, 0 0 26px rgba(255, 42, 133, 0.65), inset 0 0 18px rgba(0, 240, 255, 0.2); }
+  50% { border-color: #00f0ff; box-shadow: 4px 4px 0 #090414, 0 0 32px rgba(0, 240, 255, 0.75), inset 0 0 22px rgba(255, 42, 133, 0.25); }
+}
+body.champ-fx-arcade-hecarim .msg-row {
+  background:
+    linear-gradient(90deg, rgba(255, 42, 133, 0.14), rgba(0, 240, 255, 0.08) 65%, transparent),
+    linear-gradient(135deg, #120824, #1b0d34) !important;
+  border: 2px solid #ff2a85 !important;
+  border-left: 5px solid #00f0ff !important;
+  border-radius: 3px !important;
+  box-shadow: 3px 3px 0 #090414, 0 0 14px rgba(255, 42, 133, 0.35) !important;
+}
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.map-cover' && s !== '.cover').map((s) => `body.champ-fx-arcade-hecarim ${s}`).join(',\n')} {
+  background:
+    linear-gradient(90deg, rgba(0, 240, 255, 0.06) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(rgba(255, 42, 133, 0.06) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(155deg, rgba(18, 8, 36, 0.97), rgba(10, 5, 24, 0.98)) !important;
+  border: 2px solid #ff2a85 !important;
+  border-radius: 4px !important;
+  box-shadow: 4px 4px 0 #090414, 0 0 20px rgba(255, 42, 133, 0.35), inset 0 0 0 1px rgba(0, 240, 255, 0.35) !important;
+}
+/* Pixel Hearts + 16-Bit Mana Bar strip on top-right of Arcade Hecarim cards */
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.map-cover' && s !== '.cover' && s !== '.alert-card').map((s) => `body.champ-fx-arcade-hecarim ${s}::before`).join(',\n')} {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  width: 78px;
+  height: 16px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 16'%3E%3Cpath d='M3 3h3v2h2V3h3v3h-1v2H8v2H6V8H4V6H3z' fill='%23ff2a85'/%3E%3Cpath d='M15 3h3v2h2V3h3v3h-1v2h-2v2h-2V8h-2V6h-1z' fill='%23ff2a85'/%3E%3Cpath d='M27 3h3v2h2V3h3v3h-1v2h-2v2h-2V8h-2V6h-1z' fill='%23ff2a85'/%3E%3Crect x='40' y='4' width='36' height='8' fill='%23090414' stroke='%2300f0ff' stroke-width='1.5'/%3E%3Crect x='42' y='6' width='7' height='4' fill='%2300f0ff'/%3E%3Crect x='51' y='6' width='7' height='4' fill='%2322ff66'/%3E%3Crect x='60' y='6' width='7' height='4' fill='%23fbbf24'/%3E%3Crect x='69' y='6' width='5' height='4' fill='%23ff2a85'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 8;
+}
+/* Animated Retro-Arcade Alert Banner (Sub/Follow/Kill-Streak style) */
+body.champ-fx-arcade-hecarim .alert-card.visible {
+  border: 3px solid #ff2a85 !important;
+  animation: arcadeAlertFlash 0.9s steps(2, end) infinite !important;
+}
+body.champ-fx-arcade-hecarim .alert-card.visible::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ff2a85, #fbbf24, #22ff66, #00f0ff, #a855f7, #ff2a85);
+  z-index: 9;
+}
+/* Distraction-Free THIN Minimap Frame (so bright synthwave colors never distract in-game) */
+body.champ-fx-arcade-hecarim .map-cover,
+body.champ-fx-arcade-hecarim .cover {
+  background: linear-gradient(155deg, rgba(18, 8, 36, 0.94), rgba(10, 5, 24, 0.96)) !important;
+  border: 1.5px solid rgba(0, 240, 255, 0.52) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 0 8px rgba(255, 42, 133, 0.22) !important;
+}
+body.champ-fx-arcade-hecarim .gs-title,
+body.champ-fx-arcade-hecarim .gs-champ-name,
+body.champ-fx-arcade-hecarim .lb-rank,
+body.champ-fx-arcade-hecarim .sp-title,
+body.champ-fx-arcade-hecarim .goal-title,
+body.champ-fx-arcade-hecarim .poll-q,
+body.champ-fx-arcade-hecarim .gw-title,
+body.champ-fx-arcade-hecarim .sched-title,
+body.champ-fx-arcade-hecarim .al-author,
+body.champ-fx-arcade-hecarim .lt-topic,
+body.champ-fx-arcade-hecarim .qna-author,
+body.champ-fx-arcade-hecarim .tron-topic,
+body.champ-fx-arcade-hecarim .val-rank-name { color: #f8fafc !important; text-shadow: 2px 2px 0 #120824, 0 0 12px rgba(0, 240, 255, 0.85), 0 0 8px rgba(255, 42, 133, 0.65) !important; }
+body.champ-fx-arcade-hecarim .gs-lp-fill,
+body.champ-fx-arcade-hecarim .lb-lp-fill,
+body.champ-fx-arcade-hecarim .goal-fill,
+body.champ-fx-arcade-hecarim .sp-prog-fill,
+body.champ-fx-arcade-hecarim .val-rr-fill {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 8px, rgba(18, 8, 36, 0.55) 8px 10px),
+    linear-gradient(90deg, #ff2a85, #fbbf24, #22ff66, #00f0ff) !important;
+}
+
 body.champ-fx-forecast-janna .msg-row {
   background:
     linear-gradient(125deg, rgba(56, 189, 248, 0.14), rgba(251, 191, 36, 0.08) 65%, transparent),
@@ -8798,7 +8907,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
   }
   function applyChampPack(pack){
     const r = document.documentElement;
-    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
+    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
     r.style.removeProperty('--ct-skin-splash');
     if (!pack || !pack.id) return;
     document.body.classList.add('champ-pack-active');
@@ -8833,7 +8942,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
     }
     syncViktorLightning(Boolean(pack && pack.effect === 'creator-viktor'));
     syncAkaliEdgeFx(Boolean(pack && pack.effect === 'kda-firestarter'));
-    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
     syncSignatureEdgeFx(pack && sigFx.indexOf(pack.effect) >= 0 ? pack.effect : '');
   }
 
@@ -9130,7 +9239,9 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
             if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
             const r = el.getBoundingClientRect();
             if (r.width < 20 || r.height < 20) continue;
-            cachedPolys.push([[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom], [r.left, r.top]]);
+            const p = [[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom], [r.left, r.top]];
+            p._thin = el.classList.contains('map-cover') || el.classList.contains('cover');
+            cachedPolys.push(p);
           }
         }
       }
@@ -9286,7 +9397,9 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
             if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
             const r = el.getBoundingClientRect();
             if (r.width < 20 || r.height < 20) continue;
-            cachedPolys.push([[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom], [r.left, r.top]]);
+            const p = [[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom], [r.left, r.top]];
+            p._thin = el.classList.contains('map-cover') || el.classList.contains('cover');
+            cachedPolys.push(p);
           }
         }
       }
@@ -9776,9 +9889,63 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
               });
             }
           }
+        } else if (m === 'arcade-hecarim') {
+          // Retro 8-Bit / 16-Bit Synthwave Pixel-Rainbow Perimeter FX
+          // Distraction-free THIN rim on minimap (.map-cover / .cover), full vibrant pixel-rainbow + hearts on all other overlays!
+          const rainbow = ['#ff2a85', '#fbbf24', '#22ff66', '#00f0ff', '#a855f7'];
+          if (poly._thin) {
+            drawBatchedRibbon(ctx, poly, ph * 0.65, 0.18, '#00f0ff', '#ff2a85', 1.15, 0, 0, now);
+          } else {
+            const ci = Math.floor(now / 650 + i) % rainbow.length;
+            const colA = rainbow[ci];
+            const colB = rainbow[(ci + 2) % rainbow.length];
+            head = drawBatchedRibbon(ctx, poly, ph * 1.1, 0.28, colA, colB, 2.5, 0, 0, now);
+            drawBatchedRibbon(ctx, poly, -ph * 0.95 + 0.5, 0.22, '#00f0ff', '#ff2a85', 2.0, 0, 0, now);
+            // 8-Bit corner pixel blocks flashing in synthwave palette
+            if (poly.length === 5) {
+              for (let c = 0; c < 4; c++) {
+                const pt = poly[c];
+                const bCol = rainbow[(ci + c) % rainbow.length];
+                ctx.globalAlpha = 0.92;
+                ctx.fillStyle = bCol;
+                ctx.fillRect(pt[0] - 4, pt[1] - 4, 8, 8);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(pt[0] - 1.5, pt[1] - 1.5, 3, 3);
+              }
+            }
+            // Spawn floating 8-bit pixel hearts & neon square voxels
+            if (motes.length < 60) {
+              if (Math.random() < 0.16) {
+                const hp = samplePoly(poly, Math.random());
+                motes.push({
+                  x: hp[0],
+                  y: hp[1],
+                  vx: (Math.random() - 0.5) * 0.55,
+                  vy: -0.65 - Math.random() * 0.85,
+                  life: 1,
+                  col: Math.random() < 0.65 ? '#ff2a85' : '#00f0ff',
+                  r: 1.8,
+                  pixelHeart: true,
+                  swayPhase: Math.random() * Math.PI * 2
+                });
+              }
+              if (head && Math.random() < 0.34) {
+                motes.push({
+                  x: head[0] + (Math.random() - 0.5) * 6,
+                  y: head[1] + (Math.random() - 0.5) * 6,
+                  vx: (Math.random() - 0.5) * 1.4,
+                  vy: -0.7 - Math.random() * 1.2,
+                  life: 1,
+                  col: rainbow[Math.floor(Math.random() * rainbow.length)],
+                  r: 3 + Math.random() * 2.5,
+                  voxel: true
+                });
+              }
+            }
+          }
         }
 
-        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && motes.length < 55 && Math.random() < 0.34) {
+        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && motes.length < 55 && Math.random() < 0.34) {
           motes.push({
             x: head[0] + (Math.random() - 0.5) * 4,
             y: head[1] + (Math.random() - 0.5) * 4,
@@ -9822,6 +9989,14 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           sp.y += sp.vy;
           sp.vy += 0.18;
           sp.life -= 0.042;
+        } else if (sp.pixelHeart) {
+          sp.x += sp.vx + Math.sin(now * 0.005 + sp.swayPhase) * 0.35;
+          sp.y += sp.vy;
+          sp.life -= 0.016;
+        } else if (sp.voxel) {
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.life -= 0.025;
         } else {
           sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.026;
         }
@@ -9866,6 +10041,18 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           ctx.beginPath();
           ctx.arc(sp.x, sp.y, sp.r * sp.life, 0, Math.PI * 2);
           ctx.fill();
+        } else if (sp.pixelHeart) {
+          const u = sp.r;
+          ctx.globalAlpha = sp.life * 0.95;
+          ctx.fillRect(sp.x - 2 * u, sp.y - u, u * 1.5, u);
+          ctx.fillRect(sp.x + 0.5 * u, sp.y - u, u * 1.5, u);
+          ctx.fillRect(sp.x - 2.5 * u, sp.y, u * 5, u * 1.2);
+          ctx.fillRect(sp.x - 1.5 * u, sp.y + 1.2 * u, u * 3, u);
+          ctx.fillRect(sp.x - 0.5 * u, sp.y + 2.2 * u, u, u);
+        } else if (sp.voxel) {
+          const sz = sp.r * sp.life;
+          ctx.globalAlpha = sp.life * 0.95;
+          ctx.fillRect(sp.x - sz * 0.5, sp.y - sz * 0.5, sz, sz);
         } else if (sp.petal) {
           ctx.save();
           ctx.translate(sp.x, sp.y);
