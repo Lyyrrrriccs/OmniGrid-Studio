@@ -2588,6 +2588,13 @@
           <button class="btn-sm" id="btnSeCreateScene">➕ Szene</button>
           <button class="btn-sm" id="btnSeRefresh">🔄 Vorschau aktualisieren</button>
           <button class="btn-sm" id="btnSeToggleTransitions" title="Alle Szenen anzeigen und animierte Überblendungen zwischen Szenen einstellen">✨ Übergänge</button>
+          <div style="display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px; border-radius: 7px; background: rgba(236,72,153,0.12); border: 1px solid rgba(236,72,153,0.38);">
+            <span style="font-size: 11px; font-weight: 700; color: #f472b6; white-space: nowrap;">🎨 Overlay-Design:</span>
+            <select id="seChampThemeSelect" title="Aktives Overlay-Design-Pack live für alle OBS-Overlays wählen" style="min-width: 195px; max-width: 240px; font-size: 11px; font-weight: 700;">
+              <option value="none">⚔️ Standard-Design (kein Pack aktiv)</option>
+            </select>
+            <button type="button" class="btn-sm" id="btnSeInstallThemePack" title="Neues Overlay-Design-Pack (.json) installieren &amp; aktivieren" style="padding: 3px 6px; font-size: 10.5px;">📥</button>
+          </div>
           <span style="margin-left: auto; font-size: 11px; color: #38bdf8; font-weight: 600;">🖼️ 1080p HD-Vorschau (aktualisiert bei Änderungen)</span>
         </div>
 
