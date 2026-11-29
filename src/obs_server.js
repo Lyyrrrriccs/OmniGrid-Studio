@@ -8104,7 +8104,7 @@ body.champ-fx-bewitching-mf .cover {
   border-radius: 8px !important;
   box-shadow: 0 0 12px rgba(255, 107, 0, 0.42), inset 0 0 0 1px rgba(255, 107, 0, 0.55) !important;
 }
-/* Modul 4: Gothic Baroque Alert Plaque with flickering Candle Flames left & right */
+/* Modul 4: Gothic Baroque Alert Plaque with mirrored ornate Candle-Pistols left & right */
 body.champ-fx-bewitching-mf .alert-card.visible {
   border: 2px solid #ff6b00 !important;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 28px rgba(255, 107, 0, 0.45), inset 0 0 18px rgba(126, 34, 206, 0.35) !important;
@@ -8114,18 +8114,18 @@ body.champ-fx-bewitching-mf .alert-card.visible::after {
   content: "";
   position: absolute;
   top: 50%;
-  width: 18px;
+  width: 34px;
   height: 28px;
   margin-top: -14px;
   background-repeat: no-repeat;
   background-size: contain;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 28'%3E%3Cpath d='M9 2 C13 8 14 13 9 17 C4 13 5 8 9 2 Z' fill='%23ff6b00'/%3E%3Cpath d='M9 6 C11.5 10 11.5 13 9 15.5 C6.5 13 6.5 10 9 6 Z' fill='%23fbbf24'/%3E%3Crect x='6' y='17' width='6' height='10' rx='1' fill='%23fef3c7' stroke='%23272235' stroke-width='1'/%3E%3C/svg%3E");
-  animation: bewitchingCandleFlicker 1.1s ease-in-out infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 30'%3E%3Cpath d='M4 25 Q6 17 11 16 L28 16 L34 14 L34 20 L28 19 L14 19 Q11 21 9 27 Z' fill='%23272235' stroke='%23fbbf24' stroke-width='1.3'/%3E%3Crect x='14' y='15' width='16' height='4' rx='1' fill='%23475569' stroke='%23ff6b00' stroke-width='0.9'/%3E%3Crect x='19' y='9' width='5' height='6.5' rx='1' fill='%23fef3c7' stroke='%23272235' stroke-width='0.8'/%3E%3Cpath d='M21.5 1.5 C24.5 5 24.8 8 21.5 9.5 C18.2 8 18.5 5 21.5 1.5 Z' fill='%23ff6b00'/%3E%3Cpath d='M21.5 4 C23 6 23 7.8 21.5 9 C20 7.8 20 6 21.5 4 Z' fill='%232dd4bf'/%3E%3C/svg%3E");
+  animation: bewitchingCandleFlicker 1.2s ease-in-out infinite;
   pointer-events: none;
   z-index: 9;
 }
-body.champ-fx-bewitching-mf .alert-card.visible::before { left: 10px; }
-body.champ-fx-bewitching-mf .alert-card.visible::after { right: 10px; animation-delay: 0.4s; }
+body.champ-fx-bewitching-mf .alert-card.visible::before { left: 8px; }
+body.champ-fx-bewitching-mf .alert-card.visible::after { right: 8px; transform: scaleX(-1); animation-delay: 0.4s; }
 body.champ-fx-bewitching-mf .gs-title,
 body.champ-fx-bewitching-mf .gs-champ-name,
 body.champ-fx-bewitching-mf .lb-rank,
@@ -10916,87 +10916,109 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           }
         } else if (m === 'bewitching-mf') {
           // Bewitching Miss Fortune (Standard Edition: #120B1E / #FF6B00 / #2DD4BF / #7E22CE / #FBBF24):
-          // Minimap: 3px wrought-iron border with bat-wing corner tips + subtle glowing full moon at top-center
-          // Cards/Webcam: Witch-Hat & Bat-Wing top-left, glowing Jack-o'-Lantern + crossed candle-pistols bottom-right, spectral teal & candle embers!
+          // No corner triangles! Ornate Baroque Candle-Pistols (flintlock + dripping wax candle + flickering spectral flame) + high-quality animated flapping little bats!
+          const drawCandlePistol = (x, y, flipX, sc) => {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(flipX * sc, sc);
+            ctx.globalAlpha = 0.96;
+            // Curved gothic flintlock grip & gold pommel
+            ctx.fillStyle = '#1e162e'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(-14, 10); ctx.quadraticCurveTo(-12, 2, -6, 1); ctx.lineTo(-1, 3);
+            ctx.quadraticCurveTo(-6, 6, -8, 12); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(-11.5, 11.2, 2.1, 0, Math.PI * 2); ctx.fill();
+            // Trigger guard
+            ctx.strokeStyle = '#ff6b00'; ctx.lineWidth = 1.1;
+            ctx.beginPath(); ctx.arc(-2, 4.5, 2.8, 0, Math.PI); ctx.stroke();
+            // Wrought-iron baroque barrel + flared muzzle bell
+            ctx.fillStyle = '#272235'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-7, -2.2); ctx.lineTo(14, -2.5); ctx.lineTo(18, -4.5); ctx.lineTo(18, 3.8); ctx.lineTo(14, 1.8); ctx.lineTo(-7, 2.2); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // Gold filigree barrel rings
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.moveTo(-2, -2.4); ctx.lineTo(-2, 2.2); ctx.moveTo(8, -2.6); ctx.lineTo(8, 2.0); ctx.stroke();
+            // Ivory wax candle perched on barrel with wax drips
+            ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#272235'; ctx.lineWidth = 0.9;
+            ctx.fillRect(0.5, -9.2, 5.2, 7.0); ctx.strokeRect(0.5, -9.2, 5.2, 7.0);
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(1.5, -8.5, 1.4, 3.2);
+            // Live flickering multi-layered spectral/pumpkin candle flame
+            const flk = Math.sin(now * 0.018 + x * 0.1) * 1.1;
+            const flH = 8.2 + Math.cos(now * 0.025 + y * 0.1) * 1.4;
+            ctx.globalAlpha = 0.32; ctx.fillStyle = '#ff6b00';
+            ctx.beginPath(); ctx.arc(3.1 + flk * 0.4, -12.5, 6.2, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 0.96; ctx.fillStyle = '#ff6b00';
+            ctx.beginPath(); ctx.moveTo(3.1, -9.2); ctx.quadraticCurveTo(6.6, -12.2, 3.1 + flk, -9.2 - flH); ctx.quadraticCurveTo(-0.4, -12.2, 3.1, -9.2); ctx.fill();
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath(); ctx.moveTo(3.1, -9.5); ctx.quadraticCurveTo(5.1, -11.5, 3.1 + flk * 0.6, -9.5 - flH * 0.68); ctx.quadraticCurveTo(1.1, -11.5, 3.1, -9.5); ctx.fill();
+            ctx.fillStyle = '#2dd4bf';
+            ctx.beginPath(); ctx.arc(3.1 + flk * 0.25, -10.5, 1.3, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          };
           if (poly._thin && poly.length === 5) {
             const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
             for (let c = 0; c < 4; c++) {
               const pt = poly[c], dx = dirs[c][0], dy = dirs[c][1];
-              // Small gothic bat-wing corner spikes
               ctx.globalAlpha = 0.92;
               ctx.strokeStyle = '#ff6b00';
               ctx.lineWidth = 2.0;
               ctx.beginPath();
-              ctx.moveTo(pt[0] + dx * 16, pt[1]);
-              ctx.lineTo(pt[0], pt[1]);
-              ctx.lineTo(pt[0], pt[1] + dy * 16);
+              ctx.moveTo(pt[0] + dx * 15, pt[1]); ctx.lineTo(pt[0], pt[1]); ctx.lineTo(pt[0], pt[1] + dy * 15);
               ctx.stroke();
               ctx.fillStyle = '#2dd4bf';
-              ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.0, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(pt[0], pt[1], 1.8, 0, Math.PI * 2); ctx.fill();
             }
             // Subtle Full Moon emblem at top-center of minimap frame
             const mx = (poly[0][0] + poly[1][0]) * 0.5, my = poly[0][1];
             ctx.globalAlpha = 0.88;
             ctx.fillStyle = '#fbbf24';
-            ctx.beginPath(); ctx.arc(mx, my, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(mx, my, 4.2, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fef3c7';
-            ctx.beginPath(); ctx.arc(mx - 1, my - 1, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(mx - 1, my - 1, 2.0, 0, Math.PI * 2); ctx.fill();
+            // Occasional tiny flapping bat gliding outside minimap border
+            if (motes.length < 48 && Math.random() < 0.05) {
+              const bp = samplePoly(poly, Math.random());
+              const dir = Math.random() < 0.5 ? 1 : -1;
+              motes.push({ x: bp[0], y: bp[1], vx: dir * (0.7 + Math.random() * 0.7), vy: -0.45 - Math.random() * 0.55, life: 1, col: '#120b1e', r: 5.5 + Math.random() * 2.5, bat: true, swayPhase: Math.random() * Math.PI * 2 });
+            }
           } else {
             // Warm pumpkin-orange & spectral-teal magic glow gliding along wrought-iron frame
             head = drawBatchedRibbon(ctx, poly, ph * 0.85, 0.24, '#ff6b00', '#fbbf24', 2.2, 1.8, 9, now);
             drawBatchedRibbon(ctx, poly, -ph * 0.75 + 0.5, 0.18, '#7e22ce', '#2dd4bf', 1.8, 2.2, 11, now);
 
             if (poly.length === 5) {
-              // Modul 1 — Top-Left: Stylized Witch Hat & Bat-Wing Accent
-              const tl = poly[0];
-              ctx.save();
-              ctx.translate(tl[0] + 6, tl[1] + 4);
-              ctx.globalAlpha = 0.95;
-              // Bat-wing curve behind hat
-              ctx.strokeStyle = '#7e22ce'; ctx.lineWidth = 2.0;
-              ctx.beginPath(); ctx.moveTo(-10, 4); ctx.quadraticCurveTo(-4, -8, 12, -2); ctx.stroke();
-              // Pointed Witch Hat silhouette (#120B1E + #FF6B00 band)
-              ctx.fillStyle = '#120b1e'; ctx.strokeStyle = '#ff6b00'; ctx.lineWidth = 1.5;
-              ctx.beginPath(); ctx.moveTo(-11, 3); ctx.lineTo(13, 3); ctx.lineTo(3, -12); ctx.lineTo(-4, -3); ctx.closePath();
-              ctx.fill(); ctx.stroke();
-              // Hat buckle in candle gold
-              ctx.fillStyle = '#fbbf24'; ctx.fillRect(-2, -2, 5, 3);
-              ctx.restore();
-
-              // Modul 1 — Bottom-Right: Glowing Jack-o'-Lantern Pumpkin flanked by Crossed Candle-Pistols
-              const br = poly[2];
-              const px = br[0] - 12, py = br[1] - 10;
-              ctx.save();
-              ctx.translate(px, py);
-              // Crossed wrought-iron pistol barrels behind pumpkin
-              ctx.globalAlpha = 0.9;
-              ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
-              ctx.beginPath(); ctx.moveTo(-13, -7); ctx.lineTo(13, 7); ctx.moveTo(13, -7); ctx.lineTo(-13, 7); ctx.stroke();
-              // Glowing Jack-o'-Lantern body
-              ctx.fillStyle = '#ff6b00'; ctx.strokeStyle = '#272235'; ctx.lineWidth = 1.4;
-              ctx.beginPath(); ctx.ellipse(0, 0, 8.2, 6.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              // Pumpkin stem in spectral teal
-              ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 1.8;
-              ctx.beginPath(); ctx.moveTo(0, -6.5); ctx.lineTo(2, -10.5); ctx.stroke();
-              // Glowing candle-gold eyes & grin
-              ctx.fillStyle = '#fef3c7';
-              ctx.beginPath(); ctx.arc(-3, -1.5, 1.4, 0, Math.PI * 2); ctx.arc(3, -1.5, 1.4, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.3;
-              ctx.beginPath(); ctx.moveTo(-3.5, 2.2); ctx.lineTo(-1, 3.4); ctx.lineTo(1, 2.2); ctx.lineTo(3.5, 3.2); ctx.stroke();
-              ctx.restore();
+              // Top-Left & Bottom-Right: Mirrored Ornate Bewitching Candle-Pistols (no triangles!)
+              drawCandlePistol(poly[0][0] + 18, poly[0][1] + 7, 1, 0.92);
+              drawCandlePistol(poly[2][0] - 18, poly[2][1] - 7, -1, 0.92);
             }
 
-            // Rising spectral teal (#2DD4BF) & warm candle-gold (#FBBF24) witchfire sparks
-            if (motes.length < 56 && Math.random() < 0.28) {
+            // High-quality animated flapping little bats + rising witchfire sparks
+            if (motes.length < 58 && Math.random() < 0.14) {
+              const bp = samplePoly(poly, Math.random());
+              const dir = Math.random() < 0.5 ? 1 : -1;
+              motes.push({
+                x: bp[0] + (Math.random() - 0.5) * 10,
+                y: bp[1] + (Math.random() - 0.5) * 8,
+                vx: dir * (0.75 + Math.random() * 0.9),
+                vy: -0.45 - Math.random() * 0.7,
+                life: 1,
+                col: '#120b1e',
+                r: 6.2 + Math.random() * 3.4,
+                bat: true,
+                swayPhase: Math.random() * Math.PI * 2
+              });
+            } else if (motes.length < 58 && Math.random() < 0.2) {
               const ep = samplePoly(poly, Math.random());
               motes.push({
                 x: ep[0] + (Math.random() - 0.5) * 6,
                 y: ep[1] + (Math.random() - 0.5) * 6,
-                vx: (Math.random() - 0.5) * 0.65,
-                vy: -0.6 - Math.random() * 1.1,
+                vx: (Math.random() - 0.5) * 0.6,
+                vy: -0.6 - Math.random() * 1.0,
                 life: 1,
                 col: Math.random() < 0.45 ? '#2dd4bf' : (Math.random() < 0.6 ? '#ff6b00' : '#fbbf24'),
-                r: 1.5 + Math.random() * 1.6,
+                r: 1.5 + Math.random() * 1.4,
                 droplet: true,
                 swayPhase: Math.random() * Math.PI * 2
               });
@@ -11336,6 +11358,38 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           sp.x += sp.vx + Math.sin(now * 0.004 + sp.swayPhase) * 0.35;
           sp.y += sp.vy;
           sp.life -= 0.015;
+        } else if (sp.bat) {
+          // High-quality flapping gothic bat silhouette with violet/orange rim & glowing eyes
+          const s = sp.r * Math.min(1, sp.life * 2.2);
+          const flap = Math.sin(now * 0.024 + sp.swayPhase);
+          const wy = flap * s * 0.62;
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate(Math.atan2(sp.vy, sp.vx) * 0.18);
+          ctx.globalAlpha = Math.min(0.95, sp.life * 1.4);
+          ctx.fillStyle = '#120b1e';
+          ctx.strokeStyle = flap > 0 ? '#a855f7' : '#ff6b00';
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.25);
+          ctx.lineTo(s * 0.22, -s * 0.52);
+          ctx.lineTo(s * 0.3, -s * 0.18);
+          ctx.quadraticCurveTo(s * 0.85, -s * 0.55 + wy, s * 1.35, wy * 0.85);
+          ctx.quadraticCurveTo(s * 0.9, s * 0.22 + wy * 0.4, s * 0.55, s * 0.14 + wy * 0.25);
+          ctx.quadraticCurveTo(s * 0.28, s * 0.4, 0, s * 0.28);
+          ctx.quadraticCurveTo(-s * 0.28, s * 0.4, -s * 0.55, s * 0.14 + wy * 0.25);
+          ctx.quadraticCurveTo(-s * 0.9, s * 0.22 + wy * 0.4, -s * 1.35, wy * 0.85);
+          ctx.quadraticCurveTo(-s * 0.85, -s * 0.55 + wy, -s * 0.3, -s * 0.18);
+          ctx.lineTo(-s * 0.22, -s * 0.52);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(-s * 0.11, -s * 0.08, Math.max(0.7, s * 0.09), 0, Math.PI * 2);
+          ctx.arc(s * 0.11, -s * 0.08, Math.max(0.7, s * 0.09), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         } else if (sp.vapor) {
           sp.x += sp.vx + Math.sin(now * 0.0025 + sp.swayPhase) * 0.45;
           sp.y += sp.vy;
@@ -11372,6 +11426,10 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           sp.x += sp.vx + Math.sin(now * 0.0038 + sp.swayPhase) * 0.5;
           sp.y += sp.vy;
           sp.life -= 0.014;
+        } else if (sp.bat) {
+          sp.x += sp.vx + Math.sin(now * 0.006 + sp.swayPhase) * 0.55;
+          sp.y += sp.vy + Math.cos(now * 0.014 + sp.swayPhase) * 0.45;
+          sp.life -= 0.011;
         } else {
           sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.026;
         }
