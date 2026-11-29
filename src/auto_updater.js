@@ -264,17 +264,17 @@ class GitHubAutoUpdater {
     this.emit({ status: 'checking', currentVersion, error: '', percent: 0 });
 
     try {
-      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`;
+      // Rate-limit-free GitHub Web release check first (never consumes the 60/hr api.github.com quota)
       let rel = null;
       try {
+        rel = await fetchLatestReleaseWebFallback();
+      } catch (webErr) {
+        const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`;
         rel = await fetchJson(apiUrl);
         if (rel?.notFound) {
           const list = await fetchJson(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases?per_page=1`);
           rel = Array.isArray(list) && list[0] ? list[0] : { notFound: true };
         }
-      } catch (apiErr) {
-        // GitHub API rate limit (HTTP 403/429) or transient API failure -> seamless rate-limit-free web fallback
-        rel = await fetchLatestReleaseWebFallback();
       }
       if (!rel || rel?.notFound) {
         return this.emit({ status: 'up-to-date', latestVersion: currentVersion, error: '' });
