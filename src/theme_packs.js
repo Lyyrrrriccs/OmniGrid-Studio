@@ -208,12 +208,12 @@ function fetchGitHubPackJson(packId, timeoutMs = 5500) {
     const safeId = String(packId || '').replace(/[^a-z0-9_-]/gi, '');
     if (!safeId) return resolve(null);
     const req = https.request({
-      hostname: 'api.github.com',
-      path: `/repos/Lyyrrrriccs/OmniGrid-Studio/contents/docs/packs/${safeId}.json`,
+      hostname: 'raw.githubusercontent.com',
+      path: `/Lyyrrrriccs/OmniGrid-Studio/main/docs/packs/${safeId}.json`,
       method: 'GET',
       headers: {
         'User-Agent': 'OmniGrid-Studio',
-        Accept: 'application/vnd.github.raw+json'
+        Accept: 'application/json'
       }
     }, (res) => {
       if (res.statusCode !== 200) {
