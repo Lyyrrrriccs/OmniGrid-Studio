@@ -250,18 +250,43 @@ class SpotifyBridge extends EventEmitter {
       'end tell'
     ].join('\n');
 
+    // const classifyMusicUrl = (u) => {
+    //   if (u.includes('music.youtube.com')) return 'YouTube Music';
+    //   if (u.includes('youtube.com/watch') || u.includes('youtu.be/')) return 'YouTube';
+    //   if (u.includes('open.spotify.com')) return 'Spotify Web';
+    //   if (u.includes('soundcloud.com')) return 'SoundCloud';
+    //   if (u.includes('tidal.com')) return 'TIDAL';
+    //   if (u.includes('deezer.com')) return 'Deezer';
+    //   if (u.includes('music.apple.com')) return 'Apple Music';
+    //   if (u.includes('music.amazon.')) return 'Amazon Music';
+    //   if (u.includes('bandcamp.com')) return 'Bandcamp';
+    //   if (u.includes('mixcloud.com')) return 'Mixcloud';
+    //   return '';
+    // };
     const classifyMusicUrl = (u) => {
-      if (u.includes('music.youtube.com')) return 'YouTube Music';
-      if (u.includes('open.spotify.com')) return 'Spotify Web';
-      if (u.includes('soundcloud.com')) return 'SoundCloud';
-      if (u.includes('tidal.com')) return 'TIDAL';
-      if (u.includes('deezer.com')) return 'Deezer';
-      if (u.includes('music.apple.com')) return 'Apple Music';
-      if (u.includes('music.amazon.')) return 'Amazon Music';
-      if (u.includes('bandcamp.com')) return 'Bandcamp';
-      if (u.includes('mixcloud.com')) return 'Mixcloud';
-      return '';
-    };
+  let parsed;
+  try {
+    parsed = new URL(u && u.includes('://') ? u : 'https://' + (u || ''));
+  } catch {
+    return '';
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  const path = parsed.pathname;
+  const isHost = (domain) => host === domain || host.endsWith('.' + domain);
+
+  return host === 'music.youtube.com' ? 'YouTube Music'
+    : ((isHost('youtube.com') && path.startsWith('/watch')) || host === 'youtu.be') ? 'YouTube'
+    : host === 'open.spotify.com' ? 'Spotify Web'
+    : isHost('soundcloud.com') ? 'SoundCloud'
+    : isHost('tidal.com') ? 'TIDAL'
+    : isHost('deezer.com') ? 'Deezer'
+    : host === 'music.apple.com' ? 'Apple Music'
+    : /^music\.amazon\.(de|com|co\.uk|fr|es|it|ca|co\.jp|com\.au|in)$/.test(host) ? 'Amazon Music'
+    : isHost('bandcamp.com') ? 'Bandcamp'
+    : isHost('mixcloud.com') ? 'Mixcloud'
+    : '';
+};
     const isBlockedUrl = (u) => /twitch\.tv|kick\.com|netflix\.com|tiktok\.com|disneyplus\.com|primevideo\.com|crunchyroll\.com/.test(u);
 
     return new Promise((resolve) => {
@@ -308,7 +333,7 @@ class SpotifyBridge extends EventEmitter {
             // Never pick up Twitch/Kick/Netflix streams or live streams (duration <= 0)
             if (isBlockedNonMusicMedia(data.title, data.artist, data.album)) return resolve(null);
             const dur = Number(data.duration || 0);
-            if (!Number.isFinite(dur) || dur <= 0 || dur > 3600) return resolve(null);
+            if (!Number.isFinite(dur) || dur <= 0) return resolve(null);
           }
           const browserTabSource = fromBrowser
             ? await this._detectMacBrowserMusicSource(data.bundleId, data.appName, data.title)
@@ -451,7 +476,7 @@ class SpotifyBridge extends EventEmitter {
         '$az = Get-Process "Amazon Music" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1;',
         '$am = Get-Process AppleMusic, iTunes -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1;',
         '$ytm = Get-Process "YouTube Music", "YouTube Music Desktop App" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1;',
-        '$web = Get-Process chrome, msedge, brave, firefox, opera, vivaldi, arc -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match "YouTube Music|SoundCloud|Spotify|TIDAL|Deezer" -and $_.MainWindowTitle -notmatch "Twitch|Kick|Netflix" } | Select-Object -First 1;',
+        '$web = Get-Process chrome, msedge, brave, firefox, opera, vivaldi, arc -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match "YouTube Music| - YouTube|SoundCloud|Spotify|TIDAL|Deezer" -and $_.MainWindowTitle -notmatch "Twitch|Kick|Netflix" } | Select-Object -First 1;',
         'if ($az -and $az.MainWindowTitle -notmatch "^Amazon Music$") { "Amazon Music||" + $az.MainWindowTitle }',
         'elseif ($sp -and $sp.MainWindowTitle -notmatch "^Spotify( Free| Premium)?$") { "Spotify||" + $sp.MainWindowTitle }',
         'elseif ($am -and $am.MainWindowTitle -notmatch "^(Apple Music|iTunes)$") { "Apple Music||" + $am.MainWindowTitle }',
