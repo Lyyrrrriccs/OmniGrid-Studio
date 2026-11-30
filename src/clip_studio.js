@@ -61,10 +61,8 @@ function escapeDrawtext(text) {
 }
 
 function escapeFilterPath(p) {
-  return String(p || '')
-    .replace(/\\/g, '/')
-    .replace(/:/g, '\\:')
-    .replace(/'/g, "\\'");
+  const map = { '\\': '\\\\', ':': '\\:', "'": "\\'", '[': '\\[', ']': '\\]', ',': '\\,', ';': '\\;' };
+  return String(p || '').replace(/[\\:'[\],;]/g, (ch) => map[ch] ? map[ch] : ch);
 }
 
 function buildAtempoChain(speed) {
