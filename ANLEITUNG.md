@@ -259,7 +259,7 @@ Informiere deine Community vollautomatisch über Stream-Starts, Live-Status und 
 - **⚡ App-Overlays & Komplett-Sets mit 1 Klick einfügen (ohne URL-Kopieren):**
   - Wähle jedes der **27+ integrierten OmniGrid-Overlays** (Chat, Alerts, Musik, Szenen-Übergang, Sponsoren-QR, Game-Stats/Agenda, LoL-Build, LoL-Minimap, LoL-Ability-Bar, LoL-Client-Frame, Just-Chatting-Bauchbinde, Viewer-Q&A, TRON Tech-Talk, Produkt-Präsentation, DJ-Stream, Podcast, Cooking/IRL, Valorant, Goals, Poll, Giveaway, Sendeplan, Soundboard) direkt im Dropdown aus und klicke auf **➕ Einfügen** — Port, optimale Auflösung, Startposition und Audio-Routing werden vollautomatisch gesetzt (existiert das Overlay schon in einer anderen Szene, wird es konfliktfrei wiederverwendet).
   - Füge komplette abgestimmte Overlay-Pakete (**LoL**, **Just Chatting**, **Produkt-Präsentation**, **DJ-Stream**, **Podcast**, **Cooking/IRL**, **TRON**, **Valorant**) mit einem einzigen Klick fertig positioniert in deine Szene ein!
-- **🎨 Synchronisierter Overlay-Design-Pack-Selector:** Wechsle installierte `.json` Champion-Overlay-Design-Packs oder installiere neue `.json`-Packs direkt in der **Szenen-Editor-Toolbar** (automatisch synchronisiert mit **🎮 Game-Addons**).
+- **🎨 Synchronisierter Overlay-Design-Pack-Selector:** Wechsle installierte `.json` Champion-Overlay-Design-Packs oder installiere neue `.json`-Packs direkt in der **Szenen-Editor-Toolbar** (automatisch synchronisiert mit **🎮 Overlay Sets**).
 - **🎬 OBS-Transitions-Ansicht & Theme-gesteuerte 60fps Szenen-Übergänge (`/scene-transition`):**
   - Schalte auf die **Transitions**-Ansicht um, um automatische **60fps Szenen-Übergänge** für Szenenpaare einzurichten (werden bei jedem OBS-Szenenwechsel automatisch ausgelöst), **eigene Transition-Videodateien** zu laden oder **native OBS-Übergänge** zu wählen.
   - OmniGrid **blendet alle OBS-Overlays während laufender Szenen-Übergänge automatisch aus** für einen sauberen Broadcast-Schnitt.
@@ -385,9 +385,9 @@ Warum eigene Google-OAuth2-Daten? Google verlangt für zentrale Drittanbieter-Ap
 
 ---
 
-## 25. Game-Addons, 11 Nicht-League Streamer-Sets & 38 Champion-Overlay-Packs (`🎮 Game-Addons`)
+## 25. Game-Addons, 11 Nicht-League Streamer-Sets & 38 Champion-Overlay-Packs (`🎮 Overlay Sets`)
 
-Über **🎮 Game-Addons** oben in der Cockpit-Leiste wechselst du das aktive Spiel- oder Studio-Set manuell oder lässt es im Modus **`🤖 Auto`** automatisch mit deiner Twitch-/Stream-Manager-Kategorie umschalten:
+Über **🎮 Overlay Sets** oben in der Cockpit-Leiste wechselst du das aktive Spiel- oder Studio-Set manuell oder lässt es im Modus **`🤖 Auto`** automatisch mit deiner Twitch-/Stream-Manager-Kategorie umschalten:
 - **🔒 Schreibgeschützte Vorlagen & 👁️ Overlay-Schalter:** Alle mitgelieferten Addon-Vorlagen sind schreibgeschützt (Name, Struktur & Commands können nicht überschrieben werden; die Live-Werte lassen sich per **↺ Werte zurücksetzen** jederzeit zurücksetzen). Über **👁️ OBS Game-Stats-Overlay anzeigen** (oder Stream Deck `/api/streamdeck/game-overlay?state=toggle`) blendest du alle Game-Addon-Overlays jederzeit mit einem Klick in OBS ein oder aus.
 
 ### ⚔️ League of Legends — Komplett-Suite & 38 Champion-Overlay-Packs
@@ -403,7 +403,7 @@ Warum eigene Google-OAuth2-Daten? Google verlangt für zentrale Drittanbieter-Ap
   - `http://127.0.0.1:4588/scene-transition` — **Gerenderte 60fps Szenen-Übergänge (Stinger)** passend zum gewählten Champion-Pack (löst automatisch bei OBS-Szenenwechsel aus und blendet Overlays währenddessen aus).
 - **🎨 38 Champion-Overlay-Design-Packs (100 % manuell, strikt auf League-Sets begrenzt):**
   - Alle 38 Packs findest du inkl. interaktiver Live-Vorschau unter **[lyyrrrriccs.github.io/OmniGrid-Studio/packs.html](https://lyyrrrriccs.github.io/OmniGrid-Studio/packs.html)**.
-  - Importiere eigenständige `.json`-Packs über **📥 Pack installieren (.json)** in **🎮 Game-Addons** oder direkt in der **🎛️ Szenen-Editor-Toolbar** und wechsle Themes jederzeit manuell — unabhängig vom gespielten Champion.
+  - Importiere eigenständige `.json`-Packs über **📥 Pack installieren (.json)** in **🎮 Overlay Sets** oder direkt in der **🎛️ Szenen-Editor-Toolbar** und wechsle Themes jederzeit manuell — unabhängig vom gespielten Champion.
   - Bietet gelockte 60fps-Kanten-Effekte, thematische Alert-Rahmen (automatisch ausgeblendet wenn inaktiv), thematische Giveaway-Karten-Decks (z. B. Twisted Fate 5-Karten-Riffle), Live-Audio-Equalizer sowie **automatische & manuelle Pack-Updates** (lokal + GitHub ohne API-Limit). Alle installierten Packs & eigenen Assets sind im Einstellungs-Backup enthalten.
 - **Chat-Commands:** `!elo`, `!lp`, `!rank`, `!opgg`, `!ugg`, `!champ`, `!skin`, `!build`, `!items`, `!runes`, `!mh`.
 

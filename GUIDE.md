@@ -259,7 +259,7 @@ Keep your community updated automatically before, during, and after every stream
 - **⚡ 1-Click Built-in App Overlays & Complete Suite Bundles (No URL Copying Needed):**
   - Pick any of the **27+ built-in OmniGrid overlays** (Chat, Alerts, Music, Scene Transition, Sponsors QR, Game-Stats/Agenda, LoL Build, LoL Minimap, LoL Ability Bar, LoL Client Frame, Just Chatting Lower Third, Viewer Q&A, TRON Tech Talk, Product Presentation, DJ Stream, Podcast, Cooking/IRL, Valorant, Goals, Poll, Giveaway, Schedule, Soundboard) and click **➕ Insert** — port, optimal resolution, initial position, and audio routing are configured automatically (reusing global OBS inputs cleanly across scenes).
   - Insert entire coordinated overlay suites (**LoL**, **Just Chatting**, **Product Presentation**, **DJ Stream**, **Podcast**, **Cooking/IRL**, **TRON**, **Valorant**) with a single click!
-- **🎨 Synchronized Overlay Design Pack Selector:** Switch installed `.json` Champion Overlay Design Packs or install new `.json` packs directly from the **Scene Editor toolbar** (kept in sync with **🎮 Game Addons**).
+- **🎨 Synchronized Overlay Design Pack Selector:** Switch installed `.json` Champion Overlay Design Packs or install new `.json` packs directly from the **Scene Editor toolbar** (kept in sync with **🎮 Overlay Sets**).
 - **🎬 OBS Transitions View & Theme-Aware 60fps Scene Transitions (`/scene-transition`):**
   - Switch to the **Transitions** toggle view to configure automatic theme-aware **60fps Scene Transition Stingers** between scene pairs (automatically triggered on OBS scene switches), load **custom user transition video files**, or select **native OBS transitions**.
   - OmniGrid **automatically hides all OBS overlays while a scene transition is running** for a clean broadcast cut.
@@ -383,9 +383,9 @@ Why use your own Google OAuth2 Client ID? Google requires an expensive restricte
 
 ---
 
-## 25. Game Addons, 11 Non-League Streamer Sets & 38 Champion Overlay Packs (`🎮 Game Addons`)
+## 25. Game Addons, 11 Non-League Streamer Sets & 38 Champion Overlay Packs (`🎮 Overlay Sets`)
 
-Open **🎮 Game Addons** in the top cockpit bar to pick a game or studio suite manually or leave **`🤖 Auto`** enabled so it switches automatically with your Twitch / Stream Manager category:
+Open **🎮 Overlay Sets** in the top cockpit bar to pick a game or studio suite manually or leave **`🤖 Auto`** enabled so it switches automatically with your Twitch / Stream Manager category:
 - **🔒 Write-Protected Presets & 👁️ Overlay Toggle:** Built-in preset definitions are immutable (click **↺ Reset Values** anytime to restore default stat values). Toggle **👁️ Show OBS Game Stats Overlay** (or call `/api/streamdeck/game-overlay?state=toggle`) to hide or show all Game Addon overlays in OBS instantly.
 
 ### ⚔️ League of Legends — Complete Suite & 38 Champion Overlay Packs
@@ -401,7 +401,7 @@ Open **🎮 Game Addons** in the top cockpit bar to pick a game or studio suite 
   - `http://127.0.0.1:4588/scene-transition` — **60fps Rendered Scene Transition Stingers** unique to your selected Champion Pack (auto-triggers on OBS scene switch and hides overlays while playing).
 - **🎨 38 Champion Overlay Design Packs (100% User-Selected, Scoped to League Sets):**
   - Browse and preview all 38 packs interactively at **[lyyrrrriccs.github.io/OmniGrid-Studio/packs.html](https://lyyrrrriccs.github.io/OmniGrid-Studio/packs.html)**.
-  - Import standalone `.json` packs via **📥 Import Pack (.json)** inside **🎮 Game Addons** or directly from the **🎛️ Scene Editor toolbar** and switch themes manually anytime — completely independent of the champion you play.
+  - Import standalone `.json` packs via **📥 Import Pack (.json)** inside **🎮 Overlay Sets** or directly from the **🎛️ Scene Editor toolbar** and switch themes manually anytime — completely independent of the champion you play.
   - Features locked-60fps custom perimeter edge FX, custom alert frames (auto-hidden when inactive), custom giveaway card decks (e.g. Twisted Fate 5-card riffle), live audio-reactive EQs, and **automatic + manual pack update checks** (local + GitHub, zero API rate limits). All installed packs & custom assets are included in Settings Backup & Restore.
 - **Chat Commands:** `!elo`, `!lp`, `!rank`, `!opgg`, `!ugg`, `!champ`, `!skin`, `!build`, `!items`, `!runes`, `!mh`.
 
