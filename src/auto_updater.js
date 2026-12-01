@@ -399,22 +399,38 @@ class GitHubAutoUpdater {
         return { ok: true, mode: 'finder' };
       }
 
-      const newAppPath = path.join(extractDir, appName);
-      const swapScript = [
-        'PID="$3"',
+      const newAppPath = path.resolve(extractDir, appName);
+      if (!appBundlePath.endsWith('.app') || !newAppPath.endsWith('.app') || !newAppPath.startsWith(path.resolve(extractDir) + path.sep)) {
+        shell.showItemInFolder(filePath);
+        return { ok: true, mode: 'finder' };
+      }
+
+      const swapScriptPath = path.join(extractDir, 'apply-update.sh');
+      const swapScriptBody = [
+        '#!/bin/sh',
+        'PID="$OMNIGRID_PID"',
+        'TARGET_APP="$OMNIGRID_APP_BUNDLE"',
+        'NEW_APP="$OMNIGRID_NEW_APP"',
         'i=0',
-        'while kill -0 "$PID" 2>/dev/null && [ $i -lt 50 ]; do sleep 0.2; i=$((i+1)); done',
-        'xattr -dr com.apple.quarantine "$2" 2>/dev/null || true',
-        'rm -rf -- "$1"',
-        'mv -- "$2" "$1" || ditto -- "$2" "$1"',
-        'xattr -dr com.apple.quarantine "$1" 2>/dev/null || true',
-        'open -n "$1"'
-      ].join('; ');
-      const child = spawn(
-        '/bin/sh',
-        ['-c', swapScript, 'sh', appBundlePath, newAppPath, String(process.pid)],
-        { detached: true, stdio: 'ignore' }
-      );
+        'while kill -0 "$PID" 2>/dev/null && [ "$i" -lt 50 ]; do sleep 0.2; i=$((i+1)); done',
+        'xattr -dr com.apple.quarantine "$NEW_APP" 2>/dev/null || true',
+        'rm -rf -- "$TARGET_APP"',
+        'mv -- "$NEW_APP" "$TARGET_APP" || ditto -- "$NEW_APP" "$TARGET_APP"',
+        'xattr -dr com.apple.quarantine "$TARGET_APP" 2>/dev/null || true',
+        'open -n "$TARGET_APP"',
+        ''
+      ].join('\n');
+      fs.writeFileSync(swapScriptPath, swapScriptBody, { encoding: 'utf8', mode: 0o700 });
+      const child = spawn('/bin/sh', [swapScriptPath], {
+        detached: true,
+        stdio: 'ignore',
+        env: {
+          ...process.env,
+          OMNIGRID_APP_BUNDLE: appBundlePath,
+          OMNIGRID_NEW_APP: newAppPath,
+          OMNIGRID_PID: String(process.pid)
+        }
+      });
       child.unref();
       app.quit();
       return { ok: true, mode: 'relaunch' };
