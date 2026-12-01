@@ -10457,12 +10457,84 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
 
 (() => {
   const sel = document.getElementById('gaChampThemeSelect');
+  const seSetSel = document.getElementById('seOverlaySetSelect');
   const seSel = document.getElementById('seChampThemeSelect');
+  const seWrap = document.getElementById('seOverlayDesignWrap');
+  const btnSeInstall = document.getElementById('btnSeInstallThemePack');
   const statusEl = document.getElementById('gaStatus');
   if (!sel && !seSel) return;
 
+  let lastThemesData = null;
+
+  const packBelongsToSet = (pack, setId) => {
+    if (!pack || !setId) return false;
+    const explicit = String(pack.addonId || pack.overlaySet || '').trim().toLowerCase();
+    if (explicit) return explicit === setId;
+    return setId === 'lol';
+  };
+
+  const renderSceneEditorThemeSelect = () => {
+    if (!seSel) return;
+    const isEn = window.__appLang === 'en';
+    const setId = String(seSetSel?.value || '').trim().toLowerCase();
+    const packs = Array.isArray(lastThemesData?.packs) ? lastThemesData.packs : [];
+    const mode = lastThemesData?.mode && lastThemesData.mode !== 'auto' ? lastThemesData.mode : 'none';
+
+    seSel.innerHTML = '';
+    if (!setId) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = isEn ? '⬆️ Select Overlay Set first' : '⬆️ Erst Overlay-Set wählen';
+      seSel.appendChild(opt);
+      seSel.disabled = true;
+      if (btnSeInstall) btnSeInstall.disabled = true;
+      if (seWrap) seWrap.style.opacity = '0.55';
+      return;
+    }
+
+    const filteredPacks = packs.filter((p) => packBelongsToSet(p, setId));
+    if (!filteredPacks.length) {
+      const opt = document.createElement('option');
+      opt.value = 'none';
+      opt.textContent = isEn
+        ? '✨ Built-in Set Design (no separate packs)'
+        : '✨ Integriertes Set-Design (keine separaten Packs)';
+      seSel.appendChild(opt);
+      seSel.disabled = true;
+      if (btnSeInstall) btnSeInstall.disabled = true;
+      if (seWrap) seWrap.style.opacity = '0.72';
+      return;
+    }
+
+    const opts = [
+      { value: 'none', label: isEn ? '⚔️ Default Design (no pack active)' : '⚔️ Standard-Design (kein Pack aktiv)' },
+      ...filteredPacks.map((p) => ({ value: p.id, label: `${p.icon || '🎨'} ${p.name}` }))
+    ];
+    const hasActiveInFiltered = opts.some((o) => o.value === mode);
+    opts.forEach((o) => {
+      const el = document.createElement('option');
+      el.value = o.value;
+      el.textContent = o.label;
+      if (o.value === (hasActiveInFiltered ? mode : 'none')) el.selected = true;
+      seSel.appendChild(el);
+    });
+    seSel.disabled = false;
+    if (btnSeInstall) btnSeInstall.disabled = false;
+    if (seWrap) seWrap.style.opacity = '1';
+  };
+
+  const syncSceneEditorSetFromGameAddons = (ga) => {
+    if (!seSetSel) return;
+    const selectedMode = String(ga?.selectedMode || '').trim().toLowerCase();
+    const hasOption = selectedMode && selectedMode !== 'auto'
+      && Array.from(seSetSel.options).some((o) => o.value === selectedMode);
+    seSetSel.value = hasOption ? selectedMode : '';
+    renderSceneEditorThemeSelect();
+  };
+
   const renderThemes = (data) => {
     if (!data) return;
+    lastThemesData = data;
     const packs = Array.isArray(data.packs) ? data.packs : [];
     const mode = data.mode && data.mode !== 'auto' ? data.mode : 'none';
     const isEn = window.__appLang === 'en';
@@ -10470,43 +10542,72 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
       { value: 'none', label: isEn ? '⚔️ Default Design (no pack active)' : '⚔️ Standard-Design (kein Pack aktiv)' },
       ...packs.map((p) => ({ value: p.id, label: `${p.icon || '🎨'} ${p.name}` }))
     ];
-    [sel, seSel].forEach((targetSel) => {
-      if (!targetSel) return;
-      targetSel.innerHTML = '';
+    if (sel) {
+      sel.innerHTML = '';
       opts.forEach((o) => {
         const el = document.createElement('option');
         el.value = o.value;
         el.textContent = o.label;
         if (o.value === mode) el.selected = true;
-        targetSel.appendChild(el);
+        sel.appendChild(el);
       });
-    });
+    }
+    renderSceneEditorThemeSelect();
   };
 
   const loadThemes = async () => {
-    const res = await window.omnichat.themesList?.();
+    const [res, gaRes] = await Promise.all([
+      window.omnichat.themesList?.(),
+      seSetSel ? window.omnichat.gameAddonsGet?.() : Promise.resolve(null)
+    ]);
+    if (res?.ok) lastThemesData = res;
+    if (gaRes?.ok && gaRes.gameAddons) syncSceneEditorSetFromGameAddons(gaRes.gameAddons);
     if (res?.ok) renderThemes(res);
   };
 
   const handleThemeChange = async (value, fromSceneEditor = false) => {
+    if (!value) return;
     if (sel && sel.value !== value) sel.value = value;
-    if (seSel && seSel.value !== value) seSel.value = value;
+    if (seSel && !seSel.disabled && seSel.value !== value) seSel.value = value;
     const res = await window.omnichat.themesSelect?.(value);
-    if (res?.ok && statusEl) {
-      const isEn = window.__appLang === 'en';
-      statusEl.style.color = '#ff69b4';
-      statusEl.textContent = res.active
-        ? (isEn
-          ? `💥 Design pack active: ${res.active.icon} ${res.active.name} (live on all OBS overlays!)`
-          : `💥 Design-Pack aktiv: ${res.active.icon} ${res.active.name} (live auf allen OBS-Overlays!)`)
-        : (isEn
-          ? '⚔️ Default design active (no pack selected).'
-          : '⚔️ Standard-Design aktiv (kein Champion-Pack ausgewählt).');
+    if (res?.ok) {
+      if (lastThemesData) lastThemesData = { ...lastThemesData, mode: value };
+      if (statusEl) {
+        const isEn = window.__appLang === 'en';
+        statusEl.style.color = '#ff69b4';
+        statusEl.textContent = res.active
+          ? (isEn
+            ? `💥 Design pack active: ${res.active.icon} ${res.active.name} (live on all OBS overlays!)`
+            : `💥 Design-Pack aktiv: ${res.active.icon} ${res.active.name} (live auf allen OBS-Overlays!)`)
+          : (isEn
+            ? '⚔️ Default design active (no pack selected).'
+            : '⚔️ Standard-Design aktiv (kein Champion-Pack ausgewählt).');
+      }
     }
     if (fromSceneEditor) {
       setTimeout(() => document.getElementById('btnSeRefresh')?.click(), 380);
     }
   };
+
+  seSetSel?.addEventListener('change', async () => {
+    const setId = String(seSetSel.value || '').trim().toLowerCase();
+    renderSceneEditorThemeSelect();
+    if (!setId) return;
+    const gaRes = await window.omnichat.gameAddonsGet?.();
+    if (gaRes?.ok && gaRes.gameAddons) {
+      const nextGa = { ...gaRes.gameAddons, selectedMode: setId };
+      const saved = await window.omnichat.gameAddonsSave?.(nextGa);
+      if (saved?.ok) {
+        const gaSel = document.getElementById('gaSelectAddon');
+        if (gaSel) gaSel.value = setId;
+        setTimeout(() => document.getElementById('btnSeRefresh')?.click(), 380);
+      }
+    }
+  });
+
+  window.omnichat.onGameAddonsUpdated?.((payload) => {
+    if (payload?.gameAddons) syncSceneEditorSetFromGameAddons(payload.gameAddons);
+  });
 
   sel?.addEventListener('change', () => handleThemeChange(sel.value, false));
   seSel?.addEventListener('change', () => handleThemeChange(seSel.value, true));

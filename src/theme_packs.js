@@ -52,10 +52,12 @@ function sanitizePack(raw = {}) {
   const rawCharArt = String(raw.characterArt || known?.characterArt || '');
   const rawSkin = raw.skinArt && typeof raw.skinArt === 'object' ? raw.skinArt : (known?.skinArt || null);
   const resolvedLocal = String(rawSkin?.localAsset || known?.skinArt?.localAsset || '');
+  const rawAddonId = String(raw.addonId || raw.overlaySet || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
   return {
     id,
     name,
     icon: String(raw.icon || '🎨').slice(0, 8),
+    ...(rawAddonId ? { addonId: rawAddonId } : {}),
     championMatch: Array.isArray(raw.championMatch)
       ? raw.championMatch.map((x) => String(x || '').trim().toLowerCase()).filter(Boolean).slice(0, 12)
       : [],
