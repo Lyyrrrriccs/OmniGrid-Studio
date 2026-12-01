@@ -3981,6 +3981,30 @@ app.whenReady().then(async () => {
             gameName: 'Cooking & IRL',
             chatTheme: 'default',
             ids: ['cooking-hud', 'cooking-card', 'alerts', 'chat']
+          },
+          cs2: {
+            addonMode: 'cs2',
+            gameName: 'Counter-Strike 2',
+            chatTheme: 'default',
+            ids: ['game-stats', 'alerts', 'chat']
+          },
+          minecraft: {
+            addonMode: 'minecraft',
+            gameName: 'Minecraft',
+            chatTheme: 'default',
+            ids: ['game-stats', 'alerts', 'chat']
+          },
+          souls: {
+            addonMode: 'souls',
+            gameName: 'Elden Ring',
+            chatTheme: 'default',
+            ids: ['game-stats', 'alerts', 'chat']
+          },
+          universal: {
+            addonMode: 'universal',
+            gameName: 'Gaming',
+            chatTheme: 'default',
+            ids: ['game-stats', 'spotify', 'alerts', 'chat']
           }
         };
         const bundle = bundleMap[payload.bundleId];
