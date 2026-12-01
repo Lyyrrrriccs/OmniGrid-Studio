@@ -7575,6 +7575,14 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
   document.getElementById('btnSeBundleJc')?.addEventListener('click', () => applyBuiltinBundle('justchatting', '💬 Just-Chatting-Set'));
   document.getElementById('btnSeBundleTron')?.addEventListener('click', () => applyBuiltinBundle('techtalk', '💠 TRON Tech-Talk-Set'));
   document.getElementById('btnSeBundleVal')?.addEventListener('click', () => applyBuiltinBundle('valorant', '🔫 Valorant-Set'));
+  document.getElementById('btnSeBundleProduct')?.addEventListener('click', () => applyBuiltinBundle('productlaunch', '🎯 Produkt-Präsentation'));
+  document.getElementById('btnSeBundleDj')?.addEventListener('click', () => applyBuiltinBundle('djstream', '🎧 DJ-Stream-Set'));
+  document.getElementById('btnSeBundlePodcast')?.addEventListener('click', () => applyBuiltinBundle('podcast', '📺 Podcast-Talkshow'));
+  document.getElementById('btnSeBundleCooking')?.addEventListener('click', () => applyBuiltinBundle('cookingirl', '🍳 Cooking & IRL-Set'));
+  document.getElementById('btnSeBundleCs2')?.addEventListener('click', () => applyBuiltinBundle('cs2', '🎯 CS2-Set'));
+  document.getElementById('btnSeBundleMinecraft')?.addEventListener('click', () => applyBuiltinBundle('minecraft', '⛏️ Minecraft-Set'));
+  document.getElementById('btnSeBundleSouls')?.addEventListener('click', () => applyBuiltinBundle('souls', '💀 Soulsborne-Set'));
+  document.getElementById('btnSeBundleUniversal')?.addEventListener('click', () => applyBuiltinBundle('universal', '🏆 Universal-Set'));
 
   document.getElementById('btnSeSetupVodTrack')?.addEventListener('click', async () => {
     setStatus('⏳ Richte separate Musik-VOD-Spur (Spur 2) in OBS ein...', '#38bdf8');
@@ -10465,6 +10473,31 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
   if (!sel && !seSel) return;
 
   let lastThemesData = null;
+  let lastGameAddons = null;
+
+  const SET_VARIANT_DESIGNS = {
+    djstream: {
+      statKey: 'colorScheme',
+      defaultValue: 'cyber_club',
+      gaSelectId: 'gaDjColorScheme',
+      options: [
+        { value: 'cyber_club', label: '⚡ Cyber Club (Cyan / Magenta / Violett)', labelEn: '⚡ Cyber Club (Cyan / Magenta / Violet)' },
+        { value: 'sunset_house', label: '🌅 Sunset House (Koralle / Amber / Pink)', labelEn: '🌅 Sunset House (Coral / Amber / Pink)' },
+        { value: 'techno_mono', label: '🖤 Berlin Techno (Weiß / Laser-Rot / Tiefschwarz)', labelEn: '🖤 Berlin Techno (White / Laser Red / Pitch Black)' },
+        { value: 'acid_rave', label: '🧪 Acid Rave (Acid-Lime / Hyper-Violett / Cyan)', labelEn: '🧪 Acid Rave (Acid Lime / Hyper Violet / Cyan)' },
+        { value: 'ibiza_gold', label: '✨ Ibiza Gold (Champagner-Gold / Türkis / Mitternacht)', labelEn: '✨ Ibiza Gold (Champagne Gold / Teal / Midnight)' }
+      ]
+    },
+    cookingirl: {
+      statKey: 'mode',
+      defaultValue: 'cooking',
+      gaSelectId: 'gaCookMode',
+      options: [
+        { value: 'cooking', label: '🍳 Cooking / Küche (Warm Amber)', labelEn: '🍳 Cooking / Kitchen (Warm Amber)' },
+        { value: 'irl', label: '🌍 IRL / Travel (Emerald)', labelEn: '🌍 IRL / Travel (Emerald)' }
+      ]
+    }
+  };
 
   const packBelongsToSet = (pack, setId) => {
     if (!pack || !setId) return false;
@@ -10492,7 +10525,34 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
       return;
     }
 
+    const variantCfg = SET_VARIANT_DESIGNS[setId] || null;
     const filteredPacks = packs.filter((p) => packBelongsToSet(p, setId));
+
+    if (variantCfg) {
+      const curVal = String(
+        lastGameAddons?.perAddonStats?.[setId]?.[variantCfg.statKey]
+        || document.getElementById(variantCfg.gaSelectId)?.value
+        || variantCfg.defaultValue
+      );
+      variantCfg.options.forEach((v) => {
+        const el = document.createElement('option');
+        el.value = `variant:${v.value}`;
+        el.textContent = isEn ? v.labelEn : v.label;
+        if (v.value === curVal) el.selected = true;
+        seSel.appendChild(el);
+      });
+      filteredPacks.forEach((p) => {
+        const el = document.createElement('option');
+        el.value = p.id;
+        el.textContent = `${p.icon || '🎨'} ${p.name}`;
+        seSel.appendChild(el);
+      });
+      seSel.disabled = false;
+      if (btnSeInstall) btnSeInstall.disabled = setId !== 'lol';
+      if (seWrap) seWrap.style.opacity = '1';
+      return;
+    }
+
     if (!filteredPacks.length) {
       const opt = document.createElement('option');
       opt.value = 'none';
@@ -10524,6 +10584,7 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
   };
 
   const syncSceneEditorSetFromGameAddons = (ga) => {
+    if (ga) lastGameAddons = ga;
     if (!seSetSel) return;
     const selectedMode = String(ga?.selectedMode || '').trim().toLowerCase();
     const hasOption = selectedMode && selectedMode !== 'auto'
@@ -10567,6 +10628,36 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
 
   const handleThemeChange = async (value, fromSceneEditor = false) => {
     if (!value) return;
+    if (fromSceneEditor && value.startsWith('variant:')) {
+      const setId = String(seSetSel?.value || '').trim().toLowerCase();
+      const variantCfg = SET_VARIANT_DESIGNS[setId];
+      const variantVal = value.slice('variant:'.length);
+      if (variantCfg && variantVal) {
+        const gaRes = await window.omnichat.gameAddonsGet?.();
+        if (gaRes?.ok && gaRes.gameAddons) {
+          const prevStats = gaRes.gameAddons.perAddonStats || {};
+          const nextGa = {
+            ...gaRes.gameAddons,
+            selectedMode: setId,
+            perAddonStats: {
+              ...prevStats,
+              [setId]: {
+                ...(prevStats[setId] || {}),
+                [variantCfg.statKey]: variantVal
+              }
+            }
+          };
+          const saved = await window.omnichat.gameAddonsSave?.(nextGa);
+          if (saved?.ok) {
+            lastGameAddons = saved.gameAddons;
+            const gaVarSel = document.getElementById(variantCfg.gaSelectId);
+            if (gaVarSel) gaVarSel.value = variantVal;
+            setTimeout(() => document.getElementById('btnSeRefresh')?.click(), 380);
+          }
+        }
+      }
+      return;
+    }
     if (sel && sel.value !== value) sel.value = value;
     if (seSel && !seSel.disabled && seSel.value !== value) seSel.value = value;
     const res = await window.omnichat.themesSelect?.(value);
