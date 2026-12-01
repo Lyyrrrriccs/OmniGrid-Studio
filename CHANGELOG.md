@@ -4,6 +4,33 @@ Alle wichtigen Änderungen und neuen Features von **OmniGrid Studio** im Überbl
 
 ---
 
+## [2026.11.29] — 2026-11-30
+
+### ✨ Neue Features & Erweiterungen
+- **38 Champion-Overlay-Design-Packs & 60fps Szenen-Übergänge (`/scene-transition`):**
+  - **38 eigenständige `.json`-Packs** (strikt auf League-of-Legends-Sets begrenzt) mit gelockten 60fps-Kanten-Effekten, thematischem **Ability-Bar-Rahmen (`/lol-ability-bar`)**, animiertem **Client-Frame (`/lol-bg`)**, thematischen Alerts (automatisch ausgeblendet wenn inaktiv) und Giveaway-Karten-Decks (z. B. Twisted Fate 5-Karten-Riffle).
+  - Neu hinzugekommene & überarbeitete Packs u. a.: **K/DA Firestarter Ignition Akali**, **K/DA FIRESTARTER Ahri & Evelynn**, **DJ Sona (Ultimate Concert + LED-EQ)**, **K/DA ALL OUT Superstar Seraphine**, **True Damage Ekko**, **Arcane Fractured Jinx**, **Inkshadow Master Yi v2.0.0**, **Bewitching Miss Fortune**, **Revenant Reign Viego**, **Mad Scientist Singed (Chemtech-Glasröhren)**, **Withered Rose Zeri**, **Creator Viktor**, **Final Boss Veigar**, **Unbound Thresh**, **Twisted Fate Crime City Nightmare**, **Prestige Masque of the Black Rose Katarina**, **Forecast Janna**, **Arcade Hecarim**, **Space Groove Gwen**, **Arcana Xayah & Rakan**, **Arcanist Zoe** und **Rain Shepherd Milio**.
+  - **Gerenderte 60fps Szenen-Übergänge (`/scene-transition`):** Löst automatisch bei OBS-Szenenwechseln aus (mit Szenenpaar-Auswahl), blendet während laufender Übergänge automatisch alle OBS-Overlays aus und unterstützt sowohl eigene Transition-Dateien als auch native OBS-Übergänge im neuen **Transitions-Menü** des Szenen-Editors.
+  - **Synchronisierter Pack-Selector & Rate-Limit-freier Pack-Updater:** Overlay-Design-Packs lassen sich jetzt direkt aus der **Szenen-Editor-Toolbar** auswählen und als `.json` installieren; automatische & manuelle Pack-Updates (lokal + `raw.githubusercontent.com`) funktionieren komplett ohne GitHub-API-Rate-Limit.
+- **Neue Nicht-League Streamer- & Studio-Sets (11 Sets + Interaktive Vorschau):**
+  - **🛍️ Produkt-Präsentation — Klassisch Modern** (`/product-lowerthird`, `/product-card`) mit Kapitel-Stepper und Spotlight-Spezifikations-/Preiskarte.
+  - **🎧 DJ Stream Suite — Multi-Color & Live-Audio-EQ** (`/dj-stage`, `/dj-nowplaying`) mit rotierendem Vinyl-Deck und musikgekoppeltem Audio-Visualizer.
+  - **🎙️ Broadcast Podcast & Multi-Guest Talkshow** (`/podcast-desk`, `/podcast-guest-bar`) für Mehrpersonen-Talks & Interviews.
+  - **🍳 Cooking & IRL / Travel Suite** (`/cooking-hud`, `/cooking-card`) für Rezepte, Timer & Standort-Status.
+  - **💠 TRON Tech-Talk & GameDev (`/tron-talk`)**, **🔫 Valorant Esports (`/val-bar`, `/val-map`)** & **🤝 Sponsor-QR-Overlays (`/sponsors`)**.
+  - Eigene interaktive GitHub-Pages-Showcase-Seite für alle 11 Nicht-League-Sets (`docs/sets.html`) sowie Live-Vorschau inkl. Transition-Preview für alle 38 Packs (`docs/packs.html`, `docs/packs-preview.html`).
+- **Zero-Config Web-Musikplayer & Echtzeit-Audio-Equalizer:**
+  - Die lokale Musik-Bridge erkennt jetzt neben **Spotify**, **Apple Music** und **Amazon Music** auch **YouTube Music**, **SoundCloud**, **Spotify Web**, **TIDAL** und **Deezer** direkt im Browser (macOS & Windows, ohne API-Key) — und ignoriert dabei strikt **Twitch**, **Kick** und andere Live-Browser-Streams.
+  - **Echtzeit-Audio-EQ-Kopplung:** Koppelt Overlays (DJ Sona, Seraphine Superstar, True Damage Ekko, DJ Stream Suite u. a.) an laufende Musikwiedergabe + OBS `InputVolumeMeters` (Pre-Fader `inputPeak`) inkl. Live-Audiometer im Studio-UI und zuverlässigem Pause-Verhalten.
+- **Clip- & Replay-Studio: 8 Pro-Tools & vollständige EN-Übersetzung (`🎬 Clips`):**
+  - 8 neue Pro-Tools: **Split-Cam (Facecam + Gameplay)**, **Audio-Waveform**, **Audio-Toolkit**, **Text-/Grafik-Overlays**, **Geschwindigkeit (Speed)**, **Montage-Builder**, **Thumbnail-Generator** und **Export-Presets** sowie vergrößerter Videoplayer, Multi-Marker-Batch-Export und vollständige englische Übersetzung.
+- **Backup, Auto-Updater & Szenen-Editor-Feinschliff:**
+  - **Vollständiges Einstellungs-Backup & Restore:** Exportiert und stellt jetzt auch sämtliche eigenen Assets und installierten Design-Packs wieder her.
+  - **Rate-Limit-freier GitHub Auto-Updater:** Eliminiert unauthentifizierte `api.github.com`-Abfragen (60/h-Limit) durch direkten GitHub-Web-/Raw-Fallback.
+  - **Szenen-Editor-Verbesserungen:** Invertierte Deckkraft-Slider (`100 %` = sichtbar, `0 %` = unsichtbar), OBS-Transitions-Ansicht und HTTP Byte-Range-Streaming für ruckelfreie MP4-Transition-Wiedergabe.
+
+---
+
 ## [1.2.0] — 2026-11-24
 
 ### ✨ Neue Features & Erweiterungen

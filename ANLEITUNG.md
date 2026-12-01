@@ -114,12 +114,14 @@ Unter **„⌨️ Peripherie-Auswahl (Zweitgeräte)“** kannst du eine separate
 
 ---
 
-## 9. Spotify, Apple Music & Amazon Music Live + `!song`-Chat-Bot
+## 9. Musik-Bridge (Spotify, Apple, Amazon & Browser-Player), Live-Audio-EQ & `!song`-Bot
 
-Unter **„🎵 Spotify / Apple / Amazon Music & !song“** liest die App den aktuellen Song direkt aus deiner lokalen **Spotify-**, **Apple-Music-** oder **Amazon-Music-**App aus (komplett ohne API-Key! Inklusive automatischem 300×300 Album-Cover-Lookup):
+Unter **„🎵 Spotify / Apple / Amazon Music & !song“** liest die App den aktuellen Song komplett **ohne API-Key** (inkl. automatischem 300×300 Album-Cover-Lookup) aus:
+- **Desktop-Apps:** **Spotify**, **Apple Music** und **Amazon Music** (macOS & Windows).
+- **Zero-Config Web-Musikplayer:** **YouTube Music**, **SoundCloud**, **Spotify Web**, **TIDAL** und **Deezer** direkt aus dem Browser — während **Twitch**, **Kick** und andere Live-Browser-Streams strikt ignoriert werden, damit Streams niemals dein Musik-Widget oder deine Equalizer kapern.
 - **Live-Steuerung:** **⏮ / ⏯ / ⏭** und **📢 Song in den Twitch-Chat posten**.
 - **Automatischer `!song` / `!music` Bot:** Schreibt ein Zuschauer auf Twitch oder YouTube `!song` oder `!music`, antwortet OmniGrid Studio automatisch mit dem aktuellen Track *(15s Anti-Spam-Cooldown)*.
-- **OBS Musik-Widget:** Füge `http://127.0.0.1:4588/spotify` als Browser-Quelle (z. B. `420 × 80`) in OBS ein, um den aktuellen Song samt Cover und dynamischem Player-Badge (`SPOTIFY`, `APPLE MUSIC` oder `AMAZON MUSIC`) transparent im Stream anzuzeigen.
+- **OBS Musik-Widget & Echtzeit-Audio-Equalizer:** Füge `http://127.0.0.1:4588/spotify` als Browser-Quelle (z. B. `420 × 80`) in OBS ein, um den aktuellen Song samt Cover und dynamischem Player-Badge transparent im Stream anzuzeigen. Laufende Musikwiedergabe und OBS `InputVolumeMeters` (Pre-Fader-Audio) treiben außerdem **Echtzeit-Audio-Equalizer** in Overlays an (z. B. **DJ Stream Suite**, **DJ Sona**, **K/DA ALL OUT Superstar Seraphine**, **True Damage Ekko**) inkl. Live-Audiometer im Studio-UI.
 
 ---
 
@@ -161,10 +163,10 @@ Alle Einstellungen, die du nicht ständig während des Streams brauchst, liegen 
 - **📡 Plattformen:** Twitch, YouTube (+ OAuth2-Login) & TikTok einrichten.
 - **👤 Profil & Events:** Streamer-Name, mehrzeilige Keyword-Alarme & Event-Hervorhebungen.
 - **🎨 Design & Emotes:** Schriftgrößen, Trennlinien, Deckkraft & Emote-Anbieter.
-- **🎥 OBS, Licht & Alerts:** OBS-URLs, OBS WebSocket v5, **💡 Elgato Key Light**, **🌈 Govee Smart-Light & Event-Szenen**, Alert-Box (`/alerts`) & TTS.
+- **🎥 OBS, Licht & Alerts:** OBS-URLs, OBS WebSocket v5, **💡 Elgato Key Light**, **💡 Philips Hue Bridge**, **🔺 Nanoleaf**, **🌈 Govee Smart-Light & Event-Szenen**, Alert-Box (`/alerts`) & TTS.
 - **🤖 Bot & Auto-Mod:** Chat-Timer, Auto-Mod-Regeln (inkl. mehrzeiliger Wort-Blacklist) & Custom Commands.
 - **📱 Tablet & Stream Deck:** QR-Code (WLAN/Tailscale) & alle Stream-Deck-Endpunkte.
-- **⌨️ Peripherie & System:** Zweitmaus, Zweittastatur, Hotkeys, RAM-Limit, Backup & **GitHub Auto-Updater**.
+- **⌨️ Peripherie & System:** Zweitmaus, Zweittastatur, Hotkeys, RAM-Limit, **Vollständiges JSON-Backup & Restore** (inkl. aller eigenen Assets & installierten Overlay-Design-Packs) & **Rate-Limit-freier GitHub Auto-Updater**.
 
 ---
 
@@ -201,16 +203,23 @@ Aktualisiere Titel, Spiel/Kategorie und Tags für **Twitch** und **YouTube** gle
 
 ---
 
-## 16. Clip- & Replay-Studio (`🎬 Clips` — 9:16 Shorts, Schneiden & Upload)
+## 16. Clip- & Replay-Studio (`🎬 Clips` — 9:16 Shorts, 8 Pro-Tools & Upload)
 
-Verwandle deine **OBS Replay-Buffer**-Aufnahmen oder Stream-Videos ohne externes Schnittprogramm in fertige **16:9-Clips** oder **9:16-Shorts / TikToks / Reels**:
+Verwandle deine **OBS Replay-Buffer**-Aufnahmen oder Stream-Videos ohne externes Schnittprogramm in fertige **16:9-Clips** oder **9:16-Shorts / TikToks / Reels** (vollständig auf Deutsch & Englisch):
 1. **Ordner & FFmpeg:** Wähle im Clip-Studio deinen **OBS-Aufnahme- / Replay-Ordner** (und falls nötig den FFmpeg-Pfad; auf macOS/Homebrew wird `ffmpeg` meist automatisch erkannt).
 2. **Video-Auswahl & Verwaltung:** Alle Videos (`.mp4`, `.mkv`, `.mov`, `.webm`) erscheinen in der Liste. Über die kleinen Buttons kannst du Clips **umbenennen (`✏️`)** oder in den Papierkorb **löschen (`🗑️`)**.
-3. **Visueller Dual-Range-Scrubber (Start & Ende):** Direkt unter dem Videoplayer befinden sich zwei verknüpfte Schieberegler für **Start (`In`)** und **Ende (`Out`)** mit Live-Vorschau, exakter Zeitdauer-Anzeige und Play-Loop-Prüfung.
-4. **Export-Modi:**
+3. **Visueller Dual-Range- & Multi-Marker-Scrubber:** Direkt unter dem vergrößerten Videoplayer setzt du **Start (`In`)** und **Ende (`Out`)** oder mehrere Clip-Marker auf einer Timeline für den Batch-Export.
+4. **8 integrierte Pro-Tools:**
+   - **Split-Cam-Layout:** Stapelt deine Facecam oben und das Gameplay darunter für vertikale 9:16-Shorts.
+   - **Audio-Waveform & Audio-Toolkit:** Pegelspitzen visuell prüfen, Lautstärke normalisieren, Gain anpassen oder Audio mischen.
+   - **Text- & Grafik-Overlays:** Untertitel, Labels oder Wasserzeichen direkt einbrennen.
+   - **Geschwindigkeit (Speed Control):** Zeitlupe (`0.5×`) oder Zeitraffer (`1.5×–2×`).
+   - **Montage-Builder:** Mehrere Clips nahtlos zu einem Highlight-Reel verbinden.
+   - **Thumbnail-Generator & Export-Presets:** Scharfe Einzelbilder als Thumbnail sichern und wiederverwendbare Export-Presets speichern.
+5. **Export-Modi:**
    - **✂️ 16:9 Trim:** Schneidet den gewählten Bereich verlustfrei/schnell im Querformat zu.
-   - **📱 9:16 Short (Blur / Crop):** Erstellt ein vertikales `1080×1920`-Video für YouTube Shorts, TikTok & Reels — wahlweise mit weichgezeichnetem Hintergrund (**Blur-BG**) oder zentriertem Ausschnitt (**Center-Crop**).
-5. **Direkter Upload (`▶️ YT` / `🎵 TT`):**
+   - **📱 9:16 Short (Blur / Crop / Split-Cam):** Erstellt ein vertikales `1080×1920`-Video für YouTube Shorts, TikTok & Reels.
+6. **Direkter Upload (`▶️ YT` / `🎵 TT`):**
    - **YouTube Shorts / Video:** Mit einem Klick auf **`▶️ YT`** direkt neben dem Clip öffnet sich der Upload-Dialog (Titel, Beschreibung, Sichtbarkeit `Public`/`Unlisted`/`Private`) und lädt das Video per **Google OAuth2** direkt hoch.
    - **TikTok Quick-Upload:** Mit **`🎵 TT`** öffnest du das TikTok-Upload-Center direkt im Browser und markierst/öffnest die Datei im Finder/Explorer zum sofortigen Drag-&-Drop.
 
@@ -244,25 +253,31 @@ Informiere deine Community vollautomatisch über Stream-Starts, Live-Status und 
   - **Live-Hype-Meter & Manueller Auslöser:** Im `🔥 Hype`-Fenster siehst du live den aktuellen Punktestand, erkannte Keywords und Cooldown — und kannst per **`🔥 Hype jetzt auslösen`** jederzeit selbst einen Hype triggern (im `▶ Demo`-Modus auch offline testbar!).
   - **Automatische Aktionen:** Erstellt automatisch einen **Twitch-Clip**, **postet den fertigen Clip-Link direkt in den Twitch-/YouTube-Chat** (und als Highlight-Karte in deinen Feed), setzt einen **Twitch Stream-Marker**, speichert optional den **OBS Replay-Buffer** und triggert deine **Govee Hype-Lichtszene**. *(Hinweis: Echte Twitch-Clips & Marker erlaubt die Twitch-API nur während dein Kanal tatsächlich live ist.)*
 
-## 19. OBS Szenen- & Quellen-Editor (`🎛️ Szenen-Editor`)
+## 19. OBS Szenen- & Quellen-Editor, Transitions & VOD-Schutz (`🎛️ Szenen-Editor`)
 
 - **Direkt verbinden:** Oben rechts im Editor findest du den Status und den Button **🔌 Mit OBS verbinden** — du kannst OBS also direkt im Editor verbinden oder neu verbinden.
 - **⚡ App-Overlays & Komplett-Sets mit 1 Klick einfügen (ohne URL-Kopieren):**
-  - Rechts oben unter **⚡ App-Overlay direkt einfügen (ohne URL)** wählst du jedes der **13 integrierten OmniGrid-Overlays** (Chat, Alerts, Musik, Game-Stats/Agenda, LoL-Build, LoL-Minimap, Just-Chatting-Bauchbinde, Viewer-Q&A, Goals, Poll, Giveaway, Sendeplan, Soundboard) direkt im Dropdown aus und klickst auf **➕ Einfügen** — Port, optimale Auflösung, Startposition und Audio-Routing werden vollautomatisch gesetzt (existiert das Overlay schon in einer anderen Szene, wird es konflikt-frei wiederverwendet).
-  - Über **`⚔️ Komplettes LoL-Set`** bzw. **`💬 Just-Chatting-Set`** fügst du das gesamte abgestimmte Overlay-Paket mit einem einzigen Klick fertig positioniert in deine Szene ein!
+  - Wähle jedes der **27+ integrierten OmniGrid-Overlays** (Chat, Alerts, Musik, Szenen-Übergang, Sponsoren-QR, Game-Stats/Agenda, LoL-Build, LoL-Minimap, LoL-Ability-Bar, LoL-Client-Frame, Just-Chatting-Bauchbinde, Viewer-Q&A, TRON Tech-Talk, Produkt-Präsentation, DJ-Stream, Podcast, Cooking/IRL, Valorant, Goals, Poll, Giveaway, Sendeplan, Soundboard) direkt im Dropdown aus und klicke auf **➕ Einfügen** — Port, optimale Auflösung, Startposition und Audio-Routing werden vollautomatisch gesetzt (existiert das Overlay schon in einer anderen Szene, wird es konfliktfrei wiederverwendet).
+  - Füge komplette abgestimmte Overlay-Pakete (**LoL**, **Just Chatting**, **Produkt-Präsentation**, **DJ-Stream**, **Podcast**, **Cooking/IRL**, **TRON**, **Valorant**) mit einem einzigen Klick fertig positioniert in deine Szene ein!
+- **🎨 Synchronisierter Overlay-Design-Pack-Selector:** Wechsle installierte `.json` Champion-Overlay-Design-Packs oder installiere neue `.json`-Packs direkt in der **Szenen-Editor-Toolbar** (automatisch synchronisiert mit **🎮 Game-Addons**).
+- **🎬 OBS-Transitions-Ansicht & Theme-gesteuerte 60fps Szenen-Übergänge (`/scene-transition`):**
+  - Schalte auf die **Transitions**-Ansicht um, um automatische **60fps Szenen-Übergänge** für Szenenpaare einzurichten (werden bei jedem OBS-Szenenwechsel automatisch ausgelöst), **eigene Transition-Videodateien** zu laden oder **native OBS-Übergänge** zu wählen.
+  - OmniGrid **blendet alle OBS-Overlays während laufender Szenen-Übergänge automatisch aus** für einen sauberen Broadcast-Schnitt.
 - **⏫ Vordergrund & ⏬ Hintergrund (Ebenen-Steuerung):**
   - Verschiebe die ausgewählte Quelle über die Toolbar unter der Vorschau (**`⏫ Vordergrund`**, **`🔼 Vor`**, **`🔽 Hinter`**, **`⏬ Hintergrund`**), über die **`🔼` / `🔽` Buttons** direkt in der Quellenliste (*Tipp: `⇧ Shift` + Klick springt ganz nach vorn/hinten*) oder per **Drag & Drop (`⠿`)** mit der Maus (*oben = Vordergrund, unten = Hintergrund*).
 - **✏️ Quellen direkt umbenennen:**
   - Benenne jede OBS-Quelle (sowie eingebettete Szenen) direkt im Szenen-Editor um — entweder per **Doppelklick auf den Quellennamen**, über den **`✏️`-Button** in der Quellenliste oder über **`✏️ Umbenennen`** neben der ausgewählten Quelle unter der Vorschau (`Enter` speichert, `Esc` bricht ab).
-- **💧 Transparenz pro Element (`0–100 %`):**
-  - Stelle die **Transparenz jedes einzelnen visuellen Szene-Elements** direkt per kompaktem Schieberegler in der **Quellenliste** oder unterhalb der Vorschau per **💧 Transparenz-Slider**, Prozent-Eingabe und Schnell-Presets (`0%`, `25%`, `50%`, `75%`) live in OBS ein (über einen dedizierten, zerstörungsfreien OBS-Farbkorrektur-Filter `OmniGrid Transparenz`, der bei `0%` automatisch wieder sauber entfernt wird).
+- **💧 Deckkraft pro Element (`0–100 %`):**
+  - Stelle die **Deckkraft jedes einzelnen visuellen Szene-Elements** (`100 %` = voll sichtbar, `0 %` = unsichtbar) direkt per kompaktem Schieberegler in der **Quellenliste** oder unterhalb der Vorschau live in OBS ein (über einen dedizierten, zerstörungsfreien OBS-Farbkorrektur-Filter `OmniGrid Transparenz`, der bei `100 %` automatisch wieder sauber entfernt wird).
+- **🎚️ Audio-Mixer & Automatischer DMCA Musik-VOD-Schutz:** Steuere OBS-Audiopegel, Stummschaltung und Audiogeräte direkt im Editor und trenne Musik automatisch von der Twitch-VOD-Tonspur.
 - **Scharfe 1080p HD-Vorschau, Maus-Steuerung & Finder/Explorer-Dateiauswahl:** Ziehe Quellen direkt auf der `1920 × 1080`-Vorschau zum Verschieben oder an den Ecken zum Skalieren (**🎯 Zentrieren** / **⛶ Vollbild**). Beim Hinzufügen oder Bearbeiten von **Bild-, Video-/Medien- oder Textdatei-Quellen** öffnet sich direkt der native **Finder- / Explorer-Dateidialog** — Dateipfade müssen nirgendwo per Text eingetippt werden.
 
-## 20. Automatische Updates (GitHub Releases)
+## 20. Automatische Updates (GitHub Releases & Overlay-Packs)
 
-- OmniGrid Studio prüft beim Start (und jederzeit manuell unter **⚙️ Config → ⌨️ Peripherie & System → 🔄 Nach Updates suchen**) auf neue Releases unter `github.com/Lyyrrrriccs/omni-stream-chat/releases`.
+- OmniGrid Studio prüft beim Start (und jederzeit manuell unter **⚙️ Config → ⌨️ Peripherie & System → 🔄 Nach Updates suchen**) auf neue Releases unter `github.com/Lyyrrrriccs/OmniGrid-Studio/releases` — komplett **Rate-Limit-frei** (ohne das unauthentifizierte 60/h-Limit von `api.github.com`).
 - Wird eine neue Version gefunden, lädt die App das passende Paket automatisch herunter und zeigt oben ein Update-Banner (**🚀 Jetzt installieren & neu starten**).
-- Neue Releases werden über GitHub Actions (`.github/workflows/release.yml`) automatisch gebaut, sobald ein Versions-Tag (`v*`, z. B. `v1.2.0`) gepusht wird.
+- **Automatischer & manueller Overlay-Pack-Updater:** Installierte `.json` Champion-Overlay-Design-Packs können ebenfalls automatisch oder manuell gegen lokale Bundles und GitHub (`raw.githubusercontent.com`) ohne API-Limit aktualisiert werden.
+- Neue Releases werden über GitHub Actions (`.github/workflows/release.yml`) automatisch gebaut, sobald ein Versions-Tag (`v*`) gepusht wird.
 
 ## 21. Smart-Light: Elgato, Philips Hue, Nanoleaf & Govee (`⚙️ Config → 🎥 OBS, Licht & Alerts`)
 
@@ -356,7 +371,7 @@ Warum eigene Google-OAuth2-Daten? Google verlangt für zentrale Drittanbieter-Ap
 ## 23. Feedback, Feature-Wünsche & GitHub Discussions (`💬 Feedback`)
 
 - Über den Button **💬 Feedback** oben in der Cockpit-Leiste können Nutzer direkt aus der App heraus Ideen, Fragen oder Bug-Reports einreichen.
-- **Kategorie, Titel & Beschreibung:** App-Version (`v1.1.0`) und Betriebssystem (`macOS` / `Windows`) werden automatisch angehängt.
+- **Kategorie, Titel & Beschreibung:** Deine aktuelle OmniGrid-Studio-Version und Betriebssystem (`macOS` / `Windows`) werden automatisch angehängt.
 - **Direkt-API oder Browser:** Mit optionalem persönlichem GitHub-Token legt OmniGrid Studio die Diskussion sofort per GitHub GraphQL API (`createDiscussion`) an; ohne Token öffnet sich das fertig vorausgefüllte **GitHub Discussion**- bzw. **GitHub Issue**-Formular im Browser.
 
 ## 24. Datenschutz-, Sicherheits- & Zero-Telemetry-Nachweis (`🔒 Datenschutz`)
@@ -370,34 +385,39 @@ Warum eigene Google-OAuth2-Daten? Google verlangt für zentrale Drittanbieter-Ap
 
 ---
 
-## 25. Game-Addons: League of Legends & Just Chatting Komplett-Suites (`🎮 Game-Addons`)
+## 25. Game-Addons, 11 Nicht-League Streamer-Sets & 38 Champion-Overlay-Packs (`🎮 Game-Addons`)
 
-Über **🎮 Game-Addons** oben in der Cockpit-Leiste wechselst du das aktive Spiel-Addon manuell oder lässt es im Modus **`🤖 Auto`** automatisch mit deiner Twitch-/Stream-Manager-Kategorie umschalten:
+Über **🎮 Game-Addons** oben in der Cockpit-Leiste wechselst du das aktive Spiel- oder Studio-Set manuell oder lässt es im Modus **`🤖 Auto`** automatisch mit deiner Twitch-/Stream-Manager-Kategorie umschalten:
 - **🔒 Schreibgeschützte Vorlagen & 👁️ Overlay-Schalter:** Alle mitgelieferten Addon-Vorlagen sind schreibgeschützt (Name, Struktur & Commands können nicht überschrieben werden; die Live-Werte lassen sich per **↺ Werte zurücksetzen** jederzeit zurücksetzen). Über **👁️ OBS Game-Stats-Overlay anzeigen** (oder Stream Deck `/api/streamdeck/game-overlay?state=toggle`) blendest du alle Game-Addon-Overlays jederzeit mit einem Klick in OBS ein oder aus.
 
-### ⚔️ League of Legends — Komplett-Suite
+### ⚔️ League of Legends — Komplett-Suite & 38 Champion-Overlay-Packs
 - **Automatisches Auslesen ohne Riot-API-Key (`127.0.0.1`):**
   1. **League Client (LCU):** Sobald dein LoL-Client geöffnet und eingeloggt ist, liest OmniGrid Studio alle ~12 Sekunden (oder sofort per **`🔄 Rank & LP aus LoL-Client lesen`**) deinen echten **Solo/Duo- bzw. Flex-Rank**, deine **exakten aktuellen LP**, deine **zugewiesene Lane**, deine **letzten 6 Matches inkl. Champion-Icons & W/L** sowie deine **Riot-ID (`Name#TAG`) + Region** lokal aus — und schaltet im Modus `Auto` schon in der Lobby auf League of Legends um.
   2. **Live Ingame API (`127.0.0.1:2999`):** Sobald ein Match läuft, werden **Champion + Skin-Artwork, exakte Lane/Rolle** (Live-Position + LCU + Spielmodus + Smite/Support-Item-Erkennung), **K/D/A, CS & CS/m, Level, Gold, Keystone-Rune, Summoner Spells & alle 6 Items + Trinket** live aktualisiert. Bei eigenem Triple/Quadra/Baron wird automatisch ein Twitch-Marker gesetzt — bei einem **PENTAKILL** löst automatisch der **Hype-Clip inkl. Chat-Post** aus!
-- **4 OBS-Overlays für Ingame & Lobby:**
+- **5 OBS-Overlays für Ingame & Lobby + Szenen-Übergänge:**
   - `http://127.0.0.1:4588/game-stats` — HUD (`430×370`) mit **Champion-Icon (mit Skin)**, **Rang-Abzeichen (Rank Emblem Crest)** + LP-Fortschrittsbalken, K/D/A, CS/m, Session-Bilanz & **letzten 6 Matches** (optional mit `?addon=lol` fest erzwingbar).
   - `http://127.0.0.1:4588/lol-build` — Kompakte Live Item-Build & Elo-Leiste (`550×125`).
   - `http://127.0.0.1:4588/lol-map` — Anti-Ghosting Minimap-Cover (`280×280`).
+  - `http://127.0.0.1:4588/lol-ability-bar` — **Thematischer Ability-Bar-Rahmen** synchronisiert mit deinem aktiven Champion-Pack (inkl. Echtzeit-Audio-Equalizer bei Musik-Packs wie DJ Sona, K/DA ALL OUT Superstar Seraphine & True Damage Ekko).
   - `http://127.0.0.1:4588/lol-bg` — **Animierter Riot-/League-Client Frame (`1920×1080`)** für deine Lobby-/Champ-Select-Szene: Zeigt das animierte Splash-Art & individuelle Partikel-Animationen des gewählten Champion-Themes mit 3 sauberen Theme-Rahmen (links 16:9 Client-Fenster, oben rechts Webcam, unten rechts Live-Chat) und **155 px Platz unten** für weitere Overlays (Musik, Goals, Sponsoren). Mit `?layout=clean` auch als reiner Vollbild-Hintergrund ohne Rahmen nutzbar.
-- **🎨 Champion Overlay Design-Packs (100 % manuell, alle 16 Overlays):**
-  - Unter **🎮 Game-Addons → Overlay Design-Pack (manuell)** kannst du eigenständige `.json`-Packs (z. B. Jinx, Akali K/DA, Kai'Sa Risen Legend, Master Yi Inkshadow, Dark Cosmic Jhin, Elementalist Lux, High Noon Lucian u. v. m.) per **📥 Pack installieren (.json)** importieren und jederzeit manuell umschalten — unabhängig vom gespielten Champion.
-  - Das aktive Design-Pack wirkt live auf **alle 16 OBS-Overlays** (Chat, Alerts, Musik, Goals, Umfrage, Sendeplan, Giveaway, Sponsoren, Game-Stats, LoL-Build, Minimap, Just Chatting, TRON, Valorant) **sowie auf den animierten Client-Frame (`/lol-bg`)**.
+  - `http://127.0.0.1:4588/scene-transition` — **Gerenderte 60fps Szenen-Übergänge (Stinger)** passend zum gewählten Champion-Pack (löst automatisch bei OBS-Szenenwechsel aus und blendet Overlays währenddessen aus).
+- **🎨 38 Champion-Overlay-Design-Packs (100 % manuell, strikt auf League-Sets begrenzt):**
+  - Alle 38 Packs findest du inkl. interaktiver Live-Vorschau unter **[lyyrrrriccs.github.io/OmniGrid-Studio/packs.html](https://lyyrrrriccs.github.io/OmniGrid-Studio/packs.html)**.
+  - Importiere eigenständige `.json`-Packs über **📥 Pack installieren (.json)** in **🎮 Game-Addons** oder direkt in der **🎛️ Szenen-Editor-Toolbar** und wechsle Themes jederzeit manuell — unabhängig vom gespielten Champion.
+  - Bietet gelockte 60fps-Kanten-Effekte, thematische Alert-Rahmen (automatisch ausgeblendet wenn inaktiv), thematische Giveaway-Karten-Decks (z. B. Twisted Fate 5-Karten-Riffle), Live-Audio-Equalizer sowie **automatische & manuelle Pack-Updates** (lokal + GitHub ohne API-Limit). Alle installierten Packs & eigenen Assets sind im Einstellungs-Backup enthalten.
 - **Chat-Commands:** `!elo`, `!lp`, `!rank`, `!opgg`, `!ugg`, `!champ`, `!skin`, `!build`, `!items`, `!runes`, `!mh`.
 
-### 💬 Just Chatting & Talk Suite
-- **3 Talk-/Podcast OBS-Overlays:**
-  - `http://127.0.0.1:4588/jc-lowerthird` — Animierte TV-Bauchbinde (`920×145`) mit Gesprächsthema, Untertitel, Vibe-Badge, Live-Uhrzeit & Social-Ticker.
-  - `http://127.0.0.1:4588/jc-qna` — **Viewer Q&A Spotlight** (`640×220`), das die aktuell ausgewählte Zuschauer-Frage (`@User fragt: ...`) groß im Stream einblendet (und automatisch ausblendet, wenn keine Frage aktiv ist).
-  - `http://127.0.0.1:4588/game-stats` — Talk-Agenda-Karte mit erledigten (`✓`), aktivem (`▶`) und kommenden Kapiteln.
-- **Chat-Commands & Live-Moderation:**
-  - Zuschauer: `!ask <Frage>` / `!frage <Frage>` (reiht Fragen live in deine Q&A-Warteschlange ein), `!thema`, `!agenda`, `!video` / `!react`.
-  - Streamer & Mods direkt aus dem Chat: `!setthema <Neues Thema>` (aktualisiert sofort die Bauchbinde) und `!nextq` (blendet die nächste Zuschauer-Frage im Stream ein).
-- **Weitere enthaltene Game-Addons:** **🎯 Counter-Strike 2 (GSI)** (inkl. `.cfg`-Export), **🔫 Valorant / Tactical FPS**, **💀 Elden Ring / Soulsborne**, **⛏️ Minecraft** und **🏆 Universal Game Counter**.
+### 🎬 11 Nicht-League Streamer- & Studio-Sets
+Alle 11 Nicht-League-Sets in interaktiver Live-Vorschau unter **[lyyrrrriccs.github.io/OmniGrid-Studio/sets.html](https://lyyrrrriccs.github.io/OmniGrid-Studio/sets.html)**:
+- **💬 Just Chatting & Talk Suite:** `/jc-lowerthird` (TV-/Podcast-Bauchbinde `920×145`), `/jc-qna` (**Viewer Q&A Spotlight** `640×220` für `!ask`/`!frage`), `/game-stats` (Talk-Agenda) sowie `!setthema` & `!nextq` Chat-Moderation.
+- **💠 Tech Talk & GameDev — TRON Grid:** `/tron-talk` futuristisches Neon-Grid HUD & Talk-Overlay inkl. abgestimmtem Chat-Theme.
+- **🛍️ Produkt-Präsentation — Klassisch Modern:** `/product-lowerthird` & `/product-card` moderne Editorial-Bauchbinde, Kapitel-Stepper und Spotlight-Spezifikations-/Preiskarte für Produkt-Launches, Reviews & Unboxings.
+- **🎧 DJ Stream Suite — Multi-Color & Audio-EQ:** `/dj-stage` & `/dj-nowplaying` rotierendes Vinyl-Deck + Multi-Color Audio-Visualizer live gekoppelt an Musikplayer & OBS-Audiopegel.
+- **🎙️ Podcast & Multi-Guest Talkshow — Broadcast:** `/podcast-desk` & `/podcast-guest-bar` Multi-Host Broadcast-Pult, Aktiv-Sprecher-Namensleiste und Themen-Ticker.
+- **🍳 Cooking & IRL / Travel Suite:** `/cooking-hud` & `/cooking-card` Rezept-Schritte, Küchen-Timer oder IRL-Standort-/Wetter-Statuskarte.
+- **🔫 Valorant — Tactical Esports Suite:** `/val-bar` (Live Rank/RR-Leiste) & `/val-map` (Anti-Snipe Minimap-Cover).
+- **🎯 Counter-Strike 2 (GSI)** (inkl. `.cfg`-Export), **💀 Elden Ring / Soulsborne**, **⛏️ Minecraft** und **🏆 Universal Game Counter**.
+- **🤝 Sponsor-QR- & Banner-Overlays (`/sponsors`):** Rotierende lokale Sponsorenkarten mit automatisch erzeugten QR-Codes für jede Stream-Szene.
 
 ---
 

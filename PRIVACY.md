@@ -31,7 +31,7 @@ OmniGrid Studio baut **nur dann** eine Verbindung auf, wenn du die jeweilige Fun
 | **Govee Smart-Light** | `openapi.api.govee.com` | Nur wenn Govee aktiviert & dein eigener Govee API-Key hinterlegt ist |
 | **Discord / Social Auto-Post** | `discord.com`, `bsky.social`, `api.x.com`, `graph.facebook.com`, `api.imgbb.com` | Nur wenn du Go-Live / Sendeplan postest |
 | **Musik Album-Cover & LoL Icons/Items** | `itunes.apple.com`, `ddragon.leagueoflegends.com` | Öffentliche Cover-/Icon-Suche ohne persönliche Daten (für `!opgg`/`!ugg` wird lediglich ein Text-Link generiert, kein Hintergrund-Request) |
-| **GitHub Auto-Updater & Feedback** | `api.github.com`, `github.com/Lyyrrrriccs/omni-stream-chat` | Versions-Check für Updates & Feedback-Button |
+| **GitHub Auto-Updater, Pack-Updates & Feedback** | `github.com/Lyyrrrriccs/OmniGrid-Studio`, `raw.githubusercontent.com`, `api.github.com` | Rate-Limit-freier Versions-Check für App- & Theme-Pack-Updates sowie Feedback-Button |
 
 ---
 
