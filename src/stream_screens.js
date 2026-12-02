@@ -645,7 +645,225 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
+const OBS_CHRISTMAS_OVERLAY_HTML = `<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OmniGrid Weihnachts-Overlay (Alle Sets)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px;
+    background: transparent;
+    overflow: hidden;
+    position: relative;
+    pointer-events: none;
+  }
+  canvas#snowCanvas {
+    position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 2;
+  }
+  .garland-wrap {
+    position: absolute; top: 0; left: 0; width: 1920px; height: 130px; z-index: 3;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+  }
+  .corner {
+    position: absolute; width: 210px; height: 210px; z-index: 4;
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.55));
+  }
+  .corner-tl { top: 0; left: 0; }
+  .corner-tr { top: 0; right: 0; transform: scaleX(-1); }
+  .corner-bl { bottom: 0; left: 0; transform: scaleY(-1); opacity: 0.78; }
+  .corner-br { bottom: 0; right: 0; transform: scale(-1, -1); opacity: 0.78; }
+  .frost-frame {
+    position: absolute; inset: 10px; z-index: 1;
+    border-radius: 18px;
+    border: 1.5px solid rgba(253, 230, 138, 0.28);
+    box-shadow: inset 0 0 42px rgba(186, 230, 253, 0.12), 0 0 24px rgba(220, 38, 38, 0.14);
+  }
+  .hidden { display: none !important; }
+  @keyframes bulbTwinkle {
+    0%, 100% { opacity: 1; filter: brightness(1.18); }
+    50% { opacity: 0.52; filter: brightness(0.75); }
+  }
+  .bulb-glow { animation: bulbTwinkle var(--tw-dur, 2.8s) ease-in-out infinite; animation-delay: var(--tw-del, 0s); }
+</style>
+</head>
+<body>
+  <div class="frost-frame" id="frostFrame"></div>
+  <canvas id="snowCanvas" width="1920" height="1080"></canvas>
+  <svg class="garland-wrap" id="garlandSvg" viewBox="0 0 1920 130" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <!-- Festive Pine, Holly & Golden Snowflake Corner Ornaments -->
+  <svg class="corner corner-tl" id="cornerTL" viewBox="0 0 210 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 0 L175 0 C130 16 86 24 44 46 C24 88 16 132 0 175 Z" fill="url(#pineGrad)" opacity="0.92"/>
+    <path d="M8 8 C66 12 114 22 152 6" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+    <path d="M8 8 C12 66 22 114 6 152" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+    <!-- Holly leaves -->
+    <path d="M36 28 C58 14 78 24 84 44 C64 46 48 44 36 28 Z" fill="#15803d" stroke="#86efac" stroke-width="1"/>
+    <path d="M28 36 C14 58 24 78 44 84 C46 64 44 48 28 36 Z" fill="#166534" stroke="#86efac" stroke-width="1"/>
+    <!-- Crimson holly berries -->
+    <circle cx="38" cy="36" r="7.5" fill="#dc2626" stroke="#fca5a5" stroke-width="1.2"/>
+    <circle cx="51" cy="41" r="6.5" fill="#ef4444" stroke="#fca5a5" stroke-width="1.1"/>
+    <circle cx="42" cy="49" r="6.2" fill="#b91c1c" stroke="#fca5a5" stroke-width="1.1"/>
+    <!-- Golden snowflake accent -->
+    <g transform="translate(88 26)" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round" opacity="0.92">
+      <line x1="0" y1="-11" x2="0" y2="11"/><line x1="-11" y1="0" x2="11" y2="0"/>
+      <line x1="-7.5" y1="-7.5" x2="7.5" y2="7.5"/><line x1="7.5" y1="-7.5" x2="-7.5" y2="7.5"/>
+      <circle cx="0" cy="0" r="2.6" fill="#fef3c7" stroke="none"/>
+    </g>
+    <defs>
+      <linearGradient id="pineGrad" x1="0" y1="0" x2="155" y2="155" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#064e3b"/>
+        <stop offset="55%" stop-color="#065f46" stop-opacity="0.72"/>
+        <stop offset="100%" stop-color="#022c22" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+  </svg>
+  <svg class="corner corner-tr" id="cornerTR" viewBox="0 0 210 210" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+  <svg class="corner corner-bl" id="cornerBL" viewBox="0 0 210 210" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+  <svg class="corner corner-br" id="cornerBR" viewBox="0 0 210 210" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const showLights = params.get('lights') !== 'off';
+  const showCorners = params.get('corners') !== 'off';
+  const snowLevel = (params.get('snow') || 'normal').toLowerCase();
+
+  // Mirror top-left ornament SVG into the other 3 corners
+  const tlHtml = document.getElementById('cornerTL').innerHTML;
+  ['cornerTR', 'cornerBL', 'cornerBR'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = tlHtml;
+  });
+
+  if (!showCorners) {
+    ['cornerTL', 'cornerTR', 'cornerBL', 'cornerBR', 'frostFrame'].forEach((id) => {
+      document.getElementById(id)?.classList.add('hidden');
+    });
+  }
+
+  // Build draped fairy lights garland along the top edge
+  const garland = document.getElementById('garlandSvg');
+  if (!showLights) {
+    garland.classList.add('hidden');
+  } else {
+    const swags = 6;
+    const swagW = 1920 / swags;
+    const colors = [
+      { core: '#fef08a', glow: '#f59e0b' },
+      { core: '#fecaca', glow: '#ef4444' },
+      { core: '#bbf7d0', glow: '#22c55e' },
+      { core: '#bae6fd', glow: '#38bdf8' },
+      { core: '#fde68a', glow: '#eab308' }
+    ];
+    let svgParts = ['<defs>'];
+    colors.forEach((c, idx) => {
+      svgParts.push(
+        '<radialGradient id="bg' + idx + '" cx="50%" cy="50%" r="50%">' +
+        '<stop offset="0%" stop-color="' + c.core + '" stop-opacity="1"/>' +
+        '<stop offset="42%" stop-color="' + c.glow + '" stop-opacity="0.72"/>' +
+        '<stop offset="100%" stop-color="' + c.glow + '" stop-opacity="0"/>' +
+        '</radialGradient>'
+      );
+    });
+    svgParts.push('</defs>');
+
+    let cordPath = 'M 0 10';
+    for (let s = 0; s < swags; s++) {
+      const x0 = s * swagW;
+      const xm = x0 + swagW / 2;
+      const x1 = x0 + swagW;
+      cordPath += ' Q ' + xm + ' 64 ' + x1 + ' 10';
+    }
+    svgParts.push('<path d="' + cordPath + '" stroke="#14532d" stroke-width="5" stroke-linecap="round" opacity="0.88"/>');
+    svgParts.push('<path d="' + cordPath + '" stroke="#f59e0b" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>');
+
+    let bulbIdx = 0;
+    for (let s = 0; s < swags; s++) {
+      const x0 = s * swagW;
+      const xm = x0 + swagW / 2;
+      const x1 = x0 + swagW;
+      const bulbsPerSwag = 5;
+      for (let b = 1; b <= bulbsPerSwag; b++) {
+        const t = b / (bulbsPerSwag + 1);
+        const omt = 1 - t;
+        const bx = omt * omt * x0 + 2 * omt * t * xm + t * t * x1;
+        const by = omt * omt * 10 + 2 * omt * t * 64 + t * t * 10;
+        const ci = bulbIdx % colors.length;
+        const col = colors[ci];
+        const dur = (2.2 + ((bulbIdx * 37) % 18) / 10).toFixed(1);
+        const del = (((bulbIdx * 53) % 24) / 10).toFixed(1);
+        svgParts.push(
+          '<g class="bulb-glow" style="--tw-dur:' + dur + 's;--tw-del:' + del + 's;">' +
+          '<circle cx="' + bx.toFixed(1) + '" cy="' + (by + 11).toFixed(1) + '" r="22" fill="url(#bg' + ci + ')"/>' +
+          '<rect x="' + (bx - 2.5).toFixed(1) + '" y="' + (by - 1).toFixed(1) + '" width="5" height="6" rx="1.2" fill="#334155"/>' +
+          '<ellipse cx="' + bx.toFixed(1) + '" cy="' + (by + 10.5).toFixed(1) + '" rx="4.6" ry="6.8" fill="' + col.core + '" stroke="' + col.glow + '" stroke-width="1"/>' +
+          '</g>'
+        );
+        bulbIdx++;
+      }
+    }
+    garland.innerHTML = svgParts.join('');
+  }
+
+  // 60fps 3-layer Snowfall & Golden Sparkles
+  const canvas = document.getElementById('snowCanvas');
+  const ctx = canvas.getContext('2d');
+  const count = snowLevel === 'heavy' ? 145 : snowLevel === 'light' ? 48 : 88;
+  const flakes = Array.from({ length: count }, (_, i) => {
+    const layer = i % 3; // 0 = far, 1 = mid, 2 = near
+    return {
+      x: Math.random() * 1920,
+      y: Math.random() * 1080,
+      r: layer === 0 ? 1.4 + Math.random() * 1.4 : layer === 1 ? 2.4 + Math.random() * 2.2 : 4.2 + Math.random() * 3.0,
+      vy: layer === 0 ? 0.35 + Math.random() * 0.45 : layer === 1 ? 0.75 + Math.random() * 0.7 : 1.25 + Math.random() * 0.9,
+      drift: 0.25 + Math.random() * 0.65,
+      phase: Math.random() * Math.PI * 2,
+      alpha: layer === 0 ? 0.32 + Math.random() * 0.25 : layer === 1 ? 0.55 + Math.random() * 0.3 : 0.72 + Math.random() * 0.25,
+      gold: i % 17 === 0
+    };
+  });
+
+  let t = 0;
+  function render() {
+    t += 0.014;
+    ctx.clearRect(0, 0, 1920, 1080);
+    for (const f of flakes) {
+      f.y += f.vy;
+      f.x += Math.sin(t + f.phase) * f.drift + 0.18;
+      if (f.y > 1095) { f.y = -12; f.x = Math.random() * 1920; }
+      if (f.x > 1935) f.x = -12;
+      if (f.x < -15) f.x = 1930;
+
+      ctx.globalAlpha = f.alpha;
+      if (f.gold) {
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.6);
+        g.addColorStop(0, 'rgba(255,255,255,0.98)');
+        g.addColorStop(0.55, 'rgba(224,242,254,0.65)');
+        g.addColorStop(1, 'rgba(224,242,254,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+</script>
+</body>
+</html>`;
+
 module.exports = {
   OBS_SHOUTOUT_HTML,
-  OBS_STREAM_SCREEN_HTML
+  OBS_STREAM_SCREEN_HTML,
+  OBS_CHRISTMAS_OVERLAY_HTML
 };
