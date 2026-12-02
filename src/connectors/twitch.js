@@ -872,6 +872,100 @@ class TwitchConnector extends EventEmitter {
     return { ok: true, segment: resp.json?.data?.segments?.[0] || null };
   }
 
+  async getEventSubCredentials() {
+    const cleanTok = String(this.oauthToken || '').replace(/^oauth:/i, '').trim();
+    if (!cleanTok) return null;
+    if (!this.clientId || !this.userId) {
+      await this._validateToken(cleanTok);
+    }
+    let broadcasterId = '';
+    try {
+      broadcasterId = await this._resolveBroadcasterId();
+    } catch (e) {
+      broadcasterId = this.userId || '';
+    }
+    if (!this.clientId || !broadcasterId) return null;
+    return {
+      token: cleanTok,
+      clientId: this.clientId,
+      userId: this.userId || broadcasterId,
+      broadcasterId,
+      scopes: Array.isArray(this.scopes) ? this.scopes : []
+    };
+  }
+
+  async getUserAndTopClip(rawLogin) {
+    const login = String(rawLogin || '').replace(/^@/, '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (!login) return { ok: false, error: 'Ungültiger Kanalname.' };
+    try {
+      const uResp = await this._helixRequest('GET', `/helix/users?login=${encodeURIComponent(login)}`);
+      const user = uResp?.json?.data?.[0];
+      if (!user || !user.id) {
+        return {
+          ok: true,
+          login,
+          displayName: rawLogin.replace(/^@/, '').trim() || login,
+          avatar: '',
+          gameName: '',
+          channelUrl: `https://twitch.tv/${login}`,
+          clip: null
+        };
+      }
+      const [chResp, clipResp] = await Promise.all([
+        this._helixRequest('GET', `/helix/channels?broadcaster_id=${encodeURIComponent(user.id)}`).catch(() => null),
+        this._helixRequest('GET', `/helix/clips?broadcaster_id=${encodeURIComponent(user.id)}&first=12`).catch(() => null)
+      ]);
+      const ch = chResp?.json?.data?.[0] || {};
+      const clips = Array.isArray(clipResp?.json?.data) ? clipResp.json.data : [];
+      const chosen = clips.length ? clips[Math.floor(Math.random() * Math.min(clips.length, 6))] : null;
+      return {
+        ok: true,
+        userId: String(user.id),
+        login: String(user.login || login),
+        displayName: String(user.display_name || user.login || login),
+        avatar: String(user.profile_image_url || ''),
+        gameName: String(ch.game_name || ''),
+        streamTitle: String(ch.title || ''),
+        channelUrl: `https://twitch.tv/${user.login || login}`,
+        clip: chosen
+          ? {
+              id: String(chosen.id || ''),
+              title: String(chosen.title || ''),
+              url: String(chosen.url || ''),
+              embedUrl: String(chosen.embed_url || ''),
+              thumbnailUrl: String(chosen.thumbnail_url || ''),
+              duration: Number(chosen.duration || 20)
+            }
+          : null
+      };
+    } catch (err) {
+      return {
+        ok: true,
+        login,
+        displayName: rawLogin.replace(/^@/, '').trim() || login,
+        avatar: '',
+        gameName: '',
+        channelUrl: `https://twitch.tv/${login}`,
+        clip: null
+      };
+    }
+  }
+
+  async sendNativeShoutout(toBroadcasterId) {
+    if (!toBroadcasterId) return { ok: false };
+    try {
+      const fromId = await this._resolveBroadcasterId();
+      const modId = this.userId || fromId;
+      const resp = await this._helixRequest(
+        'POST',
+        `/helix/chat/shoutouts?from_broadcaster_id=${encodeURIComponent(fromId)}&to_broadcaster_id=${encodeURIComponent(toBroadcasterId)}&moderator_id=${encodeURIComponent(modId)}`
+      );
+      return { ok: resp.statusCode >= 200 && resp.statusCode < 300 };
+    } catch (e) {
+      return { ok: false };
+    }
+  }
+
   disconnect(clearDedupe = false) {
     this.shouldReconnect = false;
     clearTimeout(this.reconnectTimer);

@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const WebSocket = require('ws');
+const { OBS_SHOUTOUT_HTML, OBS_STREAM_SCREEN_HTML } = require('./stream_screens');
 
 const OBS_OVERLAY_HTML = `<!DOCTYPE html>
 <html lang="de">
@@ -12064,6 +12065,10 @@ class ObsServer {
           res.end(withTransitionAutoHide(OBS_VAL_MAP_HTML));
         } else if (urlPath === '/sponsors') {
           res.end(withChampionTheme(OBS_SPONSORS_HTML));
+        } else if (urlPath === '/shoutout') {
+          res.end(withTransitionAutoHide(OBS_SHOUTOUT_HTML));
+        } else if (urlPath === '/stream-screen') {
+          res.end(withTransitionAutoHide(OBS_STREAM_SCREEN_HTML));
         } else {
           res.end(withChampionTheme(OBS_OVERLAY_HTML));
         }
@@ -12101,6 +12106,12 @@ class ObsServer {
         }
         if (this.currentSponsors) {
           ws.send(JSON.stringify({ type: 'sponsors', data: this.currentSponsors }));
+        }
+        if (this.currentStreamScreen) {
+          ws.send(JSON.stringify({ type: 'stream-screen', data: this.currentStreamScreen }));
+        }
+        if (this.currentHypeTrain) {
+          ws.send(JSON.stringify({ type: 'hype-train', data: this.currentHypeTrain }));
         }
         if (this.currentChampionTheme !== undefined) {
           ws.send(JSON.stringify({ type: 'champion-theme', data: this.getEffectiveChampionTheme() }));
@@ -12330,6 +12341,24 @@ class ObsServer {
     if (prevAddon !== nextAddon) {
       this._broadcast({ type: 'champion-theme', data: this.getEffectiveChampionTheme() });
     }
+  }
+
+  broadcastShoutout(payload) {
+    this._broadcast({ type: 'shoutout', data: payload });
+  }
+
+  hideShoutout() {
+    this._broadcast({ type: 'shoutout-hide', data: { at: Date.now() } });
+  }
+
+  broadcastStreamScreen(payload) {
+    this.currentStreamScreen = payload;
+    this._broadcast({ type: 'stream-screen', data: payload });
+  }
+
+  broadcastHypeTrain(payload) {
+    this.currentHypeTrain = payload;
+    this._broadcast({ type: 'hype-train', data: payload });
   }
 
   stop() {
