@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const i18n = require('./i18n');
 const { TwitchConnector } = require('./connectors/twitch');
+const { TwitchEventSubClient } = require('./connectors/twitch_eventsub');
 const { YouTubeConnector } = require('./connectors/youtube');
 const { TikTokConnector } = require('./connectors/tiktok');
 const { ObsServer } = require('./obs_server');
@@ -21,10 +22,28 @@ const obsAutoConfig = require('./obs_auto_config');
 const { MultiStreamRelay, normalizeRelayConfig, buildActiveDestinations } = require('./multistream_relay');
 const { VoiceControlBridge, normalizeVoiceConfig } = require('./voice_control');
 const themePacks = require('./theme_packs');
+const { AutoSceneSwitcher } = require('./auto_scene_switcher');
 
 const autoUpdater = new GitHubAutoUpdater((st) => broadcastToWindows('updater-state', st));
 const multiRelay = new MultiStreamRelay();
 multiRelay.on('state', (st) => broadcastToWindows('multistream-state', st));
+
+const autoSceneSwitcher = new AutoSceneSwitcher({
+  getConfig: () => loadConfig().autoSceneSwitcher,
+  onSwitchScene: async (sceneName, meta = {}) => {
+    const st = obsWs.getState?.();
+    if (!st?.connected) return { ok: false, error: 'OBS WebSocket nicht verbunden.' };
+    if (st.currentScene === sceneName) return { ok: true, skipped: true };
+    const res = await obsWs.setScene(sceneName);
+    if (res?.ok) {
+      appendDiagLog('obs', 'info', `🤖 Auto-Scene-Switcher [${meta.gameName || meta.gameId}: ${meta.phase}] → Szene "${sceneName}"`);
+    }
+    return res || { ok: false };
+  },
+  onStatusChange: (state) => {
+    broadcastToWindows('auto-scene-switcher-updated', state);
+  }
+});
 
 async function executeVoiceCommand(action, payload = {}, meta = {}) {
   const act = String(action || '').trim().toLowerCase();
@@ -292,6 +311,9 @@ function handleIncomingGameWebhook(kind, body = {}) {
     saveConfig(cfg);
     broadcastGameAddonsState(cfg);
 
+    const cs2Phase = autoSceneSwitcher.extractCs2Phase(body);
+    if (cs2Phase) autoSceneSwitcher.reportPhase('cs2', cs2Phase);
+
     const roundKills = Number(body?.player?.state?.round_kills || 0);
     if (ga.autoTriggerEvents && roundKills >= 3 && cur.kills > prevKills && twitch.connected) {
       twitch.createStreamMarker(`🎯 CS2 ${roundKills}K Highlight!`).catch(() => {});
@@ -299,7 +321,10 @@ function handleIncomingGameWebhook(kind, body = {}) {
     return;
   }
 
-  // Generic custom game webhook: { addonId?, stats?: { ... }, eventText?: string }
+  // Generic custom game webhook: { addonId?, phase?: 'lobby'|'ingame', stats?: { ... }, eventText?: string }
+  if (body && typeof body.phase === 'string') {
+    autoSceneSwitcher.reportPhase(body.addonId || kind || 'custom', body.phase, { gameName: body.gameName });
+  }
   const targetId = String(body.addonId || gameAddons.resolveActiveAddon(cfg).addon.id);
   if (!gameAddons.PRESET_ADDON_IDS.includes(targetId)) return;
   if (body.stats && typeof body.stats === 'object') {
@@ -490,6 +515,10 @@ function getBuiltinObsOverlays(port = 4588) {
     { id: 'giveaway', label: '🎁 Giveaway / Gewinnspiel', inputName: 'OmniGrid Giveaway', url: `${base}/giveaway`, width: 480, height: 300, posX: 720, posY: 390 },
     { id: 'schedule', label: '📅 Stream-Sendeplan', inputName: 'OmniGrid Sendeplan', url: `${base}/schedule`, width: 620, height: 440, posX: 650, posY: 320 },
     { id: 'sponsors', label: '🏷️ Werbepartner / Sponsoren-Banner', inputName: 'OmniGrid Werbepartner', url: `${base}/sponsors`, width: 460, height: 175, posX: 1435, posY: 885 },
+    { id: 'shoutout', label: '🎬 Shoutout-Overlay (!so & Raid Auto-Clip)', inputName: 'OmniGrid Shoutout', url: `${base}/shoutout`, width: 760, height: 480, posX: 580, posY: 280, rerouteAudio: true },
+    { id: 'screen-starting', label: '⏳ Starting Soon Screen (1920×1080, Countdown)', inputName: 'OmniGrid Starting Soon', url: `${base}/stream-screen?mode=starting`, width: 1920, height: 1080, posX: 0, posY: 0 },
+    { id: 'screen-brb', label: '☕ Pause / BRB Screen (1920×1080)', inputName: 'OmniGrid BRB Screen', url: `${base}/stream-screen?mode=brb`, width: 1920, height: 1080, posX: 0, posY: 0 },
+    { id: 'screen-ending', label: '🌙 Stream-Ende Screen (1920×1080)', inputName: 'OmniGrid Stream-Ende', url: `${base}/stream-screen?mode=ending`, width: 1920, height: 1080, posX: 0, posY: 0 },
     { id: 'soundboard', label: '🔊 Soundboard Audio-Player', inputName: 'OmniGrid Soundboard', url: `${base}/soundboard`, width: 320, height: 120, posX: 24, posY: 940, rerouteAudio: true }
   ];
 }
@@ -1582,6 +1611,12 @@ function forwardChatMessage(msg) {
     handlePollVote(enriched);
     handleCustomChatCommand(enriched, cfg);
 
+    // !so @username Shoutout Command (Broadcaster / Mod)
+    const soMatch = cleanCmdText.match(/^!(?:so|shoutout)\s+@?([a-zA-Z0-9_]{2,32})\b/i);
+    if (soMatch && (msg.isSelf || (Array.isArray(msg.badges) && msg.badges.some((b) => /BROADCASTER|MOD/i.test(String(b)))))) {
+      triggerShoutout(soMatch[1], { isRaid: false, postChat: true }).catch(() => {});
+    }
+
     // Auto-reply to !song / !music in Twitch chat (5s anti-spam cooldown)
     const cleanCmdText = String(msg.text || '').trim();
     if (
@@ -2013,11 +2048,99 @@ function incrementGoalForEvent(ev) {
   broadcastToWindows('goals-updated', nextGoals);
 }
 
+const recentRaidShoutouts = new Map();
+let streamScreenState = {
+  mode: 'starting',
+  channel: 'OMNIGRID STUDIO',
+  headline: '',
+  subtitle: '',
+  ticker: '!discord • !socials • Danke für euren Support! 💜',
+  countdownSec: 300,
+  countdownRunning: true,
+  countdownEndAt: Date.now() + 300000
+};
+
+function updateStreamScreen(patch = {}) {
+  const cfg = loadConfig();
+  const prev = streamScreenState;
+  const next = {
+    ...prev,
+    channel: cfg.streamerName || cfg.twitchChannel || prev.channel || 'OMNIGRID STUDIO',
+    ...patch
+  };
+  if (typeof patch.minutes === 'number' && Number.isFinite(patch.minutes)) {
+    next.countdownSec = Math.max(0, Math.round(patch.minutes * 60));
+    next.countdownEndAt = Date.now() + next.countdownSec * 1000;
+    next.countdownRunning = true;
+    delete next.minutes;
+  } else if (patch.resetCountdown) {
+    next.countdownEndAt = Date.now() + Math.max(0, Number(next.countdownSec || 300)) * 1000;
+    next.countdownRunning = true;
+    delete next.resetCountdown;
+  } else if (patch.addSeconds) {
+    const baseEnd = next.countdownRunning && next.countdownEndAt > Date.now() ? next.countdownEndAt : Date.now();
+    next.countdownEndAt = baseEnd + Number(patch.addSeconds) * 1000;
+    next.countdownSec = Math.max(0, Math.round((next.countdownEndAt - Date.now()) / 1000));
+    next.countdownRunning = true;
+    delete next.addSeconds;
+  }
+  streamScreenState = next;
+  obsServer.broadcastStreamScreen(streamScreenState);
+  broadcastToWindows('stream-screen-updated', streamScreenState);
+  return streamScreenState;
+}
+
+async function triggerShoutout(rawUser, opts = {}) {
+  const login = String(rawUser || '').replace(/^@/, '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+  if (!login) return { ok: false, error: 'Ungültiger Kanalname.' };
+  const cfg = loadConfig();
+  let info;
+  if (demoActive || !twitch.oauthToken) {
+    info = {
+      ok: true,
+      login,
+      displayName: String(rawUser || login).replace(/^@/, '').trim() || login,
+      avatar: '',
+      gameName: opts.gameName || 'League of Legends',
+      channelUrl: `https://twitch.tv/${login}`,
+      clip: null
+    };
+  } else {
+    info = await twitch.getUserAndTopClip(login);
+  }
+  const payload = {
+    ...info,
+    isRaid: Boolean(opts.isRaid),
+    viewers: Number(opts.viewers || 0),
+    durationSec: Math.max(5, Math.min(45, Number(opts.durationSec || cfg.shoutoutDurationSec || 18)))
+  };
+  obsServer.broadcastShoutout(payload);
+  appendDiagLog('twitch', 'info', `🎬 Shoutout gestartet für ${payload.displayName}${payload.clip ? ` (Clip: ${payload.clip.title})` : ''}`);
+
+  if (opts.postChat !== false && !demoActive && twitch.connected && twitch.canWrite) {
+    const chatMsg = `💜 Schaut unbedingt bei ${payload.displayName} vorbei: ${payload.channelUrl}${payload.gameName ? ` — zuletzt gespielt: ${payload.gameName}` : ''}!`;
+    try { twitch.sendMessage(chatMsg); } catch (e) {}
+    if (payload.userId) twitch.sendNativeShoutout(payload.userId).catch(() => {});
+  }
+  return { ok: true, shoutout: payload };
+}
+
 function forwardStreamerEvent(ev) {
   appendDiagLog(ev.platform, 'event', `${(ev.type || 'EVENT').toUpperCase()}: ${ev.author} — ${ev.summary}`);
   broadcastToWindows('streamer-event', ev);
   broadcastEventToObsAlert(ev, false);
   incrementGoalForEvent(ev);
+  if (ev.type === 'raid' && ev.platform === 'twitch' && ev.author) {
+    const cfg = loadConfig();
+    if (cfg.shoutoutAutoOnRaid !== false) {
+      const key = String(ev.author).toLowerCase();
+      const lastAt = recentRaidShoutouts.get(key) || 0;
+      if (Date.now() - lastAt > 30000) {
+        recentRaidShoutouts.set(key, Date.now());
+        triggerShoutout(ev.author, { isRaid: true, viewers: Number(ev.viewers || 0), postChat: true }).catch(() => {});
+      }
+    }
+  }
 }
 
 function forwardStatus(update) {
@@ -2035,6 +2158,15 @@ function forwardStatus(update) {
   appendDiagLog(update.platform, level, `Status → ${String(update.status || '').toUpperCase()} (${detail || ''})`);
   obsServer.broadcastStatus(platformStatus);
   broadcastToWindows('platform-status', platformStatus);
+  if (update.platform === 'twitch' && !demoActive) {
+    if (update.status === 'connected') {
+      twitch.getEventSubCredentials().then((creds) => {
+        if (creds) twitchEventSub.start(creds);
+      }).catch(() => {});
+    } else if (update.status === 'disconnected') {
+      twitchEventSub.stop();
+    }
+  }
 }
 
 function forwardStats(stats) {
@@ -2060,6 +2192,79 @@ twitch.on('room-id', (roomId) => {
 twitch.on('delete-message', (msgId) => {
   obsServer.deleteMessage(msgId);
   broadcastToWindows('message-deleted', { id: msgId });
+});
+
+const twitchEventSub = new TwitchEventSubClient();
+twitchEventSub.on('log', (level, msg) => appendDiagLog('twitch', level, msg));
+twitchEventSub.on('state', (st) => broadcastToWindows('eventsub-state', st));
+twitchEventSub.on('follow', (f) => {
+  const ev = {
+    platform: 'twitch',
+    type: 'follow',
+    author: f.displayName,
+    summary: 'folgt jetzt dem Kanal! 💜',
+    timestamp: Date.now()
+  };
+  forwardStreamerEvent(ev);
+  forwardChatMessage({
+    id: `es-follow-${f.userId}-${Date.now()}`,
+    platform: 'twitch',
+    channel: twitch.channel || '',
+    author: f.displayName,
+    color: '#a855f7',
+    badges: [],
+    text: 'folgt jetzt dem Kanal! 💜',
+    eventType: 'follow',
+    timestamp: Date.now()
+  });
+});
+twitchEventSub.on('channel-points', (cp) => {
+  const summary = `🎁 ${cp.rewardTitle} (${cp.rewardCost} Pkt.)${cp.userInput ? `: ${cp.userInput}` : ''}`;
+  forwardStreamerEvent({
+    platform: 'twitch',
+    type: 'bits',
+    author: cp.displayName,
+    summary,
+    timestamp: Date.now()
+  });
+  forwardChatMessage({
+    id: `es-cp-${cp.id || Date.now()}`,
+    platform: 'twitch',
+    channel: twitch.channel || '',
+    author: cp.displayName,
+    color: '#38bdf8',
+    badges: [],
+    text: summary,
+    eventType: 'highlight',
+    timestamp: Date.now()
+  });
+});
+twitchEventSub.on('hype-train', (ht) => {
+  obsServer.broadcastHypeTrain(ht);
+  broadcastToWindows('hype-train-updated', ht);
+  if (ht.phase === 'begin' || ht.phase === 'end') {
+    const txt = ht.phase === 'begin'
+      ? `🚂 HYPE TRAIN gestartet! Level ${ht.level}`
+      : `🚂 HYPE TRAIN beendet auf Level ${ht.level}!`;
+    forwardStreamerEvent({
+      platform: 'twitch',
+      type: 'raid',
+      author: 'Hype Train',
+      summary: txt,
+      timestamp: Date.now()
+    });
+  }
+});
+twitchEventSub.on('raid', (r) => {
+  const key = String(r.fromLogin || r.fromName || '').toLowerCase();
+  const lastAt = recentRaidShoutouts.get(key) || 0;
+  if (Date.now() - lastAt > 30000) {
+    recentRaidShoutouts.set(key, Date.now());
+    const cfg = loadConfig();
+    if (cfg.shoutoutAutoOnRaid !== false) {
+      triggerShoutout(r.fromLogin || r.fromName, { isRaid: true, viewers: r.viewers, postChat: true }).catch(() => {});
+    }
+  }
 });
 
 [twitch, youtube, tiktok].forEach((conn) => {
@@ -2572,6 +2777,23 @@ app.whenReady().then(async () => {
       return { ok: true };
     }
 
+    if (act === 'shoutout') {
+      const targetUser = String(params.user || body.user || '').trim();
+      if (!targetUser) return { ok: false, error: 'Parameter ?user= fehlt.' };
+      return await triggerShoutout(targetUser, { isRaid: false, postChat: true });
+    }
+
+    if (act === 'stream-screen') {
+      const mode = String(params.mode || body.mode || '').trim().toLowerCase();
+      const minutes = params.minutes !== undefined ? Number(params.minutes) : (body.minutes !== undefined ? Number(body.minutes) : undefined);
+      const patch = {};
+      if (['starting', 'brb', 'ending'].includes(mode)) patch.mode = mode;
+      if (Number.isFinite(minutes)) patch.minutes = minutes;
+      if (params.headline || body.headline) patch.headline = String(params.headline || body.headline);
+      if (params.subtitle || body.subtitle) patch.subtitle = String(params.subtitle || body.subtitle);
+      return { ok: true, streamScreen: updateStreamScreen(patch) };
+    }
+
     if (act === 'toggle-poll') {
       if (params.visible === 'true' || params.visible === '1' || body.visible === true) {
         activePoll.visible = true;
@@ -3027,6 +3249,9 @@ app.whenReady().then(async () => {
       lastLcuPollAt = now;
       const lcu = await gameAddons.readLolLcuRankedStats();
       if (!lcu?.ok) return lcu;
+      if (autoSceneSwitcher.lastPhaseByGame.get('lol') !== 'ingame') {
+        autoSceneSwitcher.reportPhase('lol', 'lobby');
+      }
       if (lcu.role) global.__lastLcuLolRole = lcu.role;
       const cfg = loadConfig();
       const ga = gameAddons.normalizeGameAddonsConfig(cfg.gameAddons);
@@ -3067,9 +3292,11 @@ app.whenReady().then(async () => {
     setInterval(async () => {
       const cfg = loadConfig();
       const { addon, ga } = gameAddons.resolveActiveAddon(cfg);
-      if (!ga.lolPollingEnabled) return;
-      if (addon.id !== 'lol' && ga.selectedMode !== 'auto') return;
-      if (addon.id === 'lol' || (ga.selectedMode === 'auto' && !ga.currentGameName)) {
+      const asCfg = autoSceneSwitcher.normalizeConfig(cfg.autoSceneSwitcher);
+      const lolAutoSwitchActive = asCfg.enabled && asCfg.rules?.lol?.enabled && (asCfg.rules.lol.lobbyScene || asCfg.rules.lol.ingameScene);
+      if (!ga.lolPollingEnabled && !lolAutoSwitchActive) return;
+      if (addon.id !== 'lol' && ga.selectedMode !== 'auto' && !lolAutoSwitchActive) return;
+      if (addon.id === 'lol' || (ga.selectedMode === 'auto' && !ga.currentGameName) || lolAutoSwitchActive) {
         syncLcuIntoConfig(false).catch(() => {});
       }
       try {
@@ -3102,6 +3329,7 @@ app.whenReady().then(async () => {
           return false;
         }) || players[0];
         if (me) {
+          autoSceneSwitcher.reportPhase('lol', 'ingame');
           if (ga.selectedMode === 'auto' && addon.id !== 'lol') {
             ga.currentGameName = 'League of Legends';
             syncLcuIntoConfig(false).catch(() => {});
@@ -3209,8 +3437,14 @@ app.whenReady().then(async () => {
           cfg.gameAddons = ga;
           saveConfig(cfg);
           broadcastGameAddonsState(cfg);
+        } else if (autoSceneSwitcher.lastPhaseByGame.get('lol') === 'ingame') {
+          autoSceneSwitcher.reportPhase('lol', 'lobby');
         }
-      } catch (e) {}
+      } catch (e) {
+        if (autoSceneSwitcher.lastPhaseByGame.get('lol') === 'ingame') {
+          autoSceneSwitcher.reportPhase('lol', 'lobby');
+        }
+      }
     }, 4000);
 
     if (saved.chatDockOpen) {
@@ -5446,6 +5680,52 @@ app.whenReady().then(async () => {
     } catch (err) {
       return { ok: false, error: err.message };
     }
+  });
+
+  ipcMain.handle('auto-scene-switcher-get', () => {
+    return { ok: true, ...autoSceneSwitcher.getState() };
+  });
+
+  ipcMain.handle('auto-scene-switcher-save', (_ev, nextCfg) => {
+    const cfg = loadConfig();
+    cfg.autoSceneSwitcher = autoSceneSwitcher.normalizeConfig(nextCfg);
+    saveConfig(cfg);
+    const state = autoSceneSwitcher.getState();
+    broadcastToWindows('auto-scene-switcher-updated', state);
+    return { ok: true, ...state };
+  });
+
+  ipcMain.handle('auto-scene-switcher-test', (_ev, payload = {}) => {
+    const gameId = String(payload.gameId || 'lol');
+    const phase = String(payload.phase || 'ingame');
+    autoSceneSwitcher.lastPhaseByGame.delete(gameId);
+    const triggered = autoSceneSwitcher.reportPhase(gameId, phase, { immediate: true });
+    return { ok: triggered, ...autoSceneSwitcher.getState() };
+  });
+
+  ipcMain.handle('eventsub-get-state', () => {
+    return { ok: true, ...twitchEventSub.getState() };
+  });
+
+  ipcMain.handle('shoutout-trigger', async (_ev, payload = {}) => {
+    return await triggerShoutout(payload.user || '', {
+      isRaid: Boolean(payload.isRaid),
+      viewers: Number(payload.viewers || 0),
+      postChat: payload.postChat !== false
+    });
+  });
+
+  ipcMain.handle('shoutout-hide', () => {
+    obsServer.hideShoutout();
+    return { ok: true };
+  });
+
+  ipcMain.handle('stream-screen-get', () => {
+    return { ok: true, streamScreen: streamScreenState };
+  });
+
+  ipcMain.handle('stream-screen-update', (_ev, patch = {}) => {
+    return { ok: true, streamScreen: updateStreamScreen(patch) };
   });
 
   ipcMain.handle('game-addons-lol-record-match', async (_ev, payload = {}) => {

@@ -7453,7 +7453,195 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
         });
       }
     }
+
+    await loadAutoSceneSwitcherPanel(scenes);
   }
+
+  let autoSwitchCache = null;
+  let autoSwitchLastScenes = [];
+
+  function renderAutoSceneSwitcherStatus(state) {
+    const statusEl = document.getElementById('seAutoSwitchStatus');
+    if (!statusEl || !state) return;
+    const isEn = window.__appLang === 'en';
+    const cfg = state.config || {};
+    const st = state.status || {};
+    if (!cfg.enabled) {
+      statusEl.style.color = '#94a3b8';
+      statusEl.textContent = isEn
+        ? '⚫ Inactive — enable above and assign Lobby & In-Game scenes per game.'
+        : '⚫ Inaktiv — oben aktivieren und unten Lobby- & Ingame-Szenen zuweisen.';
+      return;
+    }
+    if (st.lastError) {
+      statusEl.style.color = '#f87171';
+      statusEl.textContent = `⚠️ ${st.lastError}`;
+      return;
+    }
+    if (st.lastSwitchedScene) {
+      const phaseLabel = st.currentPhase === 'ingame' ? 'Ingame' : 'Lobby';
+      statusEl.style.color = '#4ade80';
+      statusEl.textContent = isEn
+        ? `🟢 Active — ${st.activeGameName || st.activeGameId} (${phaseLabel}) → "${st.lastSwitchedScene}"`
+        : `🟢 Aktiv — ${st.activeGameName || st.activeGameId} (${phaseLabel}) → „${st.lastSwitchedScene}“`;
+      return;
+    }
+    if (st.currentPhase) {
+      statusEl.style.color = '#38bdf8';
+      statusEl.textContent = isEn
+        ? `🔵 Active — detected ${st.activeGameName || st.activeGameId}: ${st.currentPhase}`
+        : `🔵 Aktiv — erkannt: ${st.activeGameName || st.activeGameId} (${st.currentPhase})`;
+      return;
+    }
+    statusEl.style.color = '#4ade80';
+    statusEl.textContent = isEn
+      ? '🟢 Active — waiting for local game phase change (Lobby ↔ In-Game)...'
+      : '🟢 Aktiv — warte auf lokalen Spielphasen-Wechsel (Lobby ↔ Ingame)...';
+  }
+
+  async function saveAutoSceneSwitcherFromUi() {
+    if (!autoSwitchCache) return;
+    const enabledEl = document.getElementById('seAutoSwitchEnabled');
+    const delayEl = document.getElementById('seAutoSwitchDelayMs');
+    const listEl = document.getElementById('seAutoSwitchRulesList');
+    const rules = { ...(autoSwitchCache.config?.rules || {}) };
+    if (listEl) {
+      listEl.querySelectorAll('[data-as-game-id]').forEach((row) => {
+        const gid = row.getAttribute('data-as-game-id');
+        if (!gid) return;
+        rules[gid] = {
+          enabled: row.querySelector('.as-rule-enabled')?.checked !== false,
+          lobbyScene: row.querySelector('.as-rule-lobby')?.value || '',
+          ingameScene: row.querySelector('.as-rule-ingame')?.value || ''
+        };
+      });
+    }
+    const nextCfg = {
+      enabled: Boolean(enabledEl?.checked),
+      delayMs: Math.max(0, Math.min(15000, parseInt(delayEl?.value || '1500', 10) || 0)),
+      rules
+    };
+    const res = await window.omnichat.autoSceneSwitcherSave?.(nextCfg);
+    if (res?.ok) {
+      autoSwitchCache = res;
+      renderAutoSceneSwitcherStatus(res);
+    }
+  }
+
+  async function loadAutoSceneSwitcherPanel(scenes = null) {
+    if (Array.isArray(scenes)) autoSwitchLastScenes = scenes;
+    const res = await window.omnichat.autoSceneSwitcherGet?.();
+    if (!res?.ok) return;
+    autoSwitchCache = res;
+    const isEn = window.__appLang === 'en';
+    const cfg = res.config || { enabled: false, delayMs: 1500, rules: {} };
+    const providers = Array.isArray(res.providers) ? res.providers : [];
+    const sceneList = autoSwitchLastScenes.length
+      ? autoSwitchLastScenes
+      : Array.from(document.getElementById('seSelectScene')?.options || []).map((o) => o.value).filter(Boolean);
+
+    const enabledEl = document.getElementById('seAutoSwitchEnabled');
+    const delayEl = document.getElementById('seAutoSwitchDelayMs');
+    const listEl = document.getElementById('seAutoSwitchRulesList');
+    if (enabledEl) enabledEl.checked = Boolean(cfg.enabled);
+    if (delayEl) delayEl.value = String(cfg.delayMs ?? 1500);
+    renderAutoSceneSwitcherStatus(res);
+
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    const buildSceneOptions = (selectEl, selectedVal) => {
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.textContent = isEn ? '— Do not switch —' : '— Nicht wechseln —';
+      selectEl.appendChild(emptyOpt);
+      const allOpts = new Set(sceneList);
+      if (selectedVal) allOpts.add(selectedVal);
+      allOpts.forEach((sc) => {
+        const opt = document.createElement('option');
+        opt.value = sc;
+        opt.textContent = sc;
+        if (sc === selectedVal) opt.selected = true;
+        selectEl.appendChild(opt);
+      });
+    };
+
+    providers.forEach((prov) => {
+      const rule = cfg.rules?.[prov.id] || { enabled: true, lobbyScene: '', ingameScene: '' };
+      const row = document.createElement('div');
+      row.setAttribute('data-as-game-id', prov.id);
+      row.style.cssText = 'display:grid;grid-template-columns:minmax(150px,1.1fr) 1fr 1fr auto;gap:6px;align-items:center;padding:6px 8px;border-radius:7px;background:rgba(2,6,23,0.68);border:1px solid rgba(148,163,184,0.2);';
+
+      const titleCol = document.createElement('label');
+      titleCol.style.cssText = 'display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0;';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.className = 'as-rule-enabled';
+      chk.checked = rule.enabled !== false;
+      chk.addEventListener('change', saveAutoSceneSwitcherFromUi);
+      const metaWrap = document.createElement('div');
+      metaWrap.style.cssText = 'min-width:0;display:flex;flex-direction:column;';
+      const nameSpan = document.createElement('span');
+      nameSpan.style.cssText = 'font-size:11px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+      nameSpan.textContent = `${prov.icon || '🎮'} ${prov.name}`;
+      const srcSpan = document.createElement('span');
+      srcSpan.style.cssText = 'font-size:9.5px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+      srcSpan.textContent = prov.sourceLabel || '';
+      srcSpan.title = prov.sourceLabel || '';
+      metaWrap.append(nameSpan, srcSpan);
+      titleCol.append(chk, metaWrap);
+
+      const lobbyWrap = document.createElement('label');
+      lobbyWrap.style.cssText = 'display:flex;flex-direction:column;gap:2px;font-size:9.5px;color:#94a3b8;min-width:0;';
+      const lobbyLbl = document.createElement('span');
+      lobbyLbl.textContent = isEn ? '🏠 Lobby Scene' : '🏠 Lobby-Szene';
+      const lobbySel = document.createElement('select');
+      lobbySel.className = 'as-rule-lobby';
+      lobbySel.style.cssText = 'width:100%;font-size:10.5px;';
+      buildSceneOptions(lobbySel, rule.lobbyScene || '');
+      lobbySel.addEventListener('change', saveAutoSceneSwitcherFromUi);
+      lobbyWrap.append(lobbyLbl, lobbySel);
+
+      const ingameWrap = document.createElement('label');
+      ingameWrap.style.cssText = 'display:flex;flex-direction:column;gap:2px;font-size:9.5px;color:#94a3b8;min-width:0;';
+      const ingameLbl = document.createElement('span');
+      ingameLbl.textContent = isEn ? '⚔️ In-Game Scene' : '⚔️ Ingame-Szene';
+      const ingameSel = document.createElement('select');
+      ingameSel.className = 'as-rule-ingame';
+      ingameSel.style.cssText = 'width:100%;font-size:10.5px;';
+      buildSceneOptions(ingameSel, rule.ingameScene || '');
+      ingameSel.addEventListener('change', saveAutoSceneSwitcherFromUi);
+      ingameWrap.append(ingameLbl, ingameSel);
+
+      const testCol = document.createElement('div');
+      testCol.style.cssText = 'display:flex;gap:3px;align-self:end;';
+      const btnTestLobby = document.createElement('button');
+      btnTestLobby.type = 'button';
+      btnTestLobby.className = 'btn-sm';
+      btnTestLobby.style.cssText = 'padding:3px 6px;font-size:10px;';
+      btnTestLobby.textContent = '🏠';
+      btnTestLobby.title = isEn ? 'Test Lobby scene switch' : 'Lobby-Szenenwechsel testen';
+      btnTestLobby.addEventListener('click', () => window.omnichat.autoSceneSwitcherTest?.({ gameId: prov.id, phase: 'lobby' }));
+      const btnTestIngame = document.createElement('button');
+      btnTestIngame.type = 'button';
+      btnTestIngame.className = 'btn-sm';
+      btnTestIngame.style.cssText = 'padding:3px 6px;font-size:10px;';
+      btnTestIngame.textContent = '⚔️';
+      btnTestIngame.title = isEn ? 'Test In-Game scene switch' : 'Ingame-Szenenwechsel testen';
+      btnTestIngame.addEventListener('click', () => window.omnichat.autoSceneSwitcherTest?.({ gameId: prov.id, phase: 'ingame' }));
+      testCol.append(btnTestLobby, btnTestIngame);
+
+      row.append(titleCol, lobbyWrap, ingameWrap, testCol);
+      listEl.appendChild(row);
+    });
+  }
+
+  document.getElementById('seAutoSwitchEnabled')?.addEventListener('change', saveAutoSceneSwitcherFromUi);
+  document.getElementById('seAutoSwitchDelayMs')?.addEventListener('change', saveAutoSceneSwitcherFromUi);
+  window.omnichat.onAutoSceneSwitcherUpdated?.((state) => {
+    autoSwitchCache = state;
+    renderAutoSceneSwitcherStatus(state);
+  });
 
   btnToggleTransitions?.addEventListener('click', () => setTransitionsView(!transitionsViewOpen));
   trBidirChk?.addEventListener('change', () => {
@@ -10868,4 +11056,57 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
 
   document.getElementById('btnOpenGameAddons')?.addEventListener('click', loadThemes);
   loadThemes();
+})();
+
+(() => {
+  const esBadge = document.getElementById('eventSubLiveBadge');
+  const soInput = document.getElementById('inputQuickShoutout');
+  const soStatus = document.getElementById('shoutoutScreenStatus');
+
+  const renderEventSubBadge = (st) => {
+    if (!esBadge) return;
+    if (st?.connected) {
+      const count = Array.isArray(st.activeSubscriptions) ? st.activeSubscriptions.length : 0;
+      esBadge.textContent = `(EventSub: ${count} aktiv)`;
+      esBadge.style.color = '#4ade80';
+      esBadge.title = `Twitch EventSub aktiv: ${(st.activeSubscriptions || []).join(', ') || 'verbunden'}${st.missingScopes?.length ? ` | Fehlende Scopes: ${st.missingScopes.join(', ')}` : ''}`;
+    } else {
+      esBadge.textContent = '(EventSub: Aus)';
+      esBadge.style.color = '#94a3b8';
+    }
+  };
+
+  window.omnichat.eventSubGetState?.().then(renderEventSubBadge).catch(() => {});
+  window.omnichat.onEventSubState?.(renderEventSubBadge);
+
+  document.getElementById('btnQuickShoutout')?.addEventListener('click', async () => {
+    const user = String(soInput?.value || '').trim();
+    if (!user) return;
+    if (soStatus) { soStatus.style.color = '#38bdf8'; soStatus.textContent = `⏳ Lade Shoutout für ${user}...`; }
+    const res = await window.omnichat.shoutoutTrigger?.({ user, postChat: true });
+    if (res?.ok && soStatus) {
+      soStatus.style.color = '#4ade80';
+      soStatus.textContent = `🎬 Shoutout aktiv: ${res.shoutout?.displayName || user}${res.shoutout?.clip ? ' (inkl. Clip!)' : ''}`;
+    } else if (soStatus) {
+      soStatus.style.color = '#f87171';
+      soStatus.textContent = `⚠️ ${res?.error || 'Shoutout fehlgeschlagen.'}`;
+    }
+  });
+
+  document.getElementById('btnHideShoutout')?.addEventListener('click', async () => {
+    await window.omnichat.shoutoutHide?.();
+    if (soStatus) { soStatus.style.color = '#94a3b8'; soStatus.textContent = '🙈 Shoutout ausgeblendet.'; }
+  });
+
+  const setScreen = async (patch, msg) => {
+    const res = await window.omnichat.streamScreenUpdate?.(patch);
+    if (res?.ok && soStatus) {
+      soStatus.style.color = '#38bdf8';
+      soStatus.textContent = msg;
+    }
+  };
+  document.getElementById('btnScreenStarting')?.addEventListener('click', () => setScreen({ mode: 'starting', minutes: 5 }, '⏳ Starting Soon (05:00 Countdown) aktiv!'));
+  document.getElementById('btnScreenBrb')?.addEventListener('click', () => setScreen({ mode: 'brb', minutes: 3 }, '☕ BRB / Pause (03:00 Countdown) aktiv!'));
+  document.getElementById('btnScreenEnding')?.addEventListener('click', () => setScreen({ mode: 'ending' }, '🌙 Stream-Ende Screen aktiv!'));
+  document.getElementById('btnScreenPlus1m')?.addEventListener('click', () => setScreen({ addSeconds: 60 }, '⏱️ Countdown +1 Min verlängert!'));
 })();
