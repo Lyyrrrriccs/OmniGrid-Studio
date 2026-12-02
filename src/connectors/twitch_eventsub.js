@@ -2,7 +2,22 @@ const { EventEmitter } = require('events');
 const https = require('https');
 const WebSocket = require('ws');
 
-const EVENTSUB_WS_URL = 'wss://eventsub.wss.twitch.tv/ws?keepalive_timeout_seconds=30';
+const EVENTSUB_HOST = 'eventsub.wss.twitch.tv';
+const EVENTSUB_WS_URL = `wss://${EVENTSUB_HOST}/ws?keepalive_timeout_seconds=30`;
+
+function sanitizeEventSubUrl(rawUrl) {
+  if (!rawUrl) return EVENTSUB_WS_URL;
+  try {
+    const u = new URL(String(rawUrl));
+    if (u.protocol !== 'wss:' || u.hostname !== EVENTSUB_HOST || !u.pathname.startsWith('/')) {
+      return EVENTSUB_WS_URL;
+    }
+    // Reconstruct against the pinned Twitch EventSub host to prevent SSRF
+    return `wss://${EVENTSUB_HOST}${u.pathname}${u.search}`;
+  } catch (e) {
+    return EVENTSUB_WS_URL;
+  }
+}
 
 /**
  * Local-First Twitch EventSub WebSocket Client.
@@ -107,9 +122,10 @@ class TwitchEventSubClient extends EventEmitter {
 
   _connect(url) {
     if (this.manualStop || !this.creds) return;
+    const safeUrl = sanitizeEventSubUrl(url);
     let ws;
     try {
-      ws = new WebSocket(url);
+      ws = new WebSocket(safeUrl);
     } catch (err) {
       this._scheduleReconnect(8000);
       return;
@@ -144,13 +160,9 @@ class TwitchEventSubClient extends EventEmitter {
       }
 
       if (metaType === 'session_reconnect') {
-        const nextUrl = String(payload?.session?.reconnect_url || '');
+        const nextUrl = sanitizeEventSubUrl(payload?.session?.reconnect_url || '');
         this.emit('log', 'info', '🔄 Twitch EventSub Reconnect angefordert — wechsle Verbindung...');
-        if (nextUrl && nextUrl.startsWith('wss://')) {
-          this._scheduleReconnect(250, nextUrl);
-        } else {
-          this._scheduleReconnect(2000);
-        }
+        this._scheduleReconnect(250, nextUrl);
         return;
       }
 
