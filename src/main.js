@@ -519,6 +519,7 @@ function getBuiltinObsOverlays(port = 4588) {
     { id: 'screen-starting', label: '⏳ Starting Soon Screen (1920×1080, Countdown)', inputName: 'OmniGrid Starting Soon', url: `${base}/stream-screen?mode=starting`, width: 1920, height: 1080, posX: 0, posY: 0 },
     { id: 'screen-brb', label: '☕ Pause / BRB Screen (1920×1080)', inputName: 'OmniGrid BRB Screen', url: `${base}/stream-screen?mode=brb`, width: 1920, height: 1080, posX: 0, posY: 0 },
     { id: 'screen-ending', label: '🌙 Stream-Ende Screen (1920×1080)', inputName: 'OmniGrid Stream-Ende', url: `${base}/stream-screen?mode=ending`, width: 1920, height: 1080, posX: 0, posY: 0 },
+    { id: 'christmas-overlay', label: '🎄 Weihnachts-Overlay (Schnee, Lichterkette & Rahmen — alle Sets)', inputName: 'OmniGrid Weihnachten', url: `${base}/christmas-overlay`, width: 1920, height: 1080, posX: 0, posY: 0 },
     { id: 'soundboard', label: '🔊 Soundboard Audio-Player', inputName: 'OmniGrid Soundboard', url: `${base}/soundboard`, width: 320, height: 120, posX: 24, posY: 940, rerouteAudio: true }
   ];
 }

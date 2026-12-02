@@ -10690,6 +10690,7 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
   const packBelongsToSet = (pack, setId) => {
     if (!pack || !setId) return false;
     const explicit = String(pack.addonId || pack.overlaySet || '').trim().toLowerCase();
+    if (explicit === 'all') return true;
     if (explicit) return explicit === setId;
     return setId === 'lol';
   };

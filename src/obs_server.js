@@ -2,7 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const WebSocket = require('ws');
-const { OBS_SHOUTOUT_HTML, OBS_STREAM_SCREEN_HTML } = require('./stream_screens');
+const { OBS_SHOUTOUT_HTML, OBS_STREAM_SCREEN_HTML, OBS_CHRISTMAS_OVERLAY_HTML } = require('./stream_screens');
 
 const OBS_OVERLAY_HTML = `<!DOCTYPE html>
 <html lang="de">
@@ -12069,6 +12069,8 @@ class ObsServer {
           res.end(withTransitionAutoHide(OBS_SHOUTOUT_HTML));
         } else if (urlPath === '/stream-screen') {
           res.end(withTransitionAutoHide(OBS_STREAM_SCREEN_HTML));
+        } else if (urlPath === '/christmas-overlay') {
+          res.end(withTransitionAutoHide(OBS_CHRISTMAS_OVERLAY_HTML));
         } else {
           res.end(withChampionTheme(OBS_OVERLAY_HTML));
         }
@@ -12281,9 +12283,12 @@ class ObsServer {
   }
 
   getEffectiveChampionTheme() {
+    const pack = this.currentChampionTheme || null;
+    if (!pack) return null;
+    if (pack.addonId === 'all') return pack;
     const activeAddon = this.currentGameStats && this.currentGameStats.addonId;
     if (activeAddon && activeAddon !== 'lol') return null;
-    return this.currentChampionTheme || null;
+    return pack;
   }
 
   broadcastChampionTheme(pack) {
