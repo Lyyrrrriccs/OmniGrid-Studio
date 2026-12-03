@@ -110,16 +110,18 @@ async function fetchLatestReleaseWebFallback() {
   const titleText = titleMatch ? titleMatch[1].trim() : '';
   const tagMatch = finalUrl.match(/\/releases\/tag\/([^/?#]+)/i);
   const tagName = tagMatch ? decodeURIComponent(tagMatch[1]) : 'latest-build';
+  const timeMatch = html.match(/<relative-time[^>]*datetime="([^"]+)"/i);
+  const publishedAt = timeMatch ? timeMatch[1].trim() : '';
   const assets = [
     {
       name: 'OmniGridStudio-macOS.zip',
       browser_download_url: `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest/download/OmniGridStudio-macOS.zip`,
-      updated_at: ''
+      updated_at: publishedAt
     },
     {
       name: 'OmniGridStudio-Windows.zip',
       browser_download_url: `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest/download/OmniGridStudio-Windows.zip`,
-      updated_at: ''
+      updated_at: publishedAt
     }
   ];
   return {
@@ -127,7 +129,7 @@ async function fetchLatestReleaseWebFallback() {
     name: titleText,
     html_url: finalUrl || latestUrl,
     body: '',
-    published_at: '',
+    published_at: publishedAt,
     assets
   };
 }
@@ -237,17 +239,44 @@ class GitHubAutoUpdater {
     return { ...this.state };
   }
 
-  getLocalBuildTimestamp() {
+  getLastInstalledMarker() {
     try {
       const markerPath = path.join(app.getPath('userData'), 'updates', 'last_installed.json');
       if (fs.existsSync(markerPath)) {
-        const data = JSON.parse(fs.readFileSync(markerPath, 'utf8'));
-        if (data?.assetUpdatedAt) {
-          const ts = Date.parse(data.assetUpdatedAt);
-          if (!Number.isNaN(ts)) return ts;
-        }
+        return JSON.parse(fs.readFileSync(markerPath, 'utf8')) || {};
       }
     } catch (e) {}
+    return {};
+  }
+
+  getLastDownloadedMarker() {
+    try {
+      const markerPath = path.join(app.getPath('userData'), 'updates', 'last_downloaded.json');
+      if (fs.existsSync(markerPath)) {
+        return JSON.parse(fs.readFileSync(markerPath, 'utf8')) || {};
+      }
+    } catch (e) {}
+    return {};
+  }
+
+  getEffectiveCurrentVersion() {
+    let best = String(app.getVersion() || '').trim();
+    try {
+      const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+      const pkgVer = String(pkg?.version || '').trim();
+      if (pkgVer && (!best || isNewerVersion(pkgVer, best))) best = pkgVer;
+    } catch (e) {}
+    const installedVer = String(this.getLastInstalledMarker()?.version || '').trim();
+    if (installedVer && (!best || isNewerVersion(installedVer, best))) best = installedVer;
+    return best || app.getVersion();
+  }
+
+  getLocalBuildTimestamp() {
+    const marker = this.getLastInstalledMarker();
+    if (marker?.assetUpdatedAt) {
+      const ts = Date.parse(marker.assetUpdatedAt);
+      if (!Number.isNaN(ts)) return ts;
+    }
     try {
       const pkgPath = path.join(__dirname, '..', 'package.json');
       const st = fs.statSync(pkgPath);
@@ -260,7 +289,7 @@ class GitHubAutoUpdater {
   async checkForUpdates({ autoDownload = true, forceDownload = false } = {}) {
     if (this._checking) return this.getState();
     this._checking = true;
-    const currentVersion = app.getVersion();
+    const currentVersion = this.getEffectiveCurrentVersion();
     this.emit({ status: 'checking', currentVersion, error: '', percent: 0 });
 
     try {
@@ -332,6 +361,35 @@ class GitHubAutoUpdater {
       fs.mkdirSync(updatesDir, { recursive: true });
       const destPath = path.join(updatesDir, asset.name);
       this._latestAssetUpdatedAt = asset.updated_at || rel.published_at || new Date().toISOString();
+      this._latestVersionLabel = latestVersionLabel;
+      this._latestTagName = rawTag;
+
+      // Skip re-downloading if this exact version + asset is already downloaded intact on disk
+      if (!forceDownload && fs.existsSync(destPath)) {
+        const prevDl = this.getLastDownloadedMarker();
+        let diskSize = 0;
+        try { diskSize = fs.statSync(destPath).size; } catch (e) {}
+        if (
+          diskSize > 1024 * 100 &&
+          prevDl.assetName === asset.name &&
+          prevDl.size === diskSize &&
+          (
+            (latestVersionLabel && prevDl.version === latestVersionLabel) ||
+            (this._latestAssetUpdatedAt && prevDl.assetUpdatedAt === this._latestAssetUpdatedAt)
+          )
+        ) {
+          return this.emit({
+            status: 'downloaded',
+            latestVersion: latestVersionLabel,
+            releaseUrl,
+            releaseNotes,
+            assetName: asset.name,
+            filePath: destPath,
+            percent: 100,
+            error: ''
+          });
+        }
+      }
 
       this.emit({
         status: 'downloading',
@@ -346,6 +404,22 @@ class GitHubAutoUpdater {
       await downloadFile(asset.browser_download_url, destPath, (prog) => {
         this.emit({ status: 'downloading', percent: prog.percent });
       });
+
+      try {
+        const dlSize = fs.statSync(destPath).size;
+        fs.writeFileSync(
+          path.join(updatesDir, 'last_downloaded.json'),
+          JSON.stringify({
+            version: latestVersionLabel,
+            tagName: rawTag,
+            assetName: asset.name,
+            assetUpdatedAt: this._latestAssetUpdatedAt,
+            size: dlSize,
+            downloadedAt: new Date().toISOString()
+          }),
+          'utf8'
+        );
+      } catch (e) {}
 
       return this.emit({
         status: 'downloaded',
@@ -375,7 +449,13 @@ class GitHubAutoUpdater {
       const markerPath = path.join(app.getPath('userData'), 'updates', 'last_installed.json');
       fs.writeFileSync(
         markerPath,
-        JSON.stringify({ assetUpdatedAt: this._latestAssetUpdatedAt || new Date().toISOString() }),
+        JSON.stringify({
+          version: this._latestVersionLabel || this.state.latestVersion || '',
+          tagName: this._latestTagName || '',
+          assetName: this.state.assetName || path.basename(filePath),
+          assetUpdatedAt: this._latestAssetUpdatedAt || new Date().toISOString(),
+          installedAt: new Date().toISOString()
+        }),
         'utf8'
       );
     } catch (e) {}
