@@ -21,6 +21,7 @@ const nanoleafLights = require('./nanoleaf_lights');
 const obsAutoConfig = require('./obs_auto_config');
 const { MultiStreamRelay, normalizeRelayConfig, buildActiveDestinations } = require('./multistream_relay');
 const { VoiceControlBridge, normalizeVoiceConfig } = require('./voice_control');
+const { LocalMicVoiceListener, parseVoiceCommand } = require('./mic_voice_commands');
 const themePacks = require('./theme_packs');
 const { AutoSceneSwitcher } = require('./auto_scene_switcher');
 
@@ -1608,6 +1609,7 @@ function forwardChatMessage(msg) {
 
     obsServer.broadcastChat(enriched);
     broadcastToWindows('chat-message', enriched);
+    if (enriched.author && !enriched.isSelf) rememberRecentChatter(enriched.author);
     processHypeMessage(enriched, cfg);
     handlePollVote(enriched);
     handleCustomChatCommand(enriched, cfg);
@@ -2050,6 +2052,237 @@ function incrementGoalForEvent(ev) {
 }
 
 const recentRaidShoutouts = new Map();
+const recentTwitchChatters = [];
+let localMicVoice = null;
+let pendingMicVoiceAction = null;
+let pendingMicVoiceTimer = null;
+
+function rememberRecentChatter(author) {
+  const clean = String(author || '').trim();
+  if (!clean || clean.length < 2) return;
+  const low = clean.toLowerCase();
+  const idx = recentTwitchChatters.findIndex((u) => u.toLowerCase() === low);
+  if (idx >= 0) recentTwitchChatters.splice(idx, 1);
+  recentTwitchChatters.unshift(clean);
+  if (recentTwitchChatters.length > 180) recentTwitchChatters.length = 180;
+}
+
+function getLocalMicVoice() {
+  if (!localMicVoice) {
+    localMicVoice = new LocalMicVoiceListener(app.getPath('userData'));
+  }
+  return localMicVoice;
+}
+
+function clearPendingMicVoiceAction() {
+  pendingMicVoiceAction = null;
+  if (pendingMicVoiceTimer) {
+    clearTimeout(pendingMicVoiceTimer);
+    pendingMicVoiceTimer = null;
+  }
+}
+
+async function executeParsedMicVoiceCommand(parsed, cfg, forceConfirmed = false) {
+  if (!parsed || parsed.intent === 'empty') {
+    const res = { ok: false, phase: 'idle', error: 'Kein Sprachbefehl erkannt (Stille).' };
+    broadcastToWindows('mic-voice-state', res);
+    return res;
+  }
+
+  if (parsed.intent === 'ban') {
+    if (!parsed.targetUser) return { ok: false, error: 'Kein Benutzername für Ban erkannt.' };
+    if (!forceConfirmed && cfg.micVoiceConfirmBan !== false) {
+      clearPendingMicVoiceAction();
+      pendingMicVoiceAction = { parsed, createdAt: Date.now() };
+      pendingMicVoiceTimer = setTimeout(() => {
+        if (pendingMicVoiceAction?.parsed === parsed) {
+          clearPendingMicVoiceAction();
+          broadcastToWindows('mic-voice-state', { phase: 'idle', message: 'Ban-Bestätigung abgelaufen.' });
+        }
+      }, 10000);
+      const confirmPayload = {
+        ok: true,
+        phase: 'confirm',
+        intent: 'ban',
+        targetUser: parsed.targetUser,
+        matchedFromChat: parsed.matchedFromChat,
+        confidence: parsed.confidence,
+        transcript: parsed.transcript,
+        message: `⚠️ Ban für "${parsed.targetUser}" bestätigen? (Stream Deck nochmal drücken oder klicken)`
+      };
+      broadcastToWindows('mic-voice-state', confirmPayload);
+      return confirmPayload;
+    }
+    clearPendingMicVoiceAction();
+    if (demoActive) {
+      obsServer.deleteUserMessages(parsed.targetUser.toLowerCase());
+      const out = { ok: true, phase: 'done', message: `🔨 [Demo] "${parsed.targetUser}" wurde gebannt!`, parsed };
+      broadcastToWindows('mic-voice-state', out);
+      return out;
+    }
+    const banRes = await twitch.banUser(parsed.targetUser, 0, `OmniGrid Voice Ban ("${parsed.transcript}")`);
+    if (banRes.ok) {
+      obsServer.deleteUserMessages(parsed.targetUser.toLowerCase());
+      appendDiagLog('twitch', 'info', `🎙️ Voice-Ban ausgeführt: ${banRes.user} (gesagt: "${parsed.transcript}")`);
+      const out = { ok: true, phase: 'done', message: `🔨 "${banRes.user}" wurde auf Twitch gebannt!`, parsed };
+      broadcastToWindows('mic-voice-state', out);
+      return out;
+    }
+    const errOut = { ok: false, phase: 'error', error: banRes.error || 'Ban fehlgeschlagen.', parsed };
+    broadcastToWindows('mic-voice-state', errOut);
+    return errOut;
+  }
+
+  if (parsed.intent === 'timeout') {
+    const sec = Number(parsed.durationSec || 600);
+    if (demoActive) {
+      obsServer.deleteUserMessages(parsed.targetUser.toLowerCase());
+      const out = { ok: true, phase: 'done', message: `⏱️ [Demo] "${parsed.targetUser}" Timeout (${sec}s)!`, parsed };
+      broadcastToWindows('mic-voice-state', out);
+      return out;
+    }
+    const toRes = await twitch.banUser(parsed.targetUser, sec, `OmniGrid Voice Timeout (${sec}s)`);
+    if (toRes.ok) {
+      obsServer.deleteUserMessages(parsed.targetUser.toLowerCase());
+      appendDiagLog('twitch', 'info', `🎙️ Voice-Timeout ausgeführt: ${toRes.user} (${sec}s)`);
+      const out = { ok: true, phase: 'done', message: `⏱️ "${toRes.user}" Timeout (${sec}s) ausgeführt!`, parsed };
+      broadcastToWindows('mic-voice-state', out);
+      return out;
+    }
+    const errOut = { ok: false, phase: 'error', error: toRes.error || 'Timeout fehlgeschlagen.', parsed };
+    broadcastToWindows('mic-voice-state', errOut);
+    return errOut;
+  }
+
+  if (parsed.intent === 'unban') {
+    const res = demoActive ? { ok: true, user: parsed.targetUser } : await twitch.unbanUser(parsed.targetUser);
+    const out = res.ok
+      ? { ok: true, phase: 'done', message: `✅ "${res.user}" wurde entbannt!`, parsed }
+      : { ok: false, phase: 'error', error: res.error || 'Unban fehlgeschlagen.', parsed };
+    broadcastToWindows('mic-voice-state', out);
+    return out;
+  }
+
+  if (parsed.intent === 'shoutout') {
+    const res = await triggerShoutout(parsed.targetUser, { isRaid: false, postChat: true });
+    const out = res.ok
+      ? { ok: true, phase: 'done', message: `🎬 Shoutout gestartet für "${res.shoutout?.displayName || parsed.targetUser}"!`, parsed }
+      : { ok: false, phase: 'error', error: res.error || 'Shoutout fehlgeschlagen.', parsed };
+    broadcastToWindows('mic-voice-state', out);
+    return out;
+  }
+
+  if (parsed.intent === 'clip') {
+    const res = await executeVoiceCommand('clip', {}, { source: 'mic' });
+    const out = { ok: Boolean(res?.ok), phase: res?.ok ? 'done' : 'error', message: res?.message, error: res?.error, parsed };
+    broadcastToWindows('mic-voice-state', out);
+    return out;
+  }
+
+  if (parsed.intent === 'marker') {
+    try {
+      const desc = parsed.description || 'Voice Marker';
+      if (!demoActive) await twitch.createStreamMarker(desc);
+      const out = { ok: true, phase: 'done', message: `🚩 Stream-Marker gesetzt: "${desc}"`, parsed };
+      broadcastToWindows('mic-voice-state', out);
+      return out;
+    } catch (err) {
+      const out = { ok: false, phase: 'error', error: err.message, parsed };
+      broadcastToWindows('mic-voice-state', out);
+      return out;
+    }
+  }
+
+  if (parsed.intent === 'hype') {
+    const res = await executeVoiceCommand('hype', {}, { source: 'mic' });
+    const out = { ok: Boolean(res?.ok), phase: res?.ok ? 'done' : 'error', message: res?.message, error: res?.error, parsed };
+    broadcastToWindows('mic-voice-state', out);
+    return out;
+  }
+
+  if (parsed.intent === 'song') {
+    const track = spotify.currentTrack;
+    if (track?.running && track?.title) {
+      const txt = track.artist ? `🎵 Aktueller Song: ${track.artist} – ${track.title}` : `🎵 Aktueller Song: ${track.title}`;
+      if (!demoActive && twitch.connected && twitch.canWrite) {
+        try { twitch.sendMessage(txt); } catch (e) {}
+      }
+      const out = { ok: true, phase: 'done', message: txt, parsed };
+      broadcastToWindows('mic-voice-state', out);
+      return out;
+    }
+    const out = { ok: false, phase: 'error', error: 'Aktuell läuft kein erkannter Song.', parsed };
+    broadcastToWindows('mic-voice-state', out);
+    return out;
+  }
+
+  if (parsed.intent === 'obs-scene' && parsed.sceneName) {
+    const res = obsWs.getState()?.connected ? await obsWs.setScene(parsed.sceneName) : { ok: false, error: 'OBS nicht verbunden.' };
+    const out = res?.ok
+      ? { ok: true, phase: 'done', message: `🎬 OBS-Szene gewechselt → "${parsed.sceneName}"`, parsed }
+      : { ok: false, phase: 'error', error: res?.error || 'Szenenwechsel fehlgeschlagen.', parsed };
+    broadcastToWindows('mic-voice-state', out);
+    return out;
+  }
+
+  if (parsed.intent === 'custom-command' && parsed.reply) {
+    if (!demoActive && twitch.connected && twitch.canWrite) {
+      try { twitch.sendMessage(parsed.reply); } catch (e) {}
+    }
+    const out = { ok: true, phase: 'done', message: `💬 Befehl ${parsed.command} gesendet!`, parsed };
+    broadcastToWindows('mic-voice-state', out);
+    return out;
+  }
+
+  const out = { ok: false, phase: 'error', error: `Unbekannter Sprachbefehl: "${parsed.transcript}"`, parsed };
+  broadcastToWindows('mic-voice-state', out);
+  return out;
+}
+
+function buildVoiceParseContext(cfg) {
+  const customRules = [];
+  for (const line of Array.isArray(cfg?.customCommands?.rules) ? cfg.customCommands.rules : []) {
+    const idx = String(line || '').indexOf('|');
+    if (idx === -1) continue;
+    const cmd = line.slice(0, idx).trim().toLowerCase();
+    const reply = line.slice(idx + 1).trim();
+    if (cmd && reply) customRules.push({ cmd: cmd.startsWith('!') ? cmd : `!${cmd}`, reply });
+  }
+  const obsScenes = Array.isArray(obsWs.getState?.()?.scenes) ? obsWs.getState().scenes : [];
+  return {
+    recentUsers: recentTwitchChatters,
+    obsScenes,
+    customCommands: customRules
+  };
+}
+
+async function triggerMicVoiceListen(opts = {}) {
+  const cfg = loadConfig();
+  // Tapping the same Stream Deck key while a Ban confirmation is pending confirms it immediately!
+  if (pendingMicVoiceAction && !opts.skipPendingConfirm) {
+    const pending = pendingMicVoiceAction.parsed;
+    return await executeParsedMicVoiceCommand(pending, cfg, true);
+  }
+  const listener = getLocalMicVoice();
+  if (listener.listening) {
+    return { ok: false, phase: 'listening', error: 'Mikrofon hört bereits zu...' };
+  }
+  const durationSec = Math.max(2, Math.min(10, Number(opts.durationSec || 5.5)));
+  const locale = cfg.appLanguage === 'en' ? 'en-US' : 'de-DE';
+  broadcastToWindows('mic-voice-state', {
+    phase: 'listening',
+    durationSec,
+    message: `🎙️ Mikrofon hört zu (${durationSec}s) — sag z. B. „ban lyrrics“, „timeout max“, „shoutout ...“ oder „clip“`
+  });
+  const cap = await listener.listenOnce({ durationSec, locale });
+  if (!cap.ok) {
+    const errOut = { ok: false, phase: 'error', error: cap.error || 'Mikrofon-Aufnahme fehlgeschlagen.' };
+    broadcastToWindows('mic-voice-state', errOut);
+    return errOut;
+  }
+  const parsed = parseVoiceCommand(cap.transcript || '', buildVoiceParseContext(cfg));
+  return await executeParsedMicVoiceCommand(parsed, cfg, false);
+}
 let streamScreenState = {
   mode: 'starting',
   channel: 'OMNIGRID STUDIO',
@@ -2776,6 +3009,16 @@ app.whenReady().then(async () => {
       obsServer.broadcastPin(null);
       broadcastToWindows('streamdeck-command', { command: 'unpin' });
       return { ok: true };
+    }
+
+    if (act === 'voice-listen') {
+      const dur = params.seconds !== undefined ? Number(params.seconds) : (body.seconds !== undefined ? Number(body.seconds) : 5.5);
+      return await triggerMicVoiceListen({ durationSec: dur });
+    }
+
+    if (act === 'voice-confirm') {
+      if (!pendingMicVoiceAction) return { ok: false, error: 'Keine offene Sprach-Bestätigung.' };
+      return await executeParsedMicVoiceCommand(pendingMicVoiceAction.parsed, loadConfig(), true);
     }
 
     if (act === 'shoutout') {
@@ -5727,6 +5970,35 @@ app.whenReady().then(async () => {
 
   ipcMain.handle('stream-screen-update', (_ev, patch = {}) => {
     return { ok: true, streamScreen: updateStreamScreen(patch) };
+  });
+
+  ipcMain.handle('mic-voice-listen', async (_ev, opts = {}) => {
+    return await triggerMicVoiceListen(opts);
+  });
+
+  ipcMain.handle('mic-voice-confirm', async () => {
+    if (!pendingMicVoiceAction) return { ok: false, error: 'Keine offene Sprach-Bestätigung.' };
+    return await executeParsedMicVoiceCommand(pendingMicVoiceAction.parsed, loadConfig(), true);
+  });
+
+  ipcMain.handle('mic-voice-cancel', () => {
+    clearPendingMicVoiceAction();
+    getLocalMicVoice().stop();
+    broadcastToWindows('mic-voice-state', { phase: 'idle', message: 'Sprachbefehl abgebrochen.' });
+    return { ok: true };
+  });
+
+  ipcMain.handle('mic-voice-set-confirm-ban', (_ev, enabled) => {
+    const cfg = loadConfig();
+    cfg.micVoiceConfirmBan = Boolean(enabled);
+    saveConfig(cfg);
+    return { ok: true, micVoiceConfirmBan: cfg.micVoiceConfirmBan };
+  });
+
+  ipcMain.handle('mic-voice-test-transcript', async (_ev, text) => {
+    const cfg = loadConfig();
+    const parsed = parseVoiceCommand(String(text || ''), buildVoiceParseContext(cfg));
+    return await executeParsedMicVoiceCommand(parsed, cfg, false);
   });
 
   ipcMain.handle('game-addons-lol-record-match', async (_ev, payload = {}) => {

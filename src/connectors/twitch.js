@@ -966,6 +966,55 @@ class TwitchConnector extends EventEmitter {
     }
   }
 
+  async banUser(rawLogin, durationSec = 0, reason = 'OmniGrid Voice Mod') {
+    const login = String(rawLogin || '').replace(/^@/, '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (!login) return { ok: false, error: 'Ungültiger Benutzername.' };
+    try {
+      const broadcasterId = await this._resolveBroadcasterId();
+      const modId = this.userId || broadcasterId;
+      const uResp = await this._helixRequest('GET', `/helix/users?login=${encodeURIComponent(login)}`);
+      const targetUser = uResp?.json?.data?.[0];
+      if (!targetUser?.id) return { ok: false, error: `Twitch-Nutzer "${login}" nicht gefunden.` };
+      const data = { user_id: String(targetUser.id), reason: String(reason || '').slice(0, 200) };
+      if (Number(durationSec) > 0) data.duration = Math.max(1, Math.min(1209600, Math.round(Number(durationSec))));
+      const resp = await this._helixRequest(
+        'POST',
+        `/helix/moderation/bans?broadcaster_id=${encodeURIComponent(broadcasterId)}&moderator_id=${encodeURIComponent(modId)}`,
+        { data }
+      );
+      if (resp.statusCode >= 200 && resp.statusCode < 300) {
+        return { ok: true, user: targetUser.display_name || login, method: 'helix' };
+      }
+      const errMsg = resp.json?.message || `HTTP ${resp.statusCode}`;
+      return { ok: false, error: `Twitch Mod-API: ${errMsg} (Scope "moderator:manage:banned_users" benötigt)` };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  }
+
+  async unbanUser(rawLogin) {
+    const login = String(rawLogin || '').replace(/^@/, '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (!login) return { ok: false, error: 'Ungültiger Benutzername.' };
+    try {
+      const broadcasterId = await this._resolveBroadcasterId();
+      const modId = this.userId || broadcasterId;
+      const uResp = await this._helixRequest('GET', `/helix/users?login=${encodeURIComponent(login)}`);
+      const targetUser = uResp?.json?.data?.[0];
+      if (!targetUser?.id) return { ok: false, error: `Twitch-Nutzer "${login}" nicht gefunden.` };
+      const resp = await this._helixRequest(
+        'DELETE',
+        `/helix/moderation/bans?broadcaster_id=${encodeURIComponent(broadcasterId)}&moderator_id=${encodeURIComponent(modId)}&user_id=${encodeURIComponent(targetUser.id)}`
+      );
+      if (resp.statusCode >= 200 && resp.statusCode < 300) {
+        return { ok: true, user: targetUser.display_name || login, method: 'helix' };
+      }
+      const errMsg = resp.json?.message || `HTTP ${resp.statusCode}`;
+      return { ok: false, error: `Twitch Mod-API: ${errMsg}` };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  }
+
   disconnect(clearDedupe = false) {
     this.shouldReconnect = false;
     clearTimeout(this.reconnectTimer);

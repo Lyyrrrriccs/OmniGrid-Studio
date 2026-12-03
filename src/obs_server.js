@@ -173,6 +173,187 @@ const OBS_OVERLAY_HTML = `<!DOCTYPE html>
       border-radius: 2px;
     }
     body.chat-theme-tron .pin-label { color: #00f0ff; }
+
+    @keyframes chatBubbleIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 1. Chat Bubbles — Glassmorphism */
+    body.chat-theme-bubbles-glass #chatList { gap: 8px; }
+    body.chat-theme-bubbles-glass .msg-row {
+      position: relative;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.62)) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px 16px 16px 4px;
+      padding: 8px 13px;
+      margin-bottom: 2px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      animation: chatBubbleIn 0.24s cubic-bezier(.22,1,.36,1);
+    }
+    body.chat-theme-bubbles-glass .msg-row.twitch { border-left: 3.5px solid #a855f7; }
+    body.chat-theme-bubbles-glass .msg-row.youtube { border-left: 3.5px solid #ff3355; }
+    body.chat-theme-bubbles-glass .msg-row.tiktok { border-left: 3.5px solid #00f2fe; }
+    body.chat-theme-bubbles-glass .author {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.48);
+      margin-right: 6px;
+    }
+    body.chat-theme-bubbles-glass #pinnedBox {
+      background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(15,23,42,0.82));
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255,255,255,0.35);
+      border-radius: 16px;
+    }
+
+    /* 2. Chat Bubbles — Neon Cyber */
+    body.chat-theme-bubbles-neon #chatList { gap: 8px; }
+    body.chat-theme-bubbles-neon .msg-row {
+      position: relative;
+      background: linear-gradient(135deg, rgba(12, 8, 28, 0.92), rgba(18, 12, 42, 0.94)) !important;
+      border: 1.5px solid rgba(0, 240, 255, 0.6);
+      border-radius: 14px 14px 14px 3px;
+      padding: 8px 13px;
+      color: #f8fafc;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.22), inset 0 0 14px rgba(236, 72, 153, 0.14);
+      animation: chatBubbleIn 0.22s cubic-bezier(.22,1,.36,1);
+    }
+    body.chat-theme-bubbles-neon .msg-row.twitch { border-color: rgba(168, 85, 247, 0.85); box-shadow: 0 0 16px rgba(168, 85, 247, 0.28); }
+    body.chat-theme-bubbles-neon .msg-row.youtube { border-color: rgba(255, 42, 95, 0.85); box-shadow: 0 0 16px rgba(255, 42, 95, 0.28); }
+    body.chat-theme-bubbles-neon .msg-row.tiktok { border-color: rgba(0, 242, 254, 0.85); box-shadow: 0 0 16px rgba(0, 242, 254, 0.28); }
+    body.chat-theme-bubbles-neon .author {
+      text-shadow: 0 0 10px currentColor;
+      letter-spacing: 0.02em;
+    }
+    body.chat-theme-bubbles-neon #pinnedBox {
+      background: linear-gradient(135deg, rgba(18, 8, 36, 0.96), rgba(8, 18, 38, 0.96));
+      border: 2px solid #00f0ff;
+      border-radius: 14px;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.35);
+    }
+
+    /* 3. Chat Bubbles — Cozy Pastel */
+    body.chat-theme-bubbles-pastel #chatList { gap: 9px; }
+    body.chat-theme-bubbles-pastel .msg-row {
+      background: linear-gradient(145deg, rgba(255, 247, 237, 0.94), rgba(254, 242, 242, 0.93)) !important;
+      border: 2px solid rgba(251, 146, 60, 0.55);
+      border-radius: 20px 20px 20px 6px;
+      padding: 9px 14px;
+      color: #292524;
+      text-shadow: none;
+      box-shadow: 0 6px 18px rgba(28, 25, 23, 0.25);
+      animation: chatBubbleIn 0.25s cubic-bezier(.22,1,.36,1);
+    }
+    body.chat-theme-bubbles-pastel .author {
+      display: inline-block;
+      background: rgba(251, 146, 60, 0.2);
+      color: #9a3412 !important;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    body.chat-theme-bubbles-pastel .time { color: #78716c; }
+    body.chat-theme-bubbles-pastel .badge { background: rgba(251, 113, 133, 0.2); color: #9f1239; border-radius: 999px; }
+    body.chat-theme-bubbles-pastel #pinnedBox {
+      background: linear-gradient(145deg, #fff7ed, #fef2f2);
+      border: 2px solid #fb923c;
+      border-radius: 18px;
+      color: #292524;
+    }
+    body.chat-theme-bubbles-pastel .pin-label { color: #ea580c; }
+
+    /* 4. Chat Bubbles — Comic / Pop */
+    body.chat-theme-bubbles-comic #chatList { gap: 10px; }
+    body.chat-theme-bubbles-comic .msg-row {
+      background: #111827 !important;
+      border: 2.5px solid #facc15;
+      border-radius: 16px 16px 16px 2px;
+      padding: 8px 13px;
+      color: #ffffff;
+      box-shadow: 4px 4px 0 #facc15, 0 8px 18px rgba(0, 0, 0, 0.45);
+      animation: chatBubbleIn 0.2s cubic-bezier(.22,1,.36,1);
+    }
+    body.chat-theme-bubbles-comic .msg-row.twitch { border-color: #c084fc; box-shadow: 4px 4px 0 #9333ea; }
+    body.chat-theme-bubbles-comic .msg-row.youtube { border-color: #fb7185; box-shadow: 4px 4px 0 #e11d48; }
+    body.chat-theme-bubbles-comic .msg-row.tiktok { border-color: #38bdf8; box-shadow: 4px 4px 0 #0284c7; }
+    body.chat-theme-bubbles-comic .author {
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 900;
+    }
+    body.chat-theme-bubbles-comic #pinnedBox {
+      background: #111827;
+      border: 3px solid #facc15;
+      border-radius: 14px;
+      box-shadow: 5px 5px 0 #facc15;
+    }
+    body.chat-theme-bubbles-comic .pin-label { color: #facc15; }
+
+    /* 5. Chat Bubbles — Minimal Clean (iMessage / Broadcast Pill) */
+    body.chat-theme-bubbles-minimal #chatList { gap: 7px; }
+    body.chat-theme-bubbles-minimal .msg-row {
+      background: rgba(15, 23, 42, 0.84) !important;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 18px 18px 18px 5px;
+      padding: 7px 13px;
+      color: #f1f5f9;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      animation: chatBubbleIn 0.22s ease-out;
+    }
+    body.chat-theme-bubbles-minimal #pinnedBox {
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      border-radius: 16px;
+    }
+
+    /* 6. Editorial Minimal (Podcast / Product Launch) */
+    body.chat-theme-minimal #chatList { gap: 4px; }
+    body.chat-theme-minimal .msg-row {
+      background: rgba(10, 14, 24, 0.72) !important;
+      border: none;
+      border-left: 2.5px solid #d4af37;
+      border-radius: 0 6px 6px 0;
+      padding: 6px 11px;
+      color: #f8fafc;
+    }
+    body.chat-theme-minimal .pin-label { color: #d4af37; }
+
+    /* 7. Club Neon (DJ Stream) */
+    body.chat-theme-neon #chatList { gap: 6px; }
+    body.chat-theme-neon .msg-row {
+      background: linear-gradient(125deg, rgba(12, 8, 28, 0.9), rgba(28, 10, 40, 0.88)) !important;
+      border: 1px solid rgba(236, 72, 153, 0.55);
+      border-left: 3.5px solid #00e5ff;
+      border-radius: 10px;
+      padding: 7px 11px;
+      box-shadow: 0 0 16px rgba(236, 72, 153, 0.2);
+    }
+    body.chat-theme-neon .pin-label { color: #f472b6; }
+
+    /* 8. Weihnachten — Winter Glow Bubbles */
+    body.chat-theme-christmas #chatList { gap: 8px; }
+    body.chat-theme-christmas .msg-row {
+      background: linear-gradient(140deg, rgba(10, 28, 21, 0.93), rgba(28, 11, 18, 0.94)) !important;
+      border: 1.5px solid rgba(245, 158, 11, 0.65);
+      border-left: 3.5px solid #dc2626;
+      border-radius: 16px 16px 16px 4px;
+      padding: 8px 13px;
+      color: #fffbeb;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 0 12px rgba(245, 158, 11, 0.12);
+      animation: chatBubbleIn 0.24s cubic-bezier(.22,1,.36,1);
+    }
+    body.chat-theme-christmas .author { color: #fde68a !important; text-shadow: 0 0 8px rgba(245, 158, 11, 0.4); }
+    body.chat-theme-christmas #pinnedBox {
+      background: linear-gradient(140deg, rgba(10, 28, 21, 0.97), rgba(36, 12, 20, 0.97));
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+    }
+    body.chat-theme-christmas .pin-label { color: #fde68a; }
     .msg-row.highlight {
       background: rgba(245, 158, 11, 0.24) !important;
       border-left: 3px solid #fbbf24;
@@ -262,14 +443,28 @@ const OBS_OVERLAY_HTML = `<!DOCTYPE html>
     let activeAddonId = '';
     let cachedMessages = [];
 
+    const urlThemeOverride = new URLSearchParams(location.search).get('theme') || '';
+    const ALL_CHAT_THEMES = [
+      'lol', 'valorant', 'tron', 'minimal', 'neon', 'christmas',
+      'bubbles-glass', 'bubbles-neon', 'bubbles-pastel', 'bubbles-comic', 'bubbles-minimal'
+    ];
+
     function syncChatThemeClass() {
-      const mode = String(appearance.obsChatTheme || 'auto');
-      const resolved = mode === 'auto'
-        ? (activeAddonId === 'lol' ? 'lol' : activeAddonId === 'valorant' ? 'valorant' : activeAddonId === 'techtalk' ? 'tron' : 'default')
-        : mode;
-      document.body.classList.toggle('chat-theme-lol', resolved === 'lol');
-      document.body.classList.toggle('chat-theme-valorant', resolved === 'valorant');
-      document.body.classList.toggle('chat-theme-tron', resolved === 'tron');
+      const mode = String(urlThemeOverride || appearance.obsChatTheme || 'auto').trim().toLowerCase();
+      const autoMap = {
+        lol: 'lol',
+        valorant: 'valorant',
+        techtalk: 'tron',
+        djstream: 'neon',
+        productlaunch: 'minimal',
+        podcast: 'minimal',
+        cookingirl: 'bubbles-pastel',
+        justchatting: 'bubbles-glass'
+      };
+      const resolved = mode === 'auto' ? (autoMap[activeAddonId] || 'default') : mode;
+      ALL_CHAT_THEMES.forEach((t) => {
+        document.body.classList.toggle('chat-theme-' + t, resolved === t);
+      });
     }
 
     function hexToRgba(hex, alphaPercent) {
