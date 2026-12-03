@@ -5,20 +5,6 @@ const WebSocket = require('ws');
 const EVENTSUB_HOST = 'eventsub.wss.twitch.tv';
 const EVENTSUB_WS_URL = `wss://${EVENTSUB_HOST}/ws?keepalive_timeout_seconds=30`;
 
-function sanitizeEventSubUrl(rawUrl) {
-  if (!rawUrl) return EVENTSUB_WS_URL;
-  try {
-    const u = new URL(String(rawUrl));
-    if (u.protocol !== 'wss:' || u.hostname !== EVENTSUB_HOST || !u.pathname.startsWith('/')) {
-      return EVENTSUB_WS_URL;
-    }
-    // Reconstruct against the pinned Twitch EventSub host to prevent SSRF
-    return `wss://${EVENTSUB_HOST}${u.pathname}${u.search}`;
-  } catch (e) {
-    return EVENTSUB_WS_URL;
-  }
-}
-
 /**
  * Local-First Twitch EventSub WebSocket Client.
  * Connects directly to wss://eventsub.wss.twitch.tv/ws (no backend server required)
@@ -72,7 +58,7 @@ class TwitchEventSubClient extends EventEmitter {
     this.stop();
     this.manualStop = false;
     this.creds = { token, clientId, broadcasterId, userId, scopes };
-    this._connect(EVENTSUB_WS_URL);
+    this._connect();
   }
 
   stop() {
@@ -105,7 +91,7 @@ class TwitchEventSubClient extends EventEmitter {
     }, this.keepaliveTimeoutMs + 10000);
   }
 
-  _scheduleReconnect(delayMs = 5000, customUrl = '') {
+  _scheduleReconnect(delayMs = 5000) {
     if (this.manualStop) return;
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     if (this.ws) {
@@ -116,16 +102,15 @@ class TwitchEventSubClient extends EventEmitter {
     this.emit('state', this.getState());
     this.reconnectTimer = setTimeout(() => {
       if (this.manualStop || !this.creds) return;
-      this._connect(customUrl || EVENTSUB_WS_URL);
+      this._connect();
     }, delayMs);
   }
 
-  _connect(url) {
+  _connect() {
     if (this.manualStop || !this.creds) return;
-    const safeUrl = sanitizeEventSubUrl(url);
     let ws;
     try {
-      ws = new WebSocket(safeUrl);
+      ws = new WebSocket(EVENTSUB_WS_URL);
     } catch (err) {
       this._scheduleReconnect(8000);
       return;
@@ -160,9 +145,8 @@ class TwitchEventSubClient extends EventEmitter {
       }
 
       if (metaType === 'session_reconnect') {
-        const nextUrl = sanitizeEventSubUrl(payload?.session?.reconnect_url || '');
-        this.emit('log', 'info', '🔄 Twitch EventSub Reconnect angefordert — wechsle Verbindung...');
-        this._scheduleReconnect(250, nextUrl);
+        this.emit('log', 'info', '🔄 Twitch EventSub Reconnect angefordert — baue neue Verbindung auf...');
+        this._scheduleReconnect(250);
         return;
       }
 
