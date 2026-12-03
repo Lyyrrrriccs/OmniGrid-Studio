@@ -11110,4 +11110,24 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
   document.getElementById('btnScreenBrb')?.addEventListener('click', () => setScreen({ mode: 'brb', minutes: 3 }, '☕ BRB / Pause (03:00 Countdown) aktiv!'));
   document.getElementById('btnScreenEnding')?.addEventListener('click', () => setScreen({ mode: 'ending' }, '🌙 Stream-Ende Screen aktiv!'));
   document.getElementById('btnScreenPlus1m')?.addEventListener('click', () => setScreen({ addSeconds: 60 }, '⏱️ Countdown +1 Min verlängert!'));
+
+  // Sync Scene Editor Chat-Overlay Design selector with Config #selObsChatTheme
+  const seChatSel = document.getElementById('seObsChatThemeSelect');
+  const cfgChatSel = document.getElementById('selObsChatTheme');
+  if (seChatSel && cfgChatSel) {
+    const syncSeChatOptions = () => {
+      seChatSel.innerHTML = cfgChatSel.innerHTML;
+      seChatSel.value = cfgChatSel.value || 'auto';
+    };
+    syncSeChatOptions();
+    cfgChatSel.addEventListener('change', () => {
+      if (seChatSel.value !== cfgChatSel.value) seChatSel.value = cfgChatSel.value;
+    });
+    seChatSel.addEventListener('change', () => {
+      cfgChatSel.value = seChatSel.value;
+      cfgChatSel.dispatchEvent(new Event('change', { bubbles: true }));
+      setTimeout(() => document.getElementById('btnSeRefresh')?.click(), 380);
+    });
+    document.getElementById('btnOpenSceneEditor')?.addEventListener('click', syncSeChatOptions);
+  }
 })();

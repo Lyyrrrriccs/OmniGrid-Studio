@@ -589,6 +589,7 @@
       "seAutoSwitchTitle": "🤖 Auto-Scene-Switcher (Lobby ↔ In-Game)",
       "seAutoSwitchSub": "Automatically switches OBS scenes based on local game telemetry (also triggers matching scene transitions).",
       "seAutoSwitchActive": "Active",
+      "seChatDesignLabel": "🫧 Chat Design:",
       "ssHeading": "📅 Discord, Go-Live & Schedule Studio",
       "ssSub": "Automatically post Go-Live alerts & your stream schedule to Discord, Bluesky, Mastodon, Twitch Schedule & more.",
       "ssTabGoLive": "🚀 Post Go-Live",
