@@ -1338,6 +1338,23 @@
           <div id="shoutoutScreenStatus" style="margin-top: 5px; font-size: 10.5px; color: #94a3b8;"></div>
         </div>
 
+        <div class="sidebar-section mic-voice-live-box">
+          <h3>🎙️ Mikrofon-Befehl <span style="font-size: 10px; color: #38bdf8; font-weight: 600;">(Stream Deck)</span></h3>
+          <div style="display: flex; gap: 5px;">
+            <button class="btn-sm" id="btnMicVoiceListen" style="flex: 1; font-weight: 700; background: rgba(168,85,247,0.22); border-color: rgba(168,85,247,0.55); color: #e9d5ff;" title="Mikrofon 5,5s lokal zuhören lassen (z. B. ‚ban lyrrics‘, ‚timeout max‘, ‚shoutout ...‘, ‚clip‘, ‚szene pause‘)">🎙️ Zuhören (5s)</button>
+            <button class="btn-sm" id="btnCopyMicVoiceSdUrl" title="Stream Deck URL kopieren: http://127.0.0.1:4588/api/streamdeck/voice-listen" style="white-space: nowrap;">📋 SD-URL</button>
+          </div>
+          <label class="checkbox-row" style="margin-top: 6px; font-size: 10.5px;">
+            <input type="checkbox" id="chkMicVoiceConfirmBan" checked />
+            <span>🛡️ Bans vorab bestätigen (2× Stream Deck)</span>
+          </label>
+          <div id="micVoiceStatus" style="margin-top: 5px; font-size: 10.5px; color: #94a3b8; line-height: 1.35;">Sag nach Klick/Stream Deck z. B. „ban lyrrics“, „timeout max 5 min“, „shoutout ...“, „clip“.</div>
+          <div id="micVoiceConfirmRow" class="hidden" style="display: flex; gap: 5px; margin-top: 6px;">
+            <button class="btn-sm warn" id="btnMicVoiceConfirm" style="flex: 1; font-weight: 800;">🔨 Ban bestätigen</button>
+            <button class="btn-sm" id="btnMicVoiceCancel">✕</button>
+          </div>
+        </div>
+
         <div class="sidebar-section multistream-live-box">
           <h3>📡 Multi-Plattform-Stream <span id="msLiveBadge" style="font-size: 10px; color: #94a3b8; font-weight: 600;">(Aus)</span></h3>
           <div id="msLiveTelemetry" style="font-size: 11px; color: #94a3b8; margin-bottom: 6px;">OBS rendert 1× → OmniGrid verteilt</div>

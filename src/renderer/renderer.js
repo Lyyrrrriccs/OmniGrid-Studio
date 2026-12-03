@@ -11130,4 +11130,66 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
     });
     document.getElementById('btnOpenSceneEditor')?.addEventListener('click', syncSeChatOptions);
   }
+
+  // Local Microphone Voice Commands (Stream Deck Push-to-Talk + Fuzzy Username Ban/Timeout/Shoutout)
+  const btnMicListen = document.getElementById('btnMicVoiceListen');
+  const btnCopyMicSd = document.getElementById('btnCopyMicVoiceSdUrl');
+  const chkMicConfirmBan = document.getElementById('chkMicVoiceConfirmBan');
+  const micStatusEl = document.getElementById('micVoiceStatus');
+  const micConfirmRow = document.getElementById('micVoiceConfirmRow');
+  const btnMicConfirm = document.getElementById('btnMicVoiceConfirm');
+  const btnMicCancel = document.getElementById('btnMicVoiceCancel');
+
+  const renderMicVoiceState = (st) => {
+    if (!st || !micStatusEl) return;
+    const isConfirm = st.phase === 'confirm';
+    const isListening = st.phase === 'listening';
+    if (micConfirmRow) {
+      micConfirmRow.classList.toggle('hidden', !isConfirm);
+      micConfirmRow.style.display = isConfirm ? 'flex' : 'none';
+    }
+    if (btnMicListen) {
+      btnMicListen.textContent = isListening ? '🔴 Höre zu…' : '🎙️ Zuhören (5s)';
+    }
+    if (btnMicConfirm && isConfirm && st.targetUser) {
+      btnMicConfirm.textContent = `🔨 "${st.targetUser}" bannen`;
+    }
+    if (st.error) {
+      micStatusEl.style.color = '#f87171';
+      micStatusEl.textContent = `⚠️ ${st.error}`;
+    } else if (isConfirm) {
+      micStatusEl.style.color = '#fbbf24';
+      micStatusEl.textContent = st.message || `⚠️ Ban für "${st.targetUser}" bestätigen?`;
+    } else if (isListening) {
+      micStatusEl.style.color = '#c084fc';
+      micStatusEl.textContent = st.message || '🎙️ Höre zu…';
+    } else if (st.message) {
+      micStatusEl.style.color = '#4ade80';
+      micStatusEl.textContent = st.message;
+    }
+  };
+
+  window.omnichat.onMicVoiceState?.(renderMicVoiceState);
+  btnMicListen?.addEventListener('click', async () => {
+    const res = await window.omnichat.micVoiceListen?.({ durationSec: 5.5 });
+    if (res) renderMicVoiceState(res);
+  });
+  btnMicConfirm?.addEventListener('click', async () => {
+    const res = await window.omnichat.micVoiceConfirm?.();
+    if (res) renderMicVoiceState(res);
+  });
+  btnMicCancel?.addEventListener('click', async () => {
+    await window.omnichat.micVoiceCancel?.();
+  });
+  chkMicConfirmBan?.addEventListener('change', () => {
+    window.omnichat.micVoiceSetConfirmBan?.(chkMicConfirmBan.checked);
+  });
+  btnCopyMicSd?.addEventListener('click', async () => {
+    const url = 'http://127.0.0.1:4588/api/streamdeck/voice-listen';
+    try { await navigator.clipboard.writeText(url); } catch (e) {}
+    if (micStatusEl) {
+      micStatusEl.style.color = '#38bdf8';
+      micStatusEl.textContent = `📋 Kopiert: ${url} (im Stream Deck als Website → Hintergrund-GET einfügen!)`;
+    }
+  });
 })();
