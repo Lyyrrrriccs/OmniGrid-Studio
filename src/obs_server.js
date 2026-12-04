@@ -11625,7 +11625,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
               });
             }
           } else if (m === 'winterblessed-senna') {
-            // Winterblessed Senna: Flowing Polaris Aurora Ribbon + Gilded Cathedral Hairline + 8-Point Polaris Star Crest
+            // Winterblessed Senna: Flowing Polaris Aurora Ribbon + Orbiting Star Flares + Rotating Polaris Star & 6-Arm Ice Crystal
             const aurGrad = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
             const shift = (Math.sin(t * 1.4) + 1) * 0.5;
             aurGrad.addColorStop(0, '#2dd4bf');
@@ -11633,19 +11633,39 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
             aurGrad.addColorStop(0.65, '#c084fc');
             aurGrad.addColorStop(1, '#f59e0b');
             ctx.save();
-            ctx.globalAlpha = 0.85;
+            ctx.globalAlpha = 0.88;
             ctx.strokeStyle = aurGrad;
             ctx.lineWidth = isMap ? 2.6 : 3.2;
             ctx.strokeRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2);
+
+            // Two orbiting Polaris star-flares gliding along the aurora perimeter
+            for (let oi = 0; oi < 2; oi++) {
+              const op = samplePoly(poly, (t * 0.16 + oi * 0.5) % 1);
+              const tw = 0.65 + 0.35 * Math.sin(t * 5.2 + oi * 2.4);
+              const sr = (isMap ? 6 : 8) * tw;
+              ctx.save();
+              ctx.translate(op[0], op[1]);
+              ctx.globalAlpha = 0.92 * tw;
+              ctx.fillStyle = oi === 0 ? '#fef08a' : '#bae6fd';
+              ctx.beginPath();
+              ctx.moveTo(0, -sr); ctx.lineTo(sr * 0.24, -sr * 0.24);
+              ctx.lineTo(sr, 0); ctx.lineTo(sr * 0.24, sr * 0.24);
+              ctx.lineTo(0, sr); ctx.lineTo(-sr * 0.24, sr * 0.24);
+              ctx.lineTo(-sr, 0); ctx.lineTo(-sr * 0.24, -sr * 0.24);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+
             // Polaris 8-Point Golden Star top-left
             ctx.translate(box.x + 12, box.y + 12);
-            ctx.rotate(t * 0.35);
+            ctx.rotate(t * 0.42);
             ctx.fillStyle = '#f59e0b';
             ctx.strokeStyle = '#f0f9ff';
             ctx.lineWidth = 0.9;
             ctx.beginPath();
             for (let k = 0; k < 16; k++) {
-              const rad = k % 2 === 0 ? (isMap ? 7.5 : 9.5) : 3.1;
+              const rad = k % 2 === 0 ? (isMap ? 8 : 10.5) : 3.2;
               const ang = (k * Math.PI) / 8;
               if (k === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
               else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
@@ -11655,31 +11675,46 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
             ctx.stroke();
             ctx.restore();
 
-            // Frost Crystal Relic diamond bottom-right
+            // Rotating 6-Arm Ice Crystal Emblem bottom-right
             if (!isMap) {
               ctx.save();
-              ctx.translate(box.x + box.w - 13, box.y + box.h - 13);
-              ctx.fillStyle = 'rgba(192, 132, 252, 0.88)';
+              ctx.translate(box.x + box.w - 14, box.y + box.h - 14);
+              ctx.rotate(-t * 0.55);
               ctx.strokeStyle = '#bae6fd';
-              ctx.lineWidth = 1.2;
-              ctx.beginPath();
-              ctx.moveTo(0, -8); ctx.lineTo(6.5, 0); ctx.lineTo(0, 8); ctx.lineTo(-6.5, 0); ctx.closePath();
-              ctx.fill(); ctx.stroke();
+              ctx.lineWidth = 1.35;
+              ctx.lineCap = 'round';
+              for (let a = 0; a < 6; a++) {
+                ctx.rotate(Math.PI / 3);
+                ctx.beginPath();
+                ctx.moveTo(0, 0); ctx.lineTo(0, -10.5);
+                ctx.moveTo(0, -6.2); ctx.lineTo(-3.2, -8.5);
+                ctx.moveTo(0, -6.2); ctx.lineTo(3.2, -8.5);
+                ctx.stroke();
+              }
+              ctx.fillStyle = '#c084fc';
+              ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, Math.PI * 2); ctx.fill();
               ctx.restore();
             }
 
-            // Gently drifting crystalline snowflakes & golden Polaris starlight
-            if (motes.length < 56 && Math.random() < 0.28) {
+            // Spawn animated 6-arm Ice Crystals & twinkling Polaris Stars
+            if (motes.length < 64 && Math.random() < 0.34) {
               const sp = samplePoly(poly, Math.random());
+              const isCrystal = Math.random() < 0.52;
               motes.push({
-                x: sp[0] + (Math.random() - 0.5) * 6,
-                y: sp[1] + (Math.random() - 0.5) * 6,
-                vx: (Math.random() - 0.5) * 0.55,
-                vy: 0.35 + Math.random() * 0.75,
+                x: sp[0] + (Math.random() - 0.5) * 10,
+                y: sp[1] + (Math.random() - 0.5) * 10,
+                vx: (Math.random() - 0.5) * 0.45,
+                vy: isCrystal ? (0.35 + Math.random() * 0.65) : (-0.35 - Math.random() * 0.55),
                 life: 1,
-                col: Math.random() < 0.4 ? '#f0f9ff' : (Math.random() < 0.55 ? '#38bdf8' : (Math.random() < 0.5 ? '#c084fc' : '#f59e0b')),
-                r: 1.5 + Math.random() * 1.8,
-                shard: false
+                col: isCrystal
+                  ? (Math.random() < 0.55 ? '#bae6fd' : (Math.random() < 0.6 ? '#38bdf8' : '#e9d5ff'))
+                  : (Math.random() < 0.6 ? '#fde68a' : '#f0f9ff'),
+                r: isCrystal ? (4.8 + Math.random() * 4.4) : (4.2 + Math.random() * 4.2),
+                rot: Math.random() * Math.PI * 2,
+                vrot: (Math.random() < 0.5 ? 1 : -1) * (0.018 + Math.random() * 0.028),
+                swayPhase: Math.random() * Math.PI * 2,
+                iceCrystal: isCrystal,
+                polarisStar: !isCrystal
               });
             }
           }
@@ -11777,6 +11812,16 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           sp.x += sp.vx + Math.sin(now * 0.006 + sp.swayPhase) * 0.55;
           sp.y += sp.vy + Math.cos(now * 0.014 + sp.swayPhase) * 0.45;
           sp.life -= 0.011;
+        } else if (sp.iceCrystal) {
+          sp.x += sp.vx + Math.sin(now * 0.003 + sp.swayPhase) * 0.42;
+          sp.y += sp.vy;
+          sp.rot += sp.vrot || 0.02;
+          sp.life -= 0.011;
+        } else if (sp.polarisStar) {
+          sp.x += sp.vx + Math.sin(now * 0.004 + sp.swayPhase) * 0.28;
+          sp.y += sp.vy;
+          sp.rot += (sp.vrot || 0.015) * 0.5;
+          sp.life -= 0.013;
         } else {
           sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.026;
         }
@@ -11784,7 +11829,51 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
         ctx.globalAlpha = sp.life * 0.92;
         ctx.fillStyle = sp.col;
         ctx.strokeStyle = sp.col;
-        if (sp.vapor) {
+        if (sp.iceCrystal) {
+          // Animated 6-Arm Geometric Ice Crystal (Eiskristall) with frost barbs & luminous core
+          const cr = sp.r * Math.min(1, sp.life * 2.2);
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate(sp.rot || 0);
+          ctx.globalAlpha = Math.min(0.95, sp.life * 1.25);
+          ctx.strokeStyle = sp.col;
+          ctx.lineWidth = 1.15;
+          ctx.lineCap = 'round';
+          for (let a = 0; a < 6; a++) {
+            ctx.rotate(Math.PI / 3);
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(0, -cr);
+            ctx.moveTo(0, -cr * 0.58); ctx.lineTo(-cr * 0.28, -cr * 0.82);
+            ctx.moveTo(0, -cr * 0.58); ctx.lineTo(cr * 0.28, -cr * 0.82);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(1.1, cr * 0.2), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (sp.polarisStar) {
+          // Twinkling 4- & 8-Point Polaris Star with soft radiance
+          const tw = 0.58 + 0.42 * Math.sin(now * 0.012 + sp.swayPhase);
+          const sr = sp.r * tw * Math.min(1, sp.life * 2.4);
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate((sp.rot || 0) * 0.4);
+          ctx.globalAlpha = Math.min(0.96, sp.life * 1.3 * tw);
+          ctx.fillStyle = sp.col;
+          ctx.beginPath();
+          ctx.moveTo(0, -sr); ctx.lineTo(sr * 0.22, -sr * 0.22);
+          ctx.lineTo(sr, 0); ctx.lineTo(sr * 0.22, sr * 0.22);
+          ctx.lineTo(0, sr); ctx.lineTo(-sr * 0.22, sr * 0.22);
+          ctx.lineTo(-sr, 0); ctx.lineTo(-sr * 0.22, -sr * 0.22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(1, sr * 0.22), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (sp.vapor) {
           // Soft layered toxic chemtech gas wisp (no shadowBlur)
           ctx.globalAlpha = sp.life * 0.14;
           ctx.beginPath();
