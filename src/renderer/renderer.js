@@ -11111,6 +11111,33 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
   document.getElementById('btnScreenEnding')?.addEventListener('click', () => setScreen({ mode: 'ending' }, '🌙 Stream-Ende Screen aktiv!'));
   document.getElementById('btnScreenPlus1m')?.addEventListener('click', () => setScreen({ addSeconds: 60 }, '⏱️ Countdown +1 Min verlängert!'));
 
+  // Subathon Timer & Emote-Wall Burst controls
+  let subathonRunning = false;
+  const btnSubToggle = document.getElementById('btnSubathonToggle');
+  const syncSubBtn = (st) => {
+    subathonRunning = Boolean(st?.running);
+    if (btnSubToggle) btnSubToggle.textContent = subathonRunning ? '⏸️ Subathon' : '⏱️ Subathon';
+  };
+  window.omnichat.subathonGet?.().then((r) => syncSubBtn(r?.subathon)).catch(() => {});
+  window.omnichat.onSubathonUpdated?.(syncSubBtn);
+  btnSubToggle?.addEventListener('click', async () => {
+    const r = await window.omnichat.subathonAction?.({ action: subathonRunning ? 'pause' : 'start' });
+    syncSubBtn(r?.subathon);
+    if (soStatus) { soStatus.style.color = '#38bdf8'; soStatus.textContent = subathonRunning ? '⏱️ Subathon-Timer läuft!' : '⏸️ Subathon-Timer pausiert.'; }
+  });
+  document.getElementById('btnSubathonAdd2m')?.addEventListener('click', async () => {
+    await window.omnichat.subathonAction?.({ action: 'add', seconds: 120, label: 'BONUS' });
+    if (soStatus) { soStatus.style.color = '#4ade80'; soStatus.textContent = '⏱️ Subathon +2 Minuten hinzugefügt!'; }
+  });
+  document.getElementById('btnSubathonReset')?.addEventListener('click', async () => {
+    await window.omnichat.subathonAction?.({ action: 'reset', seconds: 3600 });
+    if (soStatus) { soStatus.style.color = '#94a3b8'; soStatus.textContent = '↺ Subathon-Timer auf 01:00:00 zurückgesetzt.'; }
+  });
+  document.getElementById('btnEmoteBurst')?.addEventListener('click', async () => {
+    await window.omnichat.emoteBurstTrigger?.();
+    if (soStatus) { soStatus.style.color = '#c084fc'; soStatus.textContent = '🎉 Emote-Wall Kappagen-Explosion ausgelöst!'; }
+  });
+
   // Sync Scene Editor Chat-Overlay Design selector with Config #selObsChatTheme
   const seChatSel = document.getElementById('seObsChatThemeSelect');
   const cfgChatSel = document.getElementById('selObsChatTheme');

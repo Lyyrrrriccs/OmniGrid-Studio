@@ -1,0 +1,25 @@
+{
+  "id": "senna-winterblessed",
+  "name": "Senna — Winterblessed (Polaris Aurora)",
+  "icon": "❄️",
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "description": "Legendary Polaris Aurora & Stained-Glass Cathedral HUD (#080E1C / #38BDF8 / #F59E0B / #C084FC / #2DD4BF) with flowing Northern Lights ribbon edges, 8-point Polaris star crest, gilded frost-crystal borders, 3px frosted minimap, Polaris Blessing alerts & 60fps Dawning Shadow Aurora transition.",
+  "championMatch": ["senna"],
+  "skinArt": {
+    "championId": "Senna",
+    "skinQuery": "Winterblessed",
+    "skinNum": 56
+  },
+  "colors": {
+    "primary": "#38bdf8",
+    "secondary": "#f59e0b",
+    "tertiary": "#c084fc",
+    "bgStart": "rgba(8, 14, 28, 0.96)",
+    "bgEnd": "rgba(18, 12, 34, 0.97)",
+    "text": "#f0f9ff",
+    "muted": "#bae6fd"
+  },
+  "effect": "winterblessed-senna",
+  "mapCoverBadge": "WINTERBLESSED // POLARIS LIGHT ❄️"
+}

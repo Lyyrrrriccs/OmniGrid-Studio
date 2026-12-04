@@ -424,6 +424,42 @@ Preview all 11 non-League suites interactively at **[lyyrrrriccs.github.io/OmniG
 - **Instant Main-Window Switcher:** Use the **`🇩🇪 DE` / `🇬🇧 EN`** dropdown on the left side of the top cockpit bar (next to **⚙️ Config**) or the native application menu (**🌐 Language**) to switch the entire UI between German and English live without reloading.
 - **Extensible JSON Files (`src/locales/`):** All menus, buttons, modals, tooltips, placeholders, and dynamic labels are stored in structured JSON files (`src/locales/de.json` and `src/locales/en.json`). Adding another `<lang>.json` file into `src/locales/` automatically adds that language to the selector on startup.
 
+---
+
+## 27. Twitch EventSub, Shoutouts (`!so`), Stream Screens, Community Overlays & 13 Chat-Bubble Designs
+
+- **🟣 Twitch EventSub WebSocket (100% Local):** Automatically connects directly to `wss://eventsub.wss.twitch.tv/ws` when your Twitch OAuth token is active — enabling real-time **Follows**, **Channel Points Redemptions**, **Hype Trains**, and **Raids** across chat, OBS `/alerts`, Goal-Bar, Smart Lights & TTS (live badge shown in the sidebar).
+- **🎬 Shoutout Overlay (`/shoutout`) + `!so @user` + Auto-Clip on Raids:**
+  - Moderators & Broadcaster can type `!so @channel` in chat (or use the sidebar **`🎬 !so`** button / Stream Deck `/api/streamdeck/shoutout?user=...`).
+  - Automatically displays the streamer's avatar, last game played, channel URL, and plays a random top clip via Twitch Helix API — and triggers automatically on incoming Twitch raids!
+- **⏳ Starting Soon / ☕ BRB / 🌙 Stream-Ending Screens (`/stream-screen?mode=starting|brb|ending`):**
+  - Full `1920×1080` broadcast screens with live countdown timer, Now-Playing music card, live mini-chat, and next-stream schedule preview — controlled via sidebar (**`⏳ Start`**, **`☕ BRB`**, **`🌙 Ende`**, **`+1m`**) or Stream Deck (`/api/streamdeck/stream-screen?mode=starting&minutes=5`).
+- **🎄 Universal Christmas Overlay (`/christmas-overlay`) & Design Pack:**
+  - `Weihnachten — Winter Wonderland (Alle Sets)` (`addonId: "all"`) works across all 12 Overlay Sets in the Scene Editor's `🎨 Overlay-Design` selector, paired with the transparent `1920×1080` 60fps snowfall + fairy lights overlay (`/christmas-overlay`).
+- **🫧 13 OBS Chat Overlay & Chat-Bubble Designs:**
+  - Pick from **6 dedicated Chat-Bubble designs** (`Glassmorphism`, `Neon Cyber`, `Cozy Pastel`, `Comic / Pop`, `Minimal Clean`, `Winter Glow`) plus `Editorial Minimal`, `Club Neon`, `LoL`, `Valorant`, `TRON`, `Standard`, and `Auto` — directly in **⚙️ Config → 🎨 Design** or live in the **🎛️ Scene Editor (`🫧 Chat-Design`)**, or override per scene via `?theme=bubbles-glass`.
+- **🏆 6 Community & Broadcast Overlays (all 1-click insertable in Scene Editor):**
+  - **`/labels` & `/labels?layout=list`:** Stream-Labels bar (Latest Follow, Sub, Raid, Bits) & scrolling Event-List.
+  - **`/emote-wall`:** Animated 7TV/BTTV/FFZ/Twitch Emote-Wall & Kappagen celebration bursts (also triggerable via sidebar **`🎉 Emotes`** or `/api/streamdeck/emote-burst`).
+  - **`/webcam-frame`:** Theme-synced, live audio- & alert-reactive Webcam Frame (`?shape=rounded|rect|circle`).
+  - **`/subathon`:** Subathon / Marathon Auto-Timer (`+2m` on Sub, `+30s` on Follow, `+1m` on Bits; controlled via sidebar or `/api/streamdeck/subathon`).
+  - **`/hype-train`:** Live Twitch EventSub Hype-Train progress bar (`?demo=1` to preview).
+  - **`/viewers` & `/socials`:** Multistream Viewer-Counter (`🟣 Twitch + 🔴 YouTube + 🎵 TikTok`) & animated Social-Rotator badge.
+
+---
+
+## 28. Auto-Scene-Switcher (Lobby ↔ In-Game) & Local Stream-Deck Microphone Voice Commands
+
+- **🤖 Extensible Auto-Scene-Switcher (Scene Editor → `✨ Übergänge`):**
+  - Automatically switches OBS scenes when your game transitions between **Lobby** and **In-Game** (and triggers your matching 60fps Scene Transitions automatically!).
+  - Supports **League of Legends** (LCU + `:2999`), **Counter-Strike 2 (GSI)**, and **any other local game/mod** via `POST http://127.0.0.1:4588/api/game/custom` with `{ "phase": "lobby" | "ingame" }`.
+  - Only switches on actual phase transitions (with configurable anti-flap delay), so manual scene switches are never overridden.
+- **🎙️ 100% Local Stream-Deck Microphone Voice Commands (`/api/streamdeck/voice-listen`):**
+  - Bind `http://127.0.0.1:4588/api/streamdeck/voice-listen` to an Elgato Stream Deck key (or click **`🎙️ Zuhören (5s)`** in the sidebar). Your streaming microphone listens locally for 5.5 seconds (on-device macOS `SFSpeechRecognizer` / offline Windows `System.Speech`) — so normal stream chatter can never misfire commands!
+  - **Smart Fuzzy Username Matching:** Saying *"ban lyrrics"* or *"timeout max 5 minutes"* automatically fuzzy-matches against the last 180 live chatters (e.g. resolving `"lyrrics"` → **`Lyyrrrriccs`**) and executes via Twitch's official Helix Moderation API.
+  - **Optional 2-Step Ban Safety (`🛡️ Bans vorab bestätigen`):** When enabled (default), detected bans wait 10 seconds for a 2nd tap on the same Stream Deck key (or UI click) before executing.
+  - Also supports **`shoutout [name]`**, **`clip`**, **`marker [note]`**, **`hype`**, **`song`**, **`scene [name]`**, and your **custom `!commands`**.
+
 
 
 

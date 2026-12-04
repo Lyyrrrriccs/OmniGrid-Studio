@@ -3,6 +3,15 @@ const fs = require('fs');
 const path = require('path');
 const WebSocket = require('ws');
 const { OBS_SHOUTOUT_HTML, OBS_STREAM_SCREEN_HTML, OBS_CHRISTMAS_OVERLAY_HTML } = require('./stream_screens');
+const {
+  OBS_LABELS_HTML,
+  OBS_EMOTE_WALL_HTML,
+  OBS_WEBCAM_FRAME_HTML,
+  OBS_SUBATHON_HTML,
+  OBS_HYPE_TRAIN_HTML,
+  OBS_VIEWERS_HTML,
+  OBS_SOCIALS_HTML
+} = require('./community_overlays');
 
 const OBS_OVERLAY_HTML = `<!DOCTYPE html>
 <html lang="de">
@@ -2677,6 +2686,7 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
     body.fx-arcana-duo .bg-splash,
     body.fx-arcanist-zoe .bg-splash,
     body.fx-rain-shepherd-milio .bg-splash,
+    body.fx-winterblessed-senna .bg-splash,
     body.fx-zaun-lab .bg-splash,
     body.fx-crime-city .bg-splash,
     body.fx-prestige-rose .bg-splash,
@@ -2965,6 +2975,7 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
         'arcana-duo': 'feathers',
         'arcanist-zoe': 'stars',
         'rain-shepherd-milio': 'bubbles',
+        'winterblessed-senna': 'snow',
         'zaun-lab': 'bubbles',
         'crime-city': 'cards',
         'prestige-rose': 'petals',
@@ -5099,6 +5110,7 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
     body.champ-fx-arcana-duo .ab-svg { filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.75)) drop-shadow(0 0 6px rgba(220, 38, 38, 0.65)); }
     body.champ-fx-arcanist-zoe .ab-svg { filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.78)) drop-shadow(0 0 6px rgba(250, 204, 21, 0.65)); }
     body.champ-fx-rain-shepherd-milio .ab-svg { filter: drop-shadow(0 0 12px rgba(45, 212, 191, 0.72)) drop-shadow(0 0 6px rgba(125, 211, 252, 0.65)); }
+    body.champ-fx-winterblessed-senna .ab-svg { filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.8)) drop-shadow(0 0 8px rgba(245, 158, 11, 0.65)) drop-shadow(0 0 12px rgba(192, 132, 252, 0.55)); }
     body.champ-fx-inkshadow .ab-svg { filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.78)) drop-shadow(0 0 6px rgba(0, 229, 255, 0.72)); }
     .ab-viktor-arc-a { animation: abViktorArcA 1.15s steps(3, end) infinite; }
     .ab-viktor-arc-b { animation: abViktorArcB 1.45s steps(3, end) infinite; }
@@ -8115,6 +8127,85 @@ body.champ-fx-rain-shepherd-milio .goal-fill,
 body.champ-fx-rain-shepherd-milio .sp-prog-fill,
 body.champ-fx-rain-shepherd-milio .val-rr-fill { background: linear-gradient(90deg, #10b981, #2dd4bf, #7dd3fc, #facc15) !important; }
 
+/* Winterblessed Senna — Polaris Aurora & Stained-Glass Cathedral HUD */
+body.champ-fx-winterblessed-senna .msg-row {
+  background:
+    linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(192, 132, 252, 0.12) 55%, rgba(245, 158, 11, 0.08)),
+    linear-gradient(135deg, #080e1c, #120c22) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.72) !important;
+  border-left: 4px solid #f59e0b !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.24), inset 0 0 10px rgba(192, 132, 252, 0.18) !important;
+}
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.map-cover' && s !== '.cover').map((s) => `body.champ-fx-winterblessed-senna ${s}`).join(',\n')} {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(45, 212, 191, 0.2), transparent 44%),
+    radial-gradient(circle at 86% 20%, rgba(192, 132, 252, 0.22), transparent 46%),
+    radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.16), transparent 48%),
+    linear-gradient(145deg, rgba(8, 14, 28, 0.96), rgba(18, 12, 34, 0.97)) !important;
+  border: 2px solid #38bdf8 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72), 0 0 24px rgba(56, 189, 248, 0.28), inset 0 0 0 3px rgba(8, 14, 28, 0.9), inset 0 0 0 4.5px rgba(245, 158, 11, 0.62) !important;
+}
+body.champ-fx-winterblessed-senna .map-cover,
+body.champ-fx-winterblessed-senna .cover {
+  background: linear-gradient(155deg, rgba(8, 14, 28, 0.94), rgba(18, 12, 34, 0.96)) !important;
+  border: 2.5px solid #f59e0b !important;
+  border-radius: 8px !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.42), inset 0 0 0 1px rgba(192, 132, 252, 0.45) !important;
+}
+body.champ-fx-winterblessed-senna .alert-card.visible {
+  border: 2px solid #f59e0b !important;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.78), 0 0 28px rgba(56, 189, 248, 0.45), inset 0 0 0 3px #080e1c, inset 0 0 0 4.5px rgba(192, 132, 252, 0.65) !important;
+}
+body.champ-fx-winterblessed-senna .alert-card.visible::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpolygon points='14,1 16.8,10.2 26,14 16.8,17.8 14,27 11.2,17.8 2,14 11.2,10.2' fill='%23f59e0b' stroke='%23f0f9ff' stroke-width='1.1'/%3E%3Ccircle cx='14' cy='14' r='3.2' fill='%2338bdf8'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9;
+}
+body.champ-fx-winterblessed-senna .alert-card.visible::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,2 19,12 12,22 5,12' fill='%23c084fc' fill-opacity='0.85' stroke='%23bae6fd' stroke-width='1.3'/%3E%3Cpolygon points='12,6 15.5,12 12,18 8.5,12' fill='%2338bdf8'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9;
+}
+body.champ-fx-winterblessed-senna .gs-title,
+body.champ-fx-winterblessed-senna .gs-champ-name,
+body.champ-fx-winterblessed-senna .lb-rank,
+body.champ-fx-winterblessed-senna .sp-title,
+body.champ-fx-winterblessed-senna .goal-title,
+body.champ-fx-winterblessed-senna .poll-q,
+body.champ-fx-winterblessed-senna .gw-title,
+body.champ-fx-winterblessed-senna .sched-title,
+body.champ-fx-winterblessed-senna .al-author,
+body.champ-fx-winterblessed-senna .lt-topic,
+body.champ-fx-winterblessed-senna .qna-author,
+body.champ-fx-winterblessed-senna .tron-topic,
+body.champ-fx-winterblessed-senna .val-rank-name { color: #f0f9ff !important; text-shadow: 0 0 12px rgba(56, 189, 248, 0.8), 0 0 8px rgba(245, 158, 11, 0.55) !important; }
+body.champ-fx-winterblessed-senna .gs-lp-fill,
+body.champ-fx-winterblessed-senna .lb-lp-fill,
+body.champ-fx-winterblessed-senna .goal-fill,
+body.champ-fx-winterblessed-senna .sp-prog-fill,
+body.champ-fx-winterblessed-senna .val-rr-fill { background: linear-gradient(90deg, #2dd4bf, #38bdf8, #c084fc, #f59e0b) !important; }
+
 @keyframes zoeRuneSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
@@ -9807,7 +9898,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
   }
   function applyChampPack(pack){
     const r = document.documentElement;
-    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-true-damage-ekko', 'champ-fx-bewitching-mf', 'champ-fx-arcana-duo', 'champ-fx-arcanist-zoe', 'champ-fx-rain-shepherd-milio', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
+    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-true-damage-ekko', 'champ-fx-bewitching-mf', 'champ-fx-arcana-duo', 'champ-fx-arcanist-zoe', 'champ-fx-rain-shepherd-milio', 'champ-fx-winterblessed-senna', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
     r.style.removeProperty('--ct-skin-splash');
     if (!pack || !pack.id) return;
     document.body.classList.add('champ-pack-active');
@@ -9842,7 +9933,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
     }
     syncViktorLightning(Boolean(pack && pack.effect === 'creator-viktor'));
     syncAkaliEdgeFx(Boolean(pack && pack.effect === 'kda-firestarter'));
-    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'rain-shepherd-milio', 'inkshadow', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'rain-shepherd-milio', 'winterblessed-senna', 'inkshadow', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
     syncSignatureEdgeFx(pack && sigFx.indexOf(pack.effect) >= 0 ? pack.effect : '');
   }
 
@@ -11533,10 +11624,68 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
                 shard: true
               });
             }
+          } else if (m === 'winterblessed-senna') {
+            // Winterblessed Senna: Flowing Polaris Aurora Ribbon + Gilded Cathedral Hairline + 8-Point Polaris Star Crest
+            const aurGrad = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
+            const shift = (Math.sin(t * 1.4) + 1) * 0.5;
+            aurGrad.addColorStop(0, '#2dd4bf');
+            aurGrad.addColorStop(0.28 + shift * 0.14, '#38bdf8');
+            aurGrad.addColorStop(0.65, '#c084fc');
+            aurGrad.addColorStop(1, '#f59e0b');
+            ctx.save();
+            ctx.globalAlpha = 0.85;
+            ctx.strokeStyle = aurGrad;
+            ctx.lineWidth = isMap ? 2.6 : 3.2;
+            ctx.strokeRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2);
+            // Polaris 8-Point Golden Star top-left
+            ctx.translate(box.x + 12, box.y + 12);
+            ctx.rotate(t * 0.35);
+            ctx.fillStyle = '#f59e0b';
+            ctx.strokeStyle = '#f0f9ff';
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            for (let k = 0; k < 16; k++) {
+              const rad = k % 2 === 0 ? (isMap ? 7.5 : 9.5) : 3.1;
+              const ang = (k * Math.PI) / 8;
+              if (k === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+              else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // Frost Crystal Relic diamond bottom-right
+            if (!isMap) {
+              ctx.save();
+              ctx.translate(box.x + box.w - 13, box.y + box.h - 13);
+              ctx.fillStyle = 'rgba(192, 132, 252, 0.88)';
+              ctx.strokeStyle = '#bae6fd';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(0, -8); ctx.lineTo(6.5, 0); ctx.lineTo(0, 8); ctx.lineTo(-6.5, 0); ctx.closePath();
+              ctx.fill(); ctx.stroke();
+              ctx.restore();
+            }
+
+            // Gently drifting crystalline snowflakes & golden Polaris starlight
+            if (motes.length < 56 && Math.random() < 0.28) {
+              const sp = samplePoly(poly, Math.random());
+              motes.push({
+                x: sp[0] + (Math.random() - 0.5) * 6,
+                y: sp[1] + (Math.random() - 0.5) * 6,
+                vx: (Math.random() - 0.5) * 0.55,
+                vy: 0.35 + Math.random() * 0.75,
+                life: 1,
+                col: Math.random() < 0.4 ? '#f0f9ff' : (Math.random() < 0.55 ? '#38bdf8' : (Math.random() < 0.5 ? '#c084fc' : '#f59e0b')),
+                r: 1.5 + Math.random() * 1.8,
+                shard: false
+              });
+            }
           }
         }
 
-        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && m !== 'bewitching-mf' && m !== 'arcana-duo' && m !== 'arcanist-zoe' && m !== 'rain-shepherd-milio' && m !== 'inkshadow' && motes.length < 55 && Math.random() < 0.34) {
+        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && m !== 'bewitching-mf' && m !== 'arcana-duo' && m !== 'arcanist-zoe' && m !== 'rain-shepherd-milio' && m !== 'winterblessed-senna' && m !== 'inkshadow' && motes.length < 55 && Math.random() < 0.34) {
           motes.push({
             x: head[0] + (Math.random() - 0.5) * 4,
             y: head[1] + (Math.random() - 0.5) * 4,
@@ -12266,6 +12415,20 @@ class ObsServer {
           res.end(withTransitionAutoHide(OBS_STREAM_SCREEN_HTML));
         } else if (urlPath === '/christmas-overlay') {
           res.end(withTransitionAutoHide(OBS_CHRISTMAS_OVERLAY_HTML));
+        } else if (urlPath === '/labels' || urlPath === '/event-list') {
+          res.end(withTransitionAutoHide(OBS_LABELS_HTML));
+        } else if (urlPath === '/emote-wall') {
+          res.end(withTransitionAutoHide(OBS_EMOTE_WALL_HTML));
+        } else if (urlPath === '/webcam-frame') {
+          res.end(withTransitionAutoHide(OBS_WEBCAM_FRAME_HTML));
+        } else if (urlPath === '/subathon') {
+          res.end(withTransitionAutoHide(OBS_SUBATHON_HTML));
+        } else if (urlPath === '/hype-train') {
+          res.end(withTransitionAutoHide(OBS_HYPE_TRAIN_HTML));
+        } else if (urlPath === '/viewers') {
+          res.end(withTransitionAutoHide(OBS_VIEWERS_HTML));
+        } else if (urlPath === '/socials') {
+          res.end(withTransitionAutoHide(OBS_SOCIALS_HTML));
         } else {
           res.end(withChampionTheme(OBS_OVERLAY_HTML));
         }
@@ -12309,6 +12472,15 @@ class ObsServer {
         }
         if (this.currentHypeTrain) {
           ws.send(JSON.stringify({ type: 'hype-train', data: this.currentHypeTrain }));
+        }
+        if (this.currentStreamLabels) {
+          ws.send(JSON.stringify({ type: 'stream-labels', data: this.currentStreamLabels }));
+        }
+        if (this.currentSubathon) {
+          ws.send(JSON.stringify({ type: 'subathon', data: this.currentSubathon }));
+        }
+        if (this.currentSocials) {
+          ws.send(JSON.stringify({ type: 'socials', data: this.currentSocials }));
         }
         if (this.currentChampionTheme !== undefined) {
           ws.send(JSON.stringify({ type: 'champion-theme', data: this.getEffectiveChampionTheme() }));
@@ -12559,6 +12731,25 @@ class ObsServer {
   broadcastHypeTrain(payload) {
     this.currentHypeTrain = payload;
     this._broadcast({ type: 'hype-train', data: payload });
+  }
+
+  broadcastStreamLabels(payload) {
+    this.currentStreamLabels = payload;
+    this._broadcast({ type: 'stream-labels', data: payload });
+  }
+
+  broadcastSubathon(payload) {
+    this.currentSubathon = payload;
+    this._broadcast({ type: 'subathon', data: payload });
+  }
+
+  broadcastSocials(payload) {
+    this.currentSocials = payload;
+    this._broadcast({ type: 'socials', data: payload });
+  }
+
+  broadcastEmoteBurst(urls = []) {
+    this._broadcast({ type: 'emote-burst', data: { urls, at: Date.now() } });
   }
 
   stop() {
