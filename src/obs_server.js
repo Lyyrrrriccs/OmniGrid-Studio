@@ -5391,11 +5391,14 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
           } else if (musicPlaying) {
             const synth = Math.abs(Math.sin(now * 0.006 + i * 0.52) * Math.cos(now * 0.0032 - i * 0.27));
             h = Math.round(20 + synth * 80);
+          } else if (document.body.classList.contains('champ-fx-heartsteel-kayn')) {
+            const idle = Math.abs(Math.sin(now * 0.0042 + i * 0.58) * Math.cos(now * 0.0021 - i * 0.29));
+            h = Math.round(18 + idle * 52);
           } else {
             h = 8;
           }
           bars[i].style.height = h + '%';
-          bars[i].style.opacity = (hasLiveSignal || musicPlaying) ? '0.96' : '0.28';
+          bars[i].style.opacity = (hasLiveSignal || musicPlaying || document.body.classList.contains('champ-fx-heartsteel-kayn')) ? '0.96' : '0.28';
         }
       }
       requestAnimationFrame(tickAbEq);
@@ -11876,8 +11879,13 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
             }
           } else if (m === 'winterblessed-senna') {
             // Winterblessed Senna: Flowing Polaris Aurora Ribbon + Orbiting Star Flares + Rotating Polaris Star & 6-Arm Ice Crystal
-            const aurGrad = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
-            const shift = (Math.sin(t * 1.4) + 1) * 0.5;
+            const isThin = Boolean(poly._thin);
+            const wt = now * 0.001;
+            const bx = poly[0][0], by = poly[0][1];
+            const bw = poly.length === 5 ? (poly[1][0] - poly[0][0]) : 220;
+            const bh = poly.length === 5 ? (poly[2][1] - poly[0][1]) : 120;
+            const aurGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+            const shift = (Math.sin(wt * 1.4) + 1) * 0.5;
             aurGrad.addColorStop(0, '#2dd4bf');
             aurGrad.addColorStop(0.28 + shift * 0.14, '#38bdf8');
             aurGrad.addColorStop(0.65, '#c084fc');
@@ -11885,14 +11893,14 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
             ctx.save();
             ctx.globalAlpha = 0.88;
             ctx.strokeStyle = aurGrad;
-            ctx.lineWidth = isMap ? 2.6 : 3.2;
-            ctx.strokeRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2);
+            ctx.lineWidth = isThin ? 2.6 : 3.2;
+            if (poly.length === 5) ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
 
             // Two orbiting Polaris star-flares gliding along the aurora perimeter
             for (let oi = 0; oi < 2; oi++) {
-              const op = samplePoly(poly, (t * 0.16 + oi * 0.5) % 1);
-              const tw = 0.65 + 0.35 * Math.sin(t * 5.2 + oi * 2.4);
-              const sr = (isMap ? 6 : 8) * tw;
+              const op = samplePoly(poly, (wt * 0.16 + oi * 0.5) % 1);
+              const tw = 0.65 + 0.35 * Math.sin(wt * 5.2 + oi * 2.4);
+              const sr = (isThin ? 6 : 8) * tw;
               ctx.save();
               ctx.translate(op[0], op[1]);
               ctx.globalAlpha = 0.92 * tw;
@@ -11908,28 +11916,30 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
             }
 
             // Polaris 8-Point Golden Star top-left
-            ctx.translate(box.x + 12, box.y + 12);
-            ctx.rotate(t * 0.42);
-            ctx.fillStyle = '#f59e0b';
-            ctx.strokeStyle = '#f0f9ff';
-            ctx.lineWidth = 0.9;
-            ctx.beginPath();
-            for (let k = 0; k < 16; k++) {
-              const rad = k % 2 === 0 ? (isMap ? 8 : 10.5) : 3.2;
-              const ang = (k * Math.PI) / 8;
-              if (k === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-              else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            if (poly.length === 5) {
+              ctx.translate(bx + 12, by + 12);
+              ctx.rotate(wt * 0.42);
+              ctx.fillStyle = '#f59e0b';
+              ctx.strokeStyle = '#f0f9ff';
+              ctx.lineWidth = 0.9;
+              ctx.beginPath();
+              for (let k = 0; k < 16; k++) {
+                const rad = k % 2 === 0 ? (isThin ? 8 : 10.5) : 3.2;
+                const ang = (k * Math.PI) / 8;
+                if (k === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+              }
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
             }
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
             ctx.restore();
 
             // Rotating 6-Arm Ice Crystal Emblem bottom-right
-            if (!isMap) {
+            if (!isThin && poly.length === 5) {
               ctx.save();
-              ctx.translate(box.x + box.w - 14, box.y + box.h - 14);
-              ctx.rotate(-t * 0.55);
+              ctx.translate(bx + bw - 14, by + bh - 14);
+              ctx.rotate(-wt * 0.55);
               ctx.strokeStyle = '#bae6fd';
               ctx.lineWidth = 1.35;
               ctx.lineCap = 'round';
@@ -11973,39 +11983,45 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
             const colA = kf === 'shadow' ? '#00f0ff' : (kf === 'rhaast' ? '#ff1e56' : '#00f0ff');
             const colB = kf === 'shadow' ? '#38bdf8' : (kf === 'rhaast' ? '#f97316' : '#ff1e56');
             const colC = kf === 'shadow' ? '#ffffff' : (kf === 'rhaast' ? '#fde047' : '#facc15');
-            const freshAud = (now - djLiveAudioAt) < 900;
+            const freshAud = (now - djLiveAudioAt) < 1500;
             const liveLv = freshAud ? djLiveAudioLevel : 0;
             const eqActive = liveLv >= 0.015 || djMusicPlaying;
-            const energy = liveLv >= 0.015 ? liveLv : (djMusicPlaying ? (0.35 + 0.45 * Math.abs(Math.sin(t * 5.2))) : 0);
+            const energy = liveLv >= 0.015 ? liveLv : (djMusicPlaying ? (0.45 + 0.45 * Math.abs(Math.sin(now * 0.006))) : 0.28);
 
             // Dual Scythe-Cut Neon Border Ribbons
-            head = drawSigRibbon(ctx, poly, ph * 1.05, 0.28, colA, colC, isMap ? 2.2 : 2.8, 0, 0, now);
-            drawSigRibbon(ctx, poly, -ph * 0.95 + 0.5, 0.28, colB, colC, isMap ? 2.2 : 2.8, 0, 0, now);
+            head = drawBatchedRibbon(ctx, poly, ph * 1.05, 0.28, colA, colC, poly._thin ? 2.2 : 2.8, 0, 0, now);
+            drawBatchedRibbon(ctx, poly, -ph * 0.95 + 0.5, 0.28, colB, colC, poly._thin ? 2.2 : 2.8, 0, 0, now);
 
-            // Live Audio-Reactive Equalizer Bars along bottom edge of overlay card
-            if (!isMap && box.w >= 140) {
-              const barCount = Math.min(24, Math.max(10, Math.floor((box.w - 28) / 11)));
-              const gap = (box.w - 24) / barCount;
-              const maxH = 16;
-              ctx.save();
-              for (let bi = 0; bi < barCount; bi++) {
-                const bx = box.x + 12 + bi * gap;
-                const wave = Math.abs(Math.sin(t * 7.8 + bi * 0.65) * Math.cos(t * 3.4 - bi * 0.35));
-                const bh = eqActive ? Math.max(3, Math.round((0.22 + wave * 0.78) * maxH * (0.45 + energy * 0.85))) : 2;
-                const isRightHalf = bi >= barCount / 2;
-                ctx.fillStyle = isRightHalf ? colB : colA;
-                ctx.globalAlpha = eqActive ? 0.9 : 0.26;
-                ctx.fillRect(bx, box.y + box.h - bh - 2, Math.max(3, gap - 3.5), bh);
-                if (eqActive && bh > 6) {
-                  ctx.fillStyle = colC;
-                  ctx.fillRect(bx, box.y + box.h - bh - 4, Math.max(3, gap - 3.5), 1.8);
+            // Live Audio-Reactive Equalizer Bars along bottom edge of overlay card (with smooth idle groove when silent)
+            if (!poly._thin && poly.length === 5) {
+              const bx0 = poly[0][0];
+              const bx1 = poly[1][0];
+              const by1 = poly[2][1];
+              const bw = bx1 - bx0;
+              if (bw >= 120) {
+                const barCount = Math.min(24, Math.max(10, Math.floor((bw - 24) / 11)));
+                const gap = (bw - 20) / barCount;
+                const maxH = eqActive ? 18 : 12;
+                ctx.save();
+                for (let bi = 0; bi < barCount; bi++) {
+                  const bx = bx0 + 10 + bi * gap;
+                  const wave = Math.abs(Math.sin(now * (eqActive ? 0.0095 : 0.0052) + bi * 0.65) * Math.cos(now * (eqActive ? 0.0042 : 0.0024) - bi * 0.35));
+                  const bh = Math.max(3, Math.round((0.24 + wave * 0.76) * maxH * (eqActive ? (0.55 + energy * 0.85) : 0.85)));
+                  const isRightHalf = bi >= barCount / 2;
+                  ctx.fillStyle = isRightHalf ? colB : colA;
+                  ctx.globalAlpha = eqActive ? 0.92 : 0.72;
+                  ctx.fillRect(bx, by1 - bh - 2, Math.max(3, gap - 3.5), bh);
+                  if (bh > 5) {
+                    ctx.fillStyle = colC;
+                    ctx.fillRect(bx, by1 - bh - 4, Math.max(3, gap - 3.5), 1.8);
+                  }
                 }
+                ctx.restore();
               }
-              ctx.restore();
             }
 
             // Form-reactive neon bass sparks
-            if (motes.length < 56 && Math.random() < (eqActive ? 0.32 : 0.12)) {
+            if (motes.length < 56 && Math.random() < (eqActive ? 0.32 : 0.18)) {
               const ep = samplePoly(poly, Math.random());
               motes.push({
                 x: ep[0] + (Math.random() - 0.5) * 6,
@@ -12021,7 +12037,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
           } else if (m === 'battle-academia-ezreal') {
             // Battle Academia Ezreal: Anime cel-shaded Cyan-Blitz & Durandal Gold/Crimson speed streaks + crackling arc
             for (let k = 0; k < 2; k++) {
-              const s0 = (now * 0.00028 + k * 0.5 + idx * 0.17) % 1;
+              const s0 = (now * 0.00028 + k * 0.5 + i * 0.17) % 1;
               const segLen = 0.20;
               const colMain = k === 0 ? '#00e5ff' : '#f43f5e';
               const colCore = k === 0 ? '#f8fafc' : '#facc15';
@@ -12065,14 +12081,14 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
               ctx.strokeStyle = '#050816';
               ctx.lineWidth = 4.2;
               ctx.beginPath();
-              pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0] + 1.5, p[1] + 1.5) : ctx.lineTo(p[0] + 1.5, p[1] + 1.5));
+              pts.forEach((p, bi) => bi === 0 ? ctx.moveTo(p[0] + 1.5, p[1] + 1.5) : ctx.lineTo(p[0] + 1.5, p[1] + 1.5));
               ctx.stroke();
               ctx.strokeStyle = '#00e5ff';
               ctx.lineWidth = 2.2;
               ctx.shadowColor = '#00e5ff';
               ctx.shadowBlur = 12;
               ctx.beginPath();
-              pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+              pts.forEach((p, bi) => bi === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
               ctx.stroke();
               ctx.strokeStyle = '#ffffff';
               ctx.lineWidth = 1.0;
@@ -12095,7 +12111,7 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
             }
           } else if (m === 'storm-dragon-leesin') {
             // Storm Dragon Lee Sin: Continuous Tempest Blue/Violet/Dragon-Gold fractal lightning arcs + glowing storm orbs
-            const tLead = (now * 0.00024 + idx * 0.21) % 1;
+            const tLead = (now * 0.00024 + i * 0.21) % 1;
             const headP = samplePoly(poly, tLead);
             // Glowing storm-dragon current ribbon
             ctx.save();

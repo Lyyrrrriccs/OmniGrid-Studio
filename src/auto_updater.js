@@ -460,6 +460,7 @@ class GitHubAutoUpdater {
 
     const execMarker = '.app/Contents/MacOS/';
     if (process.platform === 'darwin' && /\.zip$/i.test(filePath) && process.execPath.includes(execMarker)) {
+      let appBundlePath = process.execPath.slice(0, process.execPath.indexOf(execMarker) + 4);
       const extractDir = path.join(path.dirname(filePath), `extract-${Date.now()}`);
       fs.mkdirSync(extractDir, { recursive: true });
 
