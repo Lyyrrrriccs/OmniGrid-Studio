@@ -266,8 +266,6 @@ class GitHubAutoUpdater {
       const pkgVer = String(pkg?.version || '').trim();
       if (pkgVer && (!best || isNewerVersion(pkgVer, best))) best = pkgVer;
     } catch (e) {}
-    const installedVer = String(this.getLastInstalledMarker()?.version || '').trim();
-    if (installedVer && (!best || isNewerVersion(installedVer, best))) best = installedVer;
     return best || app.getVersion();
   }
 
@@ -462,7 +460,6 @@ class GitHubAutoUpdater {
 
     const execMarker = '.app/Contents/MacOS/';
     if (process.platform === 'darwin' && /\.zip$/i.test(filePath) && process.execPath.includes(execMarker)) {
-      const appBundlePath = process.execPath.slice(0, process.execPath.indexOf(execMarker) + 4);
       const extractDir = path.join(path.dirname(filePath), `extract-${Date.now()}`);
       fs.mkdirSync(extractDir, { recursive: true });
 
@@ -480,24 +477,84 @@ class GitHubAutoUpdater {
       }
 
       const newAppPath = path.resolve(extractDir, appName);
-      if (!appBundlePath.endsWith('.app') || !newAppPath.endsWith('.app') || !newAppPath.startsWith(path.resolve(extractDir) + path.sep)) {
+      if (!newAppPath.endsWith('.app') || !newAppPath.startsWith(path.resolve(extractDir) + path.sep)) {
         shell.showItemInFolder(filePath);
         return { ok: true, mode: 'finder' };
       }
 
+      // Escape macOS Gatekeeper App Translocation (read-only mount!) by installing to /Applications or ~/Applications
+      if (appBundlePath.includes('/AppTranslocation/')) {
+        const homeApps = path.join(app.getPath('home'), 'Applications');
+        try {
+          fs.accessSync('/Applications', fs.constants.W_OK);
+          appBundlePath = path.join('/Applications', appName);
+        } catch (e) {
+          fs.mkdirSync(homeApps, { recursive: true });
+          appBundlePath = path.join(homeApps, appName);
+        }
+      }
+
+      if (!appBundlePath.endsWith('.app')) {
+        shell.showItemInFolder(newAppPath);
+        return { ok: true, mode: 'finder' };
+      }
+
+      const swapLogPath = path.join(path.dirname(filePath), 'last_swap.log');
+      const backupAppPath = path.join(extractDir, 'old-backup.app');
+      const fallbackAppsDir = path.join(app.getPath('home'), 'Applications');
+      const fallbackAppPath = path.join(fallbackAppsDir, appName);
       const swapScriptPath = path.join(extractDir, 'apply-update.sh');
       const swapScriptBody = [
         '#!/bin/sh',
+        'exec >"$OMNIGRID_SWAP_LOG" 2>&1',
         'PID="$OMNIGRID_PID"',
         'TARGET_APP="$OMNIGRID_APP_BUNDLE"',
         'NEW_APP="$OMNIGRID_NEW_APP"',
+        'BACKUP_APP="$OMNIGRID_BACKUP_APP"',
+        'FALLBACK_DIR="$OMNIGRID_FALLBACK_DIR"',
+        'FALLBACK_APP="$OMNIGRID_FALLBACK_APP"',
+        'echo "[OmniGrid Updater] Waiting for PID $PID to exit..."',
         'i=0',
-        'while kill -0 "$PID" 2>/dev/null && [ "$i" -lt 50 ]; do sleep 0.2; i=$((i+1)); done',
+        'while kill -0 "$PID" 2>/dev/null && [ "$i" -lt 60 ]; do sleep 0.25; i=$((i+1)); done',
+        'sleep 0.4',
         'xattr -dr com.apple.quarantine "$NEW_APP" 2>/dev/null || true',
-        'rm -rf -- "$TARGET_APP"',
-        'mv -- "$NEW_APP" "$TARGET_APP" || ditto -- "$NEW_APP" "$TARGET_APP"',
-        'xattr -dr com.apple.quarantine "$TARGET_APP" 2>/dev/null || true',
-        'open -n "$TARGET_APP"',
+        'SWAPPED=0',
+        'if [ -d "$TARGET_APP" ]; then',
+        '  rm -rf -- "$BACKUP_APP" 2>/dev/null || true',
+        '  if mv -- "$TARGET_APP" "$BACKUP_APP" 2>/dev/null; then',
+        '    if mv -- "$NEW_APP" "$TARGET_APP" 2>/dev/null || ditto -- "$NEW_APP" "$TARGET_APP" 2>/dev/null; then',
+        '      rm -rf -- "$BACKUP_APP" 2>/dev/null || true',
+        '      SWAPPED=1',
+        '    else',
+        '      mv -- "$BACKUP_APP" "$TARGET_APP" 2>/dev/null || true',
+        '    fi',
+        '  else',
+        '    echo "[OmniGrid Updater] Direct move failed, trying ditto overwrite..."',
+        '    if rm -rf -- "$TARGET_APP" 2>/dev/null && (mv -- "$NEW_APP" "$TARGET_APP" 2>/dev/null || ditto -- "$NEW_APP" "$TARGET_APP" 2>/dev/null); then',
+        '      SWAPPED=1',
+        '    fi',
+        '  fi',
+        'else',
+        '  if mv -- "$NEW_APP" "$TARGET_APP" 2>/dev/null || ditto -- "$NEW_APP" "$TARGET_APP" 2>/dev/null; then',
+        '    SWAPPED=1',
+        '  fi',
+        'fi',
+        'if [ "$SWAPPED" -eq 1 ]; then',
+        '  echo "[OmniGrid Updater] Swap succeeded: $TARGET_APP"',
+        '  xattr -dr com.apple.quarantine "$TARGET_APP" 2>/dev/null || true',
+        '  open -n "$TARGET_APP"',
+        'else',
+        '  echo "[OmniGrid Updater] Target not writable ($TARGET_APP), falling back to $FALLBACK_APP"',
+        '  mkdir -p "$FALLBACK_DIR" 2>/dev/null || true',
+        '  rm -rf -- "$FALLBACK_APP" 2>/dev/null || true',
+        '  if mv -- "$NEW_APP" "$FALLBACK_APP" 2>/dev/null || ditto -- "$NEW_APP" "$FALLBACK_APP" 2>/dev/null; then',
+        '    xattr -dr com.apple.quarantine "$FALLBACK_APP" 2>/dev/null || true',
+        '    open -n "$FALLBACK_APP"',
+        '    open -R "$FALLBACK_APP"',
+        '  else',
+        '    open -R "$NEW_APP"',
+        '  fi',
+        'fi',
         ''
       ].join('\n');
       fs.writeFileSync(swapScriptPath, swapScriptBody, { encoding: 'utf8', mode: 0o700 });
@@ -508,6 +565,10 @@ class GitHubAutoUpdater {
           ...process.env,
           OMNIGRID_APP_BUNDLE: appBundlePath,
           OMNIGRID_NEW_APP: newAppPath,
+          OMNIGRID_BACKUP_APP: backupAppPath,
+          OMNIGRID_FALLBACK_DIR: fallbackAppsDir,
+          OMNIGRID_FALLBACK_APP: fallbackAppPath,
+          OMNIGRID_SWAP_LOG: swapLogPath,
           OMNIGRID_PID: String(process.pid)
         }
       });
