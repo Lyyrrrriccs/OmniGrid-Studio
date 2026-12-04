@@ -1,0 +1,25 @@
+{
+  "id": "leesin-storm-dragon",
+  "name": "Lee Sin — Storm Dragon (Tempest Lightning)",
+  "icon": "🐉",
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "description": "Legendary Storm Dragon Tempest HUD (#070C1A / #38BDF8 / #818CF8 / #F59E0B) with electric dragon-gold rims, glowing Ao Shin storm crest, 60fps crackling fractal blue-gold lightning arcs & rising tempest sparks.",
+  "championMatch": ["leesin", "lee sin"],
+  "skinArt": {
+    "championId": "LeeSin",
+    "skinQuery": "Storm Dragon",
+    "skinNum": 31
+  },
+  "colors": {
+    "primary": "#38bdf8",
+    "secondary": "#818cf8",
+    "tertiary": "#f59e0b",
+    "bgStart": "rgba(7, 12, 26, 0.97)",
+    "bgEnd": "rgba(18, 16, 40, 0.97)",
+    "text": "#f0f9ff",
+    "muted": "#bae6fd"
+  },
+  "effect": "storm-dragon-leesin",
+  "mapCoverBadge": "STORM DRAGON // TEMPEST STRIKE 🐉"
+}

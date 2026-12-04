@@ -1,0 +1,25 @@
+{
+  "id": "ezreal-battle-academia",
+  "name": "Ezreal — Battle Academia (Anime Cel-Shading)",
+  "icon": "⚡",
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "description": "Anime Cel-Shaded Shonen HUD (#0A0E1E / #00E5FF / #F43F5E / #FACC15) with bold dark ink shadows, Durandal Academy golden crest, Cyan-Blitz lightning arcs, speed-line ribbons & 60fps Trueshot energy sparks.",
+  "championMatch": ["ezreal"],
+  "skinArt": {
+    "championId": "Ezreal",
+    "skinQuery": "Battle Academia",
+    "skinNum": 21
+  },
+  "colors": {
+    "primary": "#00e5ff",
+    "secondary": "#f43f5e",
+    "tertiary": "#facc15",
+    "bgStart": "rgba(10, 14, 30, 0.96)",
+    "bgEnd": "rgba(22, 12, 34, 0.97)",
+    "text": "#f8fafc",
+    "muted": "#a5f3fc"
+  },
+  "effect": "battle-academia-ezreal",
+  "mapCoverBadge": "DURANDAL ACADEMY // TRUESHOT ⚡"
+}

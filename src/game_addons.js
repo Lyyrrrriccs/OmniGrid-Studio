@@ -32,6 +32,7 @@ const DEFAULT_GAME_ADDONS_CONFIG = {
       spell2: '',
       items: [],
       recentMatches: [],
+      kaynForm: 'base',
       mapCoverEnabled: false,
       mapCoverText: 'Minimap verdeckt • Kein Ghosting'
     },
@@ -354,6 +355,7 @@ const EXTRA_STAT_KEYS = {
     'spell2',
     'items',
     'recentMatches',
+    'kaynForm',
     'mapCoverEnabled',
     'mapCoverText'
   ],
@@ -614,6 +616,7 @@ function buildObsGameStatsPayload(cfg = {}) {
     skinIconUrl: lolStats.skinIconUrl || '',
     skinSplashUrl: lolStats.skinSplashUrl || '',
     recentMatches: lolMatches,
+    kaynForm: String(lolStats.kaynForm || 'base'),
     mapCoverEnabled: Boolean(lolStats.mapCoverEnabled),
     mapCoverText: String(lolStats.mapCoverText || 'Minimap verdeckt • Kein Ghosting'),
     // Just Chatting payload (usable by /game-stats, /jc-lowerthird AND /jc-qna simultaneously)

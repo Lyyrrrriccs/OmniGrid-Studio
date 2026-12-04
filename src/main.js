@@ -3783,6 +3783,21 @@ app.whenReady().then(async () => {
             spell2,
             items: liveItems,
             recentMatches,
+            kaynForm: (() => {
+              const champLow = String(me.championName || me.rawChampionName || '').toLowerCase();
+              if (!champLow.includes('kayn')) return 'base';
+              const ab = ap?.abilities || {};
+              const blob = [
+                me.rawChampionName,
+                me.championName,
+                ab.Passive?.id, ab.Passive?.displayName, ab.Passive?.rawDisplayName, ab.Passive?.rawDescription,
+                ab.Q?.id, ab.Q?.displayName, ab.W?.id, ab.W?.displayName,
+                ab.E?.id, ab.E?.displayName, ab.R?.id, ab.R?.displayName
+              ].filter(Boolean).join(' ');
+              if (/kaynass|shadow\s*assassin|schattenassassine|kayn_ass/i.test(blob)) return 'shadow';
+              if (/kaynslayer|rhaast|kayn_slayer|darkin\s*form|düsteren-form/i.test(blob)) return 'rhaast';
+              return 'base';
+            })(),
             mapCoverEnabled: Boolean(prevLol.mapCoverEnabled),
             mapCoverText: String(prevLol.mapCoverText || 'Minimap verdeckt • Kein Ghosting')
           };
