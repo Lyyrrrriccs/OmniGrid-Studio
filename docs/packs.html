@@ -625,6 +625,11 @@
       'xayah-rakan-arcana': { championId: 'Xayah', skinQuery: 'Arcana', skinNum: 28 },
       'zoe-arcanist': { championId: 'Zoe', skinQuery: 'Arcanist', skinNum: 9 },
       'milio-rain-shepherd': { championId: 'Milio', skinQuery: 'Rain Shepherd', skinNum: 11 },
+      'senna-winterblessed': { championId: 'Senna', skinQuery: 'Winterblessed', skinNum: 56 },
+      'kayn-heartsteel': { championId: 'Kayn', skinQuery: 'HEARTSTEEL', skinNum: 20 },
+      'ezreal-battle-academia': { championId: 'Ezreal', skinQuery: 'Battle Academia', skinNum: 21 },
+      'leesin-storm-dragon': { championId: 'LeeSin', skinQuery: 'Storm Dragon', skinNum: 31 },
+      'christmas-winter-wonderland': { directUrl: './assets/christmas-winter-wonderland.svg' },
       'viego-ruined': { championId: 'Viego', skinQuery: 'Revenant Reign', directUrl: './assets/viego-revenant-reign.jpg' },
       'wukong-radiant': { championId: 'MonkeyKing', skinQuery: 'Radiant' },
       'yasuo-nightbringer': { championId: 'Yasuo', skinQuery: 'Nightbringer' },
@@ -644,9 +649,9 @@
         imgEl.src = art.directUrl;
         return;
       }
-      let num = 0;
+      let num = Number.isFinite(Number(art.skinNum)) ? Number(art.skinNum) : 0;
       const q = String(art.skinQuery || '').toLowerCase();
-      if (q && q !== 'default') {
+      if (!Number.isFinite(Number(art.skinNum)) && q && q !== 'default') {
         try {
           const ver = await ddVerP;
           const r = await fetch('https://ddragon.leagueoflegends.com/cdn/' + ver + '/data/en_US/champion/' + art.championId + '.json');
