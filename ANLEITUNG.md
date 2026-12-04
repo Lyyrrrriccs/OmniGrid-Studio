@@ -426,6 +426,42 @@ Alle 11 Nicht-League-Sets in interaktiver Live-Vorschau unter **[lyyrrrriccs.git
 - **Direkte Sprachauswahl im Hauptfenster:** Ganz links in der oberen Button-Leiste (neben **⚙️ Config**) sowie in der Anwendungs-Menüleiste unter **🌐 Sprache / Language** kannst du jederzeit live und ohne Neustart zwischen **🇩🇪 Deutsch (`DE`)** und **🇬🇧 Englisch (`EN`)** umschalten.
 - **Offene JSON-Struktur (`src/locales/`):** Alle Übersetzungen für Menüs, Buttons, Einstellungen, Modals, Platzhalter und Tooltips liegen sauber gegliedert in `src/locales/de.json` und `src/locales/en.json`. Weitere Sprachen lassen sich jederzeit durch Ablegen einer neuen `<code.json>`-Datei in `src/locales/` ergänzen und erscheinen automatisch im Auswahlmenü.
 
+---
+
+## 27. Twitch EventSub, Shoutouts (`!so`), Stream-Screens, Community-Overlays & 13 Chat-Bubble-Designs
+
+- **🟣 Twitch EventSub WebSocket (100 % Lokal):** Verbindet sich bei aktivem Twitch-OAuth-Token automatisch direkt mit `wss://eventsub.wss.twitch.tv/ws` — für echte **Follows**, **Kanalpunkte-Einlösungen**, **Hype Trains** und **Raids** in Chat, OBS `/alerts`, Goal-Bar, Smart-Lights & TTS (Live-Statusbadge in der Sidebar).
+- **🎬 Shoutout-Overlay (`/shoutout`) + `!so @user` + Auto-Clip bei Raids:**
+  - Mods & Broadcaster schreiben `!so @kanalname` im Chat (oder nutzen **`🎬 !so`** in der Sidebar / Stream Deck `/api/streamdeck/shoutout?user=...`).
+  - Zeigt Profilbild, letztes Spiel, Kanal-URL und spielt automatisch einen zufälligen Top-Clip per Twitch Helix API ab — und löst bei eingehenden Twitch-Raids vollautomatisch aus!
+- **⏳ Starting Soon / ☕ BRB / 🌙 Stream-Ende Screens (`/stream-screen?mode=starting|brb|ending`):**
+  - `1920×1080` Broadcast-Screens mit Live-Countdown, Now-Playing-Musik, Live-Mini-Chat und Nächster-Stream-Vorschau — steuerbar über Sidebar (**`⏳ Start`**, **`☕ BRB`**, **`🌙 Ende`**, **`+1m`**) oder Stream Deck (`/api/streamdeck/stream-screen?mode=starting&minutes=5`).
+- **🎄 Universelles Weihnachts-Overlay (`/christmas-overlay`) & Design-Pack:**
+  - `Weihnachten — Winter Wonderland (Alle Sets)` (`addonId: "all"`) steht im Szenen-Editor unter `🎨 Overlay-Design` für alle 12 Overlay-Sets bereit, ergänzt durch das transparente `1920×1080` 60fps Schnee- & Lichterketten-Overlay (`/christmas-overlay`).
+- **🫧 13 OBS Chat-Overlay- & Chat-Bubble-Designs:**
+  - Wähle aus **6 Chat-Bubble-Designs** (`Glassmorphism`, `Neon Cyber`, `Cozy Pastel`, `Comic / Pop`, `Minimal Clean`, `Winter Glow`) sowie `Editorial Minimal`, `Club Neon`, `LoL`, `Valorant`, `TRON`, `Standard` und `Auto` — in **⚙️ Config → 🎨 Design**, live im **🎛️ Szenen-Editor (`🫧 Chat-Design`)** oder pro Szene per `?theme=bubbles-glass`.
+- **🏆 6 Community- & Broadcast-Overlays (alle per 1-Klick im Szenen-Editor einfügbar):**
+  - **`/labels` & `/labels?layout=list`:** Stream-Labels-Leiste (Letzter Follow, Sub, Raid, Bits) & scrollende Event-List.
+  - **`/emote-wall`:** Animierte 7TV/BTTV/FFZ/Twitch Emote-Wall & Kappagen-Explosionen (auch per **`🎉 Emotes`** oder `/api/streamdeck/emote-burst`).
+  - **`/webcam-frame`:** Theme-synchronisierter, Audio- & Alert-reaktiver Webcam-Rahmen (`?shape=rounded|rect|circle`).
+  - **`/subathon`:** Subathon-/Marathon-Auto-Timer (`+2m` pro Sub, `+30s` pro Follow, `+1m` pro Bits; steuerbar per Sidebar oder `/api/streamdeck/subathon`).
+  - **`/hype-train`:** Live Twitch EventSub Hype-Train-Balken (`?demo=1` zum Testen).
+  - **`/viewers` & `/socials`:** Multistream Viewer-Counter (`🟣 Twitch + 🔴 YouTube + 🎵 TikTok`) & animierter Social-Rotator.
+
+---
+
+## 28. Auto-Scene-Switcher (Lobby ↔ Ingame) & Lokale Stream-Deck-Mikrofon-Befehle
+
+- **🤖 Erweiterbarer Auto-Scene-Switcher (Szenen-Editor → `✨ Übergänge`):**
+  - Wechselt OBS-Szenen automatisch beim Übergang zwischen **Lobby** und **Ingame** (inkl. automatischem Auslösen deiner 60fps Szenen-Übergänge!).
+  - Unterstützt **League of Legends** (LCU + `:2999`), **Counter-Strike 2 (GSI)** sowie **beliebige andere Spiele/Mods** über `POST http://127.0.0.1:4588/api/game/custom` mit `{ "phase": "lobby" | "ingame" }`.
+  - Schaltet nur bei echtem Phasenwechsel (mit einstellbarem Anti-Flacker-Delay), sodass manuelle Szenenwechsel nie überschrieben werden.
+- **🎙️ 100 % Lokale Stream-Deck Mikrofon-Sprachbefehle (`/api/streamdeck/voice-listen`):**
+  - Lege `http://127.0.0.1:4588/api/streamdeck/voice-listen` auf eine Stream-Deck-Taste (oder klicke **`🎙️ Zuhören (5s)`** in der Sidebar). Dein Streaming-Mikrofon hört nur 5,5 Sekunden lokal zu (macOS on-device `SFSpeechRecognizer` / Windows offline `System.Speech`) — normales Reden im Stream löst niemals Fehltrigger aus!
+  - **Smart Fuzzy-Username-Matching:** Sagst du z. B. *„ban lyrrics“* oder *„timeout max 5 minuten“*, gleicht OmniGrid das automatisch mit den letzten 180 Chattern ab (z. B. `"lyrrics"` → **`Lyyrrrriccs`**) und führt die Aktion direkt über die offizielle Twitch Helix Mod-API aus.
+  - **Optionaler 2-Stufen-Ban-Schutz (`🛡️ Bans vorab bestätigen`):** Standardmäßig aktiv — ein erkannter Ban wartet 10 Sekunden auf einen 2. Druck auf dieselbe Stream-Deck-Taste (oder Klick in der App), bevor er ausgeführt wird.
+  - Unterstützt außerdem **`shoutout [Name]`**, **`clip`**, **`marker [Notiz]`**, **`hype`**, **`song`**, **`szene [Name]`** und deine eigenen **Custom `!commands`**.
+
 
 
 

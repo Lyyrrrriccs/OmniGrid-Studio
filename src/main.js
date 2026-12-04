@@ -521,6 +521,14 @@ function getBuiltinObsOverlays(port = 4588) {
     { id: 'screen-brb', label: '☕ Pause / BRB Screen (1920×1080)', inputName: 'OmniGrid BRB Screen', url: `${base}/stream-screen?mode=brb`, width: 1920, height: 1080, posX: 0, posY: 0 },
     { id: 'screen-ending', label: '🌙 Stream-Ende Screen (1920×1080)', inputName: 'OmniGrid Stream-Ende', url: `${base}/stream-screen?mode=ending`, width: 1920, height: 1080, posX: 0, posY: 0 },
     { id: 'christmas-overlay', label: '🎄 Weihnachts-Overlay (Schnee, Lichterkette & Rahmen — alle Sets)', inputName: 'OmniGrid Weihnachten', url: `${base}/christmas-overlay`, width: 1920, height: 1080, posX: 0, posY: 0 },
+    { id: 'labels', label: '🏆 Stream-Labels Leiste (Letzter Follow, Sub, Raid, Bits)', inputName: 'OmniGrid Stream-Labels', url: `${base}/labels`, width: 980, height: 84, posX: 470, posY: 16 },
+    { id: 'event-list', label: '📜 Event-List Feed (Letzte 6 Live-Events)', inputName: 'OmniGrid Event-List', url: `${base}/labels?layout=list`, width: 440, height: 290, posX: 1456, posY: 410 },
+    { id: 'emote-wall', label: '🎉 Emote-Wall / Kappagen (7TV/BTTV/FFZ/Twitch, 1920×1080)', inputName: 'OmniGrid Emote-Wall', url: `${base}/emote-wall`, width: 1920, height: 1080, posX: 0, posY: 0 },
+    { id: 'webcam-frame', label: '📸 Animierter Webcam-Rahmen (Theme-, Audio- & Alert-reaktiv)', inputName: 'OmniGrid Webcam-Rahmen', url: `${base}/webcam-frame`, width: 480, height: 270, posX: 1416, posY: 786 },
+    { id: 'subathon', label: '⏱️ Subathon- / Marathon-Timer (+Zeit bei Sub/Follow)', inputName: 'OmniGrid Subathon-Timer', url: `${base}/subathon`, width: 460, height: 170, posX: 730, posY: 20 },
+    { id: 'hype-train', label: '🚂 Twitch Hype-Train Balken (EventSub)', inputName: 'OmniGrid Hype-Train', url: `${base}/hype-train`, width: 560, height: 130, posX: 680, posY: 100 },
+    { id: 'viewers', label: '👁️ Multistream Viewer-Counter (Twitch + YT + TikTok)', inputName: 'OmniGrid Viewer-Counter', url: `${base}/viewers`, width: 420, height: 80, posX: 24, posY: 180 },
+    { id: 'socials', label: '🌐 Social-Rotator Badge (Discord, Twitch, YT, TikTok)', inputName: 'OmniGrid Socials', url: `${base}/socials`, width: 420, height: 90, posX: 24, posY: 970 },
     { id: 'soundboard', label: '🔊 Soundboard Audio-Player', inputName: 'OmniGrid Soundboard', url: `${base}/soundboard`, width: 320, height: 120, posX: 24, posY: 940, rerouteAudio: true }
   ];
 }
@@ -2359,11 +2367,100 @@ async function triggerShoutout(rawUser, opts = {}) {
   return { ok: true, shoutout: payload };
 }
 
+const streamLabelsState = {
+  latestFollow: '—',
+  latestSub: '—',
+  latestRaid: '—',
+  latestBits: '—',
+  recentEvents: []
+};
+
+let subathonState = {
+  title: '⏱️ SUBATHON TIMER',
+  running: false,
+  remainingSec: 3600,
+  endAt: 0,
+  subAddSec: 120,
+  followAddSec: 30,
+  lastBonusLabel: '',
+  lastBonusAt: 0
+};
+
+function syncSocialsOverlay(cfg) {
+  const items = [{ icon: '💬', network: 'DISCORD', handle: '!discord', color: '#5865f2' }];
+  if (cfg?.twitchChannel) items.push({ icon: '🟣', network: 'TWITCH', handle: `twitch.tv/${cfg.twitchChannel}`, color: '#9146ff' });
+  if (cfg?.youtubeChannel) items.push({ icon: '🔴', network: 'YOUTUBE', handle: cfg.youtubeChannel, color: '#ff0033' });
+  if (cfg?.tiktokChannel) items.push({ icon: '🎵', network: 'TIKTOK', handle: `@${String(cfg.tiktokChannel).replace(/^@/, '')}`, color: '#00f2fe' });
+  obsServer.broadcastSocials({ items });
+}
+
+function updateSubathon(action, payload = {}) {
+  const now = Date.now();
+  const currentRem = subathonState.running && subathonState.endAt
+    ? Math.max(0, Math.ceil((subathonState.endAt - now) / 1000))
+    : Math.max(0, Number(subathonState.remainingSec || 0));
+
+  if (action === 'start') {
+    subathonState.remainingSec = currentRem > 0 ? currentRem : 3600;
+    subathonState.endAt = now + subathonState.remainingSec * 1000;
+    subathonState.running = true;
+  } else if (action === 'pause') {
+    subathonState.remainingSec = currentRem;
+    subathonState.endAt = 0;
+    subathonState.running = false;
+  } else if (action === 'reset') {
+    const baseSec = Math.max(60, Number(payload.seconds || 3600));
+    subathonState.remainingSec = baseSec;
+    subathonState.endAt = subathonState.running ? now + baseSec * 1000 : 0;
+  } else if (action === 'add') {
+    const addSec = Math.max(1, Number(payload.seconds || 120));
+    const nextRem = currentRem + addSec;
+    subathonState.remainingSec = nextRem;
+    if (subathonState.running) subathonState.endAt = now + nextRem * 1000;
+    const mins = Math.floor(addSec / 60);
+    const secs = addSec % 60;
+    const tag = payload.label ? ` ${payload.label}` : '';
+    subathonState.lastBonusLabel = `+${mins > 0 ? `${mins}m` : ''}${secs > 0 ? `${secs}s` : ''}${tag}`;
+    subathonState.lastBonusAt = now;
+  }
+  obsServer.broadcastSubathon({ ...subathonState });
+  broadcastToWindows('subathon-updated', { ...subathonState });
+  return { ...subathonState };
+}
+
 function forwardStreamerEvent(ev) {
   appendDiagLog(ev.platform, 'event', `${(ev.type || 'EVENT').toUpperCase()}: ${ev.author} — ${ev.summary}`);
   broadcastToWindows('streamer-event', ev);
   broadcastEventToObsAlert(ev, false);
   incrementGoalForEvent(ev);
+
+  // Update Stream-Labels & Event-List overlay
+  const evType = String(ev.type || '').toLowerCase();
+  if (ev.author) {
+    if (evType === 'follow') streamLabelsState.latestFollow = ev.author;
+    if (evType === 'sub' || evType === 'resub' || evType === 'subgift') streamLabelsState.latestSub = ev.author;
+    if (evType === 'raid') streamLabelsState.latestRaid = `${ev.author}${ev.viewers ? ` (${ev.viewers})` : ''}`;
+    if (evType === 'bits' || evType === 'superchat' || evType === 'gift') streamLabelsState.latestBits = ev.author;
+    streamLabelsState.recentEvents.unshift({
+      type: evType || 'event',
+      author: ev.author,
+      summary: ev.summary || '',
+      at: Date.now()
+    });
+    if (streamLabelsState.recentEvents.length > 10) streamLabelsState.recentEvents.length = 10;
+    obsServer.broadcastStreamLabels({ ...streamLabelsState });
+  }
+
+  // Auto-add Subathon time when timer is running
+  if (subathonState.running) {
+    if (evType === 'sub' || evType === 'resub' || evType === 'subgift') {
+      updateSubathon('add', { seconds: subathonState.subAddSec || 120, label: 'SUB' });
+    } else if (evType === 'follow') {
+      updateSubathon('add', { seconds: subathonState.followAddSec || 30, label: 'FOLLOW' });
+    } else if (evType === 'bits' || evType === 'superchat') {
+      updateSubathon('add', { seconds: 60, label: 'BITS' });
+    }
+  }
   if (ev.type === 'raid' && ev.platform === 'twitch' && ev.author) {
     const cfg = loadConfig();
     if (cfg.shoutoutAutoOnRaid !== false) {
@@ -3008,6 +3105,17 @@ app.whenReady().then(async () => {
     if (act === 'unpin') {
       obsServer.broadcastPin(null);
       broadcastToWindows('streamdeck-command', { command: 'unpin' });
+      return { ok: true };
+    }
+
+    if (act === 'subathon') {
+      const subAct = String(params.action || body.action || 'add').toLowerCase();
+      const secs = Number(params.seconds || body.seconds || 120);
+      return { ok: true, subathon: updateSubathon(subAct, { seconds: secs, label: String(params.label || body.label || '') }) };
+    }
+
+    if (act === 'emote-burst') {
+      obsServer.broadcastEmoteBurst();
       return { ok: true };
     }
 
@@ -6000,6 +6108,16 @@ app.whenReady().then(async () => {
     const parsed = parseVoiceCommand(String(text || ''), buildVoiceParseContext(cfg));
     return await executeParsedMicVoiceCommand(parsed, cfg, false);
   });
+
+  ipcMain.handle('subathon-get', () => ({ ok: true, subathon: { ...subathonState } }));
+  ipcMain.handle('subathon-action', (_ev, { action, seconds, label } = {}) => {
+    return { ok: true, subathon: updateSubathon(action || 'start', { seconds, label }) };
+  });
+  ipcMain.handle('emote-burst-trigger', () => {
+    obsServer.broadcastEmoteBurst();
+    return { ok: true };
+  });
+  syncSocialsOverlay(loadConfig());
 
   ipcMain.handle('game-addons-lol-record-match', async (_ev, payload = {}) => {
     const cfg = loadConfig();

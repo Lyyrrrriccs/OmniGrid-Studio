@@ -4,6 +4,31 @@ Alle wichtigen Änderungen und neuen Features von **OmniGrid Studio** im Überbl
 
 ---
 
+## [2026.12.04] — 2026-12-04
+
+### ✨ Neue Features & Overlays
+- **6 neue Community- & Broadcast-Overlays (`src/community_overlays.js`, alle per 1-Klick im Szenen-Editor):**
+  - **🏆 Stream-Labels & Event-List (`/labels` & `/labels?layout=list`):** Kompakte 4er-Leiste (*Letzter Follow, Sub, Raid, Bits*) & scrollende Event-Liste.
+  - **🎉 Emote-Wall / Kappagen (`/emote-wall`):** Animierte 7TV/BTTV/FFZ/Twitch-Emotes aus dem Chat + Kappagen-Explosionen bei Alerts & per Sidebar/Stream Deck (`/api/streamdeck/emote-burst`).
+  - **📸 Animierter Webcam-Rahmen (`/webcam-frame`):** Theme-synchronisiert, Live-Audio- & Alert-reaktiv (`?shape=rounded|rect|circle`).
+  - **⏱️ Subathon- / Marathon-Timer (`/subathon`):** Zählt automatisch Zeit hinzu bei Sub (`+2m`), Follow (`+30s`) & Bits (`+1m`) inkl. Sidebar- & Stream-Deck-Steuerung (`/api/streamdeck/subathon`).
+  - **🚂 Twitch Hype-Train Balken (`/hype-train`):** Live-Fortschrittsbalken direkt gekoppelt an Twitch EventSub.
+  - **👁️ Multistream Viewer-Counter (`/viewers`) & 🌐 Social-Rotator (`/socials`).**
+- **🟣 Twitch EventSub WebSocket (`src/connectors/twitch_eventsub.js`):** 100 % lokal (`wss://eventsub.wss.twitch.tv/ws`) für echte Follows, Kanalpunkte-Einlösungen, Hype Trains & Raids.
+- **🎬 Shoutout-Overlay (`/shoutout`) + `!so @user` + Auto-Clip bei Raids** inkl. Sidebar- & Stream-Deck-Trigger (`/api/streamdeck/shoutout`).
+- **⏳ Starting Soon / ☕ BRB / 🌙 Stream-Ending Screens (`/stream-screen?mode=starting|brb|ending`)** mit Live-Countdown, Now-Playing-Musik, Live-Mini-Chat & Sendeplan.
+- **🎄 Universelles Weihnachts-Overlay (`/christmas-overlay`) & Design-Pack (`Weihnachten — Winter Wonderland`, `addonId: "all"`):** Funktioniert über alle 12 Overlay-Sets hinweg mit 60fps Schneefall, warm glühender Lichterkette & Eckornamenten.
+- **🫧 13 OBS Chat-Overlay-Designs (inkl. 6 Chat-Bubble-Stilen):** Glassmorphism, Neon Cyber, Cozy Pastel, Comic/Pop, Minimal Clean & Winter Glow — live wählbar in Config, Szenen-Editor (`🫧 Chat-Design`) und pro Szene per `?theme=...`.
+- **🎙️ 100 % Lokale Stream-Deck Mikrofon-Sprachbefehle (`src/mic_voice_commands.js`, `/api/streamdeck/voice-listen`):** On-Device macOS `SFSpeechRecognizer` / offline Windows `System.Speech` mit **Smart Fuzzy-Username-Matching** (z. B. *„ban lyrrics“* → `Lyyrrrriccs`), Twitch Helix Moderation (`ban`/`timeout`/`unban`) & optionaler 2-Stufen-Ban-Bestätigung.
+- **🤖 Erweiterbarer Auto-Scene-Switcher (`src/auto_scene_switcher.js`, Lobby ↔ Ingame):** Provider-Architektur für LoL (LCU + `:2999`), CS2 GSI & beliebige lokale Games via `POST /api/game/custom`, direkt im Szenen-Editor unter `✨ Übergänge`.
+- **🎛️ Szenen-Editor Upgrades & Umbenennung zu `🎮 Overlay Sets`:** Alle **12 Overlay-Sets** als 1-Klick-Buttons, nebeneinander platziertes **Overlay-Set → Overlay-Design** Filter-Paar (inkl. DJ-Farbschemata & Cooking/IRL-Modi).
+
+### 🛠️ Fixes & Sicherheit
+- **macOS Auto-Updater (`src/auto_updater.js`):** App-Translocation-Ausbruch, atomarer Backup-Swap mit `~/Applications`-Fallback, Diagnose-Log (`last_swap.log`), `last_downloaded.json`-Cache gegen doppelte Downloads sowie CodeQL-sicheres Update-Skript (`apply-update.sh` via `env`).
+- **EventSub SSRF-Härtung:** Gepinnte Konstante `EVENTSUB_WS_URL` bei `session_reconnect` (CodeQL `js/request-forgery` bereinigt).
+
+---
+
 ## [2026.11.29] — 2026-11-30
 
 ### ✨ Neue Features & Erweiterungen

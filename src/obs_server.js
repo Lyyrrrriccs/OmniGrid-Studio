@@ -3,6 +3,15 @@ const fs = require('fs');
 const path = require('path');
 const WebSocket = require('ws');
 const { OBS_SHOUTOUT_HTML, OBS_STREAM_SCREEN_HTML, OBS_CHRISTMAS_OVERLAY_HTML } = require('./stream_screens');
+const {
+  OBS_LABELS_HTML,
+  OBS_EMOTE_WALL_HTML,
+  OBS_WEBCAM_FRAME_HTML,
+  OBS_SUBATHON_HTML,
+  OBS_HYPE_TRAIN_HTML,
+  OBS_VIEWERS_HTML,
+  OBS_SOCIALS_HTML
+} = require('./community_overlays');
 
 const OBS_OVERLAY_HTML = `<!DOCTYPE html>
 <html lang="de">
@@ -12266,6 +12275,20 @@ class ObsServer {
           res.end(withTransitionAutoHide(OBS_STREAM_SCREEN_HTML));
         } else if (urlPath === '/christmas-overlay') {
           res.end(withTransitionAutoHide(OBS_CHRISTMAS_OVERLAY_HTML));
+        } else if (urlPath === '/labels' || urlPath === '/event-list') {
+          res.end(withTransitionAutoHide(OBS_LABELS_HTML));
+        } else if (urlPath === '/emote-wall') {
+          res.end(withTransitionAutoHide(OBS_EMOTE_WALL_HTML));
+        } else if (urlPath === '/webcam-frame') {
+          res.end(withTransitionAutoHide(OBS_WEBCAM_FRAME_HTML));
+        } else if (urlPath === '/subathon') {
+          res.end(withTransitionAutoHide(OBS_SUBATHON_HTML));
+        } else if (urlPath === '/hype-train') {
+          res.end(withTransitionAutoHide(OBS_HYPE_TRAIN_HTML));
+        } else if (urlPath === '/viewers') {
+          res.end(withTransitionAutoHide(OBS_VIEWERS_HTML));
+        } else if (urlPath === '/socials') {
+          res.end(withTransitionAutoHide(OBS_SOCIALS_HTML));
         } else {
           res.end(withChampionTheme(OBS_OVERLAY_HTML));
         }
@@ -12309,6 +12332,15 @@ class ObsServer {
         }
         if (this.currentHypeTrain) {
           ws.send(JSON.stringify({ type: 'hype-train', data: this.currentHypeTrain }));
+        }
+        if (this.currentStreamLabels) {
+          ws.send(JSON.stringify({ type: 'stream-labels', data: this.currentStreamLabels }));
+        }
+        if (this.currentSubathon) {
+          ws.send(JSON.stringify({ type: 'subathon', data: this.currentSubathon }));
+        }
+        if (this.currentSocials) {
+          ws.send(JSON.stringify({ type: 'socials', data: this.currentSocials }));
         }
         if (this.currentChampionTheme !== undefined) {
           ws.send(JSON.stringify({ type: 'champion-theme', data: this.getEffectiveChampionTheme() }));
@@ -12559,6 +12591,25 @@ class ObsServer {
   broadcastHypeTrain(payload) {
     this.currentHypeTrain = payload;
     this._broadcast({ type: 'hype-train', data: payload });
+  }
+
+  broadcastStreamLabels(payload) {
+    this.currentStreamLabels = payload;
+    this._broadcast({ type: 'stream-labels', data: payload });
+  }
+
+  broadcastSubathon(payload) {
+    this.currentSubathon = payload;
+    this._broadcast({ type: 'subathon', data: payload });
+  }
+
+  broadcastSocials(payload) {
+    this.currentSocials = payload;
+    this._broadcast({ type: 'socials', data: payload });
+  }
+
+  broadcastEmoteBurst(urls = []) {
+    this._broadcast({ type: 'emote-burst', data: { urls, at: Date.now() } });
   }
 
   stop() {
