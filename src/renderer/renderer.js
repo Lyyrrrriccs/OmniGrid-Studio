@@ -8106,8 +8106,13 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
       if (appVerBadge) appVerBadge.textContent = `v${st.currentVersion}`;
       document.title = `OmniGrid Studio v${st.currentVersion} — Dein Streamer Cockpit`;
     }
-    if (btnInstallSystem) btnInstallSystem.classList.toggle('hidden', st.status !== 'downloaded');
+    if (btnInstallSystem) {
+      btnInstallSystem.classList.toggle('hidden', st.status !== 'downloaded' && st.status !== 'installing');
+      btnInstallSystem.disabled = st.status === 'installing';
+      btnInstallSystem.textContent = st.status === 'installing' ? '⏳ Entpacke & installiere…' : '🚀 Jetzt installieren & neu starten';
+    }
     if (btnTopUpdate) {
+      btnTopUpdate.disabled = st.status === 'installing';
       if (st.status === 'checking') {
         btnTopUpdate.textContent = '⏳ Prüfe…';
         btnTopUpdate.style.background = '';
@@ -8116,6 +8121,10 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
         btnTopUpdate.textContent = `⬇️ Update ${st.percent || 0}%`;
         btnTopUpdate.style.background = 'rgba(14,165,233,0.22)';
         btnTopUpdate.style.color = '#7dd3fc';
+      } else if (st.status === 'installing') {
+        btnTopUpdate.textContent = '⏳ Installiere…';
+        btnTopUpdate.style.background = '#0369a1';
+        btnTopUpdate.style.color = '#fff';
       } else if (st.status === 'downloaded') {
         btnTopUpdate.textContent = '🚀 Update installieren';
         btnTopUpdate.style.background = '#0284c7';
@@ -8145,6 +8154,9 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
       } else if (st.status === 'downloading') {
         statusText.style.color = '#38bdf8';
         statusText.textContent = `⬇️ Lade v${st.latestVersion} (${st.percent || 0}%)`;
+      } else if (st.status === 'installing') {
+        statusText.style.color = '#38bdf8';
+        statusText.textContent = `⏳ Entpacke & installiere v${st.latestVersion || ''}…`;
       } else if (st.status === 'downloaded') {
         statusText.style.color = '#4ade80';
         statusText.textContent = `✅ v${st.latestVersion} bereit`;
@@ -8164,7 +8176,7 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
     }
 
     if (!banner || dismissed) return;
-    const showBanner = st.status === 'downloading' || st.status === 'downloaded' || st.status === 'available';
+    const showBanner = st.status === 'downloading' || st.status === 'installing' || st.status === 'downloaded' || st.status === 'available';
     banner.style.display = showBanner ? 'flex' : 'none';
     if (!showBanner) return;
 
@@ -8172,9 +8184,13 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
       if (bannerText) bannerText.textContent = `⬇️ Update v${st.latestVersion} wird heruntergeladen (${st.percent || 0}%)...`;
       btnInstall?.classList.add('hidden');
       btnReleaseUrl?.classList.add('hidden');
+    } else if (st.status === 'installing') {
+      if (bannerText) bannerText.textContent = `⏳ Update v${st.latestVersion || ''} wird entpackt & installiert — App startet gleich neu…`;
+      if (btnInstall) { btnInstall.classList.remove('hidden'); btnInstall.disabled = true; }
+      btnReleaseUrl?.classList.add('hidden');
     } else if (st.status === 'downloaded') {
       if (bannerText) bannerText.textContent = `🚀 Update v${st.latestVersion} heruntergeladen (${st.assetName || 'Paket'}) — bereit zur Installation!`;
-      btnInstall?.classList.remove('hidden');
+      if (btnInstall) { btnInstall.classList.remove('hidden'); btnInstall.disabled = false; }
       btnReleaseUrl?.classList.toggle('hidden', !currentReleaseUrl);
     } else if (st.status === 'available') {
       if (bannerText) bannerText.textContent = `🆕 Neue Version v${st.latestVersion} auf GitHub verfügbar!`;
@@ -8198,23 +8214,36 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
     renderUpdaterState(st);
   });
 
+  const runInstallUpdate = async () => {
+    if (btnInstall) btnInstall.disabled = true;
+    if (btnInstallSystem) btnInstallSystem.disabled = true;
+    if (btnTopUpdate) btnTopUpdate.disabled = true;
+    try {
+      const res = await window.omnichat.updaterInstall?.();
+      if (res && res.ok === false && res.error && statusText) {
+        statusText.style.color = '#f87171';
+        statusText.textContent = `❌ ${res.error}`;
+      }
+    } catch (err) {
+      if (statusText) {
+        statusText.style.color = '#f87171';
+        statusText.textContent = `❌ ${err?.message || 'Update-Installation fehlgeschlagen'}`;
+      }
+    } finally {
+      if (btnInstall) btnInstall.disabled = false;
+      if (btnInstallSystem) btnInstallSystem.disabled = false;
+      if (btnTopUpdate) btnTopUpdate.disabled = false;
+    }
+  };
   btnTopUpdate?.addEventListener('click', async () => {
     dismissed = false;
     if (lastUpdaterState?.status === 'downloaded') {
-      await window.omnichat.updaterInstall?.();
+      await runInstallUpdate();
       return;
     }
     const st = await window.omnichat.updaterCheck?.({ autoDownload: true });
     renderUpdaterState(st);
   });
-
-  const runInstallUpdate = async () => {
-    if (btnInstall) btnInstall.disabled = true;
-    if (btnInstallSystem) btnInstallSystem.disabled = true;
-    await window.omnichat.updaterInstall?.();
-    if (btnInstall) btnInstall.disabled = false;
-    if (btnInstallSystem) btnInstallSystem.disabled = false;
-  };
   btnInstall?.addEventListener('click', runInstallUpdate);
   btnInstallSystem?.addEventListener('click', runInstallUpdate);
 
