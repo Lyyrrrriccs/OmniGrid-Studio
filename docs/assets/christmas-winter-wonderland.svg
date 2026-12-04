@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#071426"/>
+      <stop offset="55%" stop-color="#0d2638"/>
+      <stop offset="100%" stop-color="#13342c"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="76%" cy="28%" r="36%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#071426" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmGlow" cx="24%" cy="76%" r="42%">
+      <stop offset="0%" stop-color="#dc2626" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#071426" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#15803d" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="65%" stop-color="#f59e0b" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="800" height="320" fill="url(#sky)"/>
+  <rect width="800" height="320" fill="url(#moonGlow)"/>
+  <rect width="800" height="320" fill="url(#warmGlow)"/>
+  <path d="M0 95 Q200 35 420 85 T800 60 L800 130 Q580 155 380 120 T0 150 Z" fill="url(#aurora)"/>
+  <!-- Moon -->
+  <circle cx="610" cy="86" r="34" fill="#e0f2fe" opacity="0.92" filter="url(#glow)"/>
+  <circle cx="622" cy="78" r="30" fill="#0b1f33" opacity="0.25"/>
+  <!-- Snowy mountains -->
+  <path d="M0 240 L140 150 L270 225 L430 135 L590 230 L720 155 L800 205 L800 320 L0 320 Z" fill="#0c2233"/>
+  <path d="M140 150 L175 178 L152 174 L140 186 L124 172 Z" fill="#e0f2fe" opacity="0.8"/>
+  <path d="M430 135 L470 168 L446 164 L430 178 L412 162 Z" fill="#e0f2fe" opacity="0.85"/>
+  <path d="M720 155 L752 180 L730 176 L718 188 L702 174 Z" fill="#e0f2fe" opacity="0.75"/>
+  <!-- Snowy ground -->
+  <path d="M0 255 Q210 230 430 258 T800 245 L800 320 L0 320 Z" fill="#0f2d27"/>
+  <path d="M0 264 Q220 242 440 268 T800 256 L800 278 Q580 288 380 274 T0 280 Z" fill="#e0f2fe" opacity="0.22"/>
+  <!-- Festive Pine Trees -->
+  <g fill="#11402e" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="1">
+    <polygon points="110,120 55,220 165,220"/>
+    <polygon points="110,165 40,275 180,275"/>
+    <polygon points="215,155 175,245 255,245"/>
+    <polygon points="215,195 162,285 268,285"/>
+    <polygon points="690,130 638,225 742,225"/>
+    <polygon points="690,175 625,280 755,280"/>
+    <polygon points="575,170 538,255 612,255"/>
+  </g>
+  <!-- Center Hero Christmas Tree -->
+  <g>
+    <rect x="389" y="255" width="22" height="32" fill="#451a03"/>
+    <polygon points="400,72 342,158 458,158" fill="#14532d" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5"/>
+    <polygon points="400,118 322,212 478,212" fill="#15803d" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1.5"/>
+    <polygon points="400,166 302,268 498,268" fill="#166534" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5"/>
+    <!-- Tree Star -->
+    <polygon points="400,48 406,63 422,63 409,72 414,88 400,78 386,88 391,72 378,63 394,63" fill="#facc15" filter="url(#glow)"/>
+    <!-- Ornaments -->
+    <circle cx="382" cy="142" r="5.5" fill="#dc2626" filter="url(#glow)"/>
+    <circle cx="422" cy="148" r="5" fill="#f59e0b" filter="url(#glow)"/>
+    <circle cx="364" cy="194" r="6" fill="#38bdf8" filter="url(#glow)"/>
+    <circle cx="404" cy="186" r="5.5" fill="#dc2626" filter="url(#glow)"/>
+    <circle cx="442" cy="200" r="5.5" fill="#facc15" filter="url(#glow)"/>
+    <circle cx="344" cy="246" r="6" fill="#f59e0b" filter="url(#glow)"/>
+    <circle cx="388" cy="238" r="6" fill="#38bdf8" filter="url(#glow)"/>
+    <circle cx="430" cy="248" r="6" fill="#dc2626" filter="url(#glow)"/>
+    <circle cx="464" cy="252" r="5" fill="#facc15" filter="url(#glow)"/>
+  </g>
+  <!-- Fairy Lights Garlands across top -->
+  <path d="M0 18 Q200 72 400 22 T800 20" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+  <g filter="url(#glow)">
+    <circle cx="52" cy="34" r="5.5" fill="#dc2626"/>
+    <circle cx="118" cy="48" r="5.5" fill="#f59e0b"/>
+    <circle cx="188" cy="52" r="5.5" fill="#38bdf8"/>
+    <circle cx="258" cy="46" r="5.5" fill="#22c55e"/>
+    <circle cx="328" cy="34" r="5.5" fill="#dc2626"/>
+    <circle cx="468" cy="36" r="5.5" fill="#f59e0b"/>
+    <circle cx="540" cy="48" r="5.5" fill="#38bdf8"/>
+    <circle cx="612" cy="50" r="5.5" fill="#dc2626"/>
+    <circle cx="684" cy="42" r="5.5" fill="#22c55e"/>
+    <circle cx="748" cy="30" r="5.5" fill="#f59e0b"/>
+  </g>
+  <!-- Snowflakes -->
+  <g fill="#f0f9ff" opacity="0.88">
+    <circle cx="74" cy="96" r="2.6"/><circle cx="145" cy="74" r="2"/><circle cx="242" cy="112" r="3"/>
+    <circle cx="298" cy="68" r="2.2"/><circle cx="336" cy="118" r="2.8"/><circle cx="476" cy="86" r="2.4"/>
+    <circle cx="534" cy="128" r="3"/><circle cx="668" cy="108" r="2.5"/><circle cx="742" cy="84" r="2.2"/>
+    <circle cx="184" cy="176" r="2.2"/><circle cx="290" cy="186" r="2.6"/><circle cx="516" cy="196" r="2.4"/>
+    <circle cx="634" cy="178" r="2.8"/><circle cx="88" cy="242" r="2.5"/><circle cx="722" cy="236" r="2.6"/>
+  </g>
+</svg>
