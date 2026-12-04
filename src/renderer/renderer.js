@@ -11187,7 +11187,13 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
     document.getElementById('btnOpenSceneEditor')?.addEventListener('click', syncSeChatOptions);
   }
 
-  // Local Microphone Voice Commands (Stream Deck Push-to-Talk + Fuzzy Username Ban/Timeout/Shoutout)
+  // Local Microphone Voice Commands — temporarily shelved
+  const micVoiceBox = document.querySelector('.mic-voice-live-box');
+  if (!micVoiceBox || micVoiceBox.classList.contains('hidden')) return;
+  const selMicDevice = document.getElementById('selMicVoiceDevice');
+  const btnRefreshMics = document.getElementById('btnRefreshMicVoiceDevices');
+  const btnDownloadWhisper = document.getElementById('btnDownloadWhisperModel');
+  const micEngineBadge = document.getElementById('micVoiceEngineBadge');
   const btnMicListen = document.getElementById('btnMicVoiceListen');
   const btnCopyMicSd = document.getElementById('btnCopyMicVoiceSdUrl');
   const chkMicConfirmBan = document.getElementById('chkMicVoiceConfirmBan');
@@ -11195,17 +11201,76 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
   const micConfirmRow = document.getElementById('micVoiceConfirmRow');
   const btnMicConfirm = document.getElementById('btnMicVoiceConfirm');
   const btnMicCancel = document.getElementById('btnMicVoiceCancel');
+  let micListeningNow = false;
+
+  const refreshWhisperBadge = async () => {
+    try {
+      const ws = await window.omnichat.micVoiceWhisperStatus?.();
+      if (!ws) return;
+      if (micEngineBadge) {
+        if (ws.available) {
+          micEngineBadge.style.color = '#4ade80';
+          micEngineBadge.textContent = '(🧠 Whisper Lokal)';
+        } else {
+          micEngineBadge.style.color = '#38bdf8';
+          micEngineBadge.textContent = '(🍎 Apple Speech)';
+        }
+      }
+      if (btnDownloadWhisper) {
+        btnDownloadWhisper.classList.toggle('hidden', !ws.hasBinary || ws.hasModel);
+      }
+    } catch (e) {}
+  };
+  refreshWhisperBadge();
+  btnDownloadWhisper?.addEventListener('click', async () => {
+    btnDownloadWhisper.disabled = true;
+    await window.omnichat.micVoiceDownloadWhisper?.('ggml-small.bin');
+    btnDownloadWhisper.disabled = false;
+    refreshWhisperBadge();
+  });
+
+  const loadMicDevices = async () => {
+    if (!selMicDevice || !window.omnichat.micVoiceListMics) return;
+    try {
+      const res = await window.omnichat.micVoiceListMics();
+      const devs = Array.isArray(res?.devices) ? res.devices : [];
+      const selected = String(res?.selectedUid || '');
+      selMicDevice.innerHTML = '';
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      const defDev = devs.find((d) => d.isDefault);
+      defOpt.textContent = defDev ? `🎙️ Standard (${defDev.name})` : '🎙️ System-Standard-Mikrofon';
+      selMicDevice.appendChild(defOpt);
+      devs.forEach((d) => {
+        const opt = document.createElement('option');
+        opt.value = d.uid;
+        opt.textContent = `🎤 ${d.name}${d.isDefault ? ' (Standard)' : ''}`;
+        if (d.uid === selected) opt.selected = true;
+        selMicDevice.appendChild(opt);
+      });
+    } catch (e) {}
+  };
+  loadMicDevices();
+  btnRefreshMics?.addEventListener('click', loadMicDevices);
+  selMicDevice?.addEventListener('change', async () => {
+    await window.omnichat.micVoiceSetDevice?.(selMicDevice.value);
+    if (micStatusEl) {
+      micStatusEl.style.color = '#38bdf8';
+      micStatusEl.textContent = `🎤 Mikrofon gespeichert: ${selMicDevice.options[selMicDevice.selectedIndex]?.textContent || 'Standard'}`;
+    }
+  });
 
   const renderMicVoiceState = (st) => {
     if (!st || !micStatusEl) return;
     const isConfirm = st.phase === 'confirm';
     const isListening = st.phase === 'listening';
+    micListeningNow = isListening;
     if (micConfirmRow) {
       micConfirmRow.classList.toggle('hidden', !isConfirm);
       micConfirmRow.style.display = isConfirm ? 'flex' : 'none';
     }
     if (btnMicListen) {
-      btnMicListen.textContent = isListening ? '🔴 Höre zu…' : '🎙️ Zuhören (5s)';
+      btnMicListen.textContent = isListening ? '⏹️ Abbrechen (hört zu…)' : '🎙️ Zuhören (5s)';
     }
     if (btnMicConfirm && isConfirm && st.targetUser) {
       btnMicConfirm.textContent = `🔨 "${st.targetUser}" bannen`;
@@ -11227,7 +11292,14 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
 
   window.omnichat.onMicVoiceState?.(renderMicVoiceState);
   btnMicListen?.addEventListener('click', async () => {
-    const res = await window.omnichat.micVoiceListen?.({ durationSec: 5.5 });
+    if (micListeningNow) {
+      await window.omnichat.micVoiceCancel?.();
+      return;
+    }
+    const res = await window.omnichat.micVoiceListen?.({
+      durationSec: 5.5,
+      deviceUid: selMicDevice?.value || ''
+    });
     if (res) renderMicVoiceState(res);
   });
   btnMicConfirm?.addEventListener('click', async () => {

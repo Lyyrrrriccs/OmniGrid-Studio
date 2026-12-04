@@ -101,6 +101,43 @@ async function buildWindowsPortable() {
     copyRecursiveSync(path.join(rootDir, 'node_modules', entry), path.join(nmDest, entry));
   }
 
+  // Whisper Windows bundling temporarily paused while voice commands are shelved
+  if (false) try {
+    fs.mkdirSync(cacheDir, { recursive: true });
+    const whisperWinZip = path.join(cacheDir, 'whisper-bin-x64.zip');
+    const whisperWinUrl = 'https://github.com/ggml-org/whisper.cpp/releases/latest/download/whisper-bin-x64.zip';
+    if (!fs.existsSync(whisperWinZip) || fs.statSync(whisperWinZip).size < 200_000) {
+      console.log('⬇️  Downloading official Windows x64 whisper-cli.exe bundle...');
+      await downloadFile(whisperWinUrl, whisperWinZip);
+    }
+    const whisperExtract = path.join(cacheDir, 'whisper-win-extract');
+    fs.rmSync(whisperExtract, { recursive: true, force: true });
+    fs.mkdirSync(whisperExtract, { recursive: true });
+    if (process.platform === 'win32') {
+      execSync(`powershell -NoProfile -Command "Expand-Archive -Path '${whisperWinZip}' -DestinationPath '${whisperExtract}' -Force"`);
+    } else {
+      execSync(`unzip -q -o "${whisperWinZip}" -d "${whisperExtract}"`);
+    }
+    const destWhisperDir = path.join(resourcesAppDir, 'bin', 'whisper');
+    fs.mkdirSync(destWhisperDir, { recursive: true });
+    let bundledCount = 0;
+    const walkAndCopy = (dir) => {
+      for (const f of fs.readdirSync(dir)) {
+        const full = path.join(dir, f);
+        if (fs.statSync(full).isDirectory()) {
+          walkAndCopy(full);
+        } else if (/^(whisper-cli\.exe|main\.exe|.*\.dll)$/i.test(f)) {
+          fs.copyFileSync(full, path.join(destWhisperDir, f));
+          bundledCount += 1;
+        }
+      }
+    };
+    walkAndCopy(whisperExtract);
+    console.log(`🧠 Bundled Windows whisper-cli.exe + DLLs (${bundledCount} files).`);
+  } catch (wErr) {
+    console.warn('ℹ️  Could not bundle Windows whisper-cli.exe (Windows Speech fallback remains active):', wErr.message);
+  }
+
   // Rename electron.exe -> OmniGridStudio.exe so the user can double-click it directly!
   const rawExe = path.join(winOutDir, 'electron.exe');
   const finalExe = path.join(winOutDir, 'OmniGridStudio.exe');

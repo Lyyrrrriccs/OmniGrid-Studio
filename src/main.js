@@ -2264,7 +2264,12 @@ function buildVoiceParseContext(cfg) {
   };
 }
 
+const MIC_VOICE_ENABLED = false;
+
 async function triggerMicVoiceListen(opts = {}) {
+  if (!MIC_VOICE_ENABLED) {
+    return { ok: false, phase: 'disabled', error: 'Mikrofon-Sprachbefehle sind vorerst deaktiviert.' };
+  }
   const cfg = loadConfig();
   // Tapping the same Stream Deck key while a Ban confirmation is pending confirms it immediately!
   if (pendingMicVoiceAction && !opts.skipPendingConfirm) {
@@ -2277,18 +2282,24 @@ async function triggerMicVoiceListen(opts = {}) {
   }
   const durationSec = Math.max(2, Math.min(10, Number(opts.durationSec || 5.5)));
   const locale = cfg.appLanguage === 'en' ? 'en-US' : 'de-DE';
+  const deviceUid = String(opts.deviceUid !== undefined ? opts.deviceUid : (cfg.micVoiceDeviceUid || '')).trim();
+  const parseCtx = buildVoiceParseContext(cfg);
+  const hints = [...(parseCtx.recentUsers || []).slice(0, 25), ...(parseCtx.obsScenes || []).slice(0, 15)];
+  const wsStatus = listener.getWhisperStatus();
+  const engineLabel = wsStatus.available ? 'Whisper Lokal' : 'Apple Speech';
   broadcastToWindows('mic-voice-state', {
     phase: 'listening',
     durationSec,
-    message: `🎙️ Mikrofon hört zu (${durationSec}s) — sag z. B. „ban lyrrics“, „timeout max“, „shoutout ...“ oder „clip“`
+    engine: wsStatus.available ? 'whisper' : 'apple',
+    message: `🎙️ ${engineLabel} hört zu (${durationSec}s) — sag z. B. „ban PixelQueen“, „timeout max“, „shoutout ...“ oder „clip“`
   });
-  const cap = await listener.listenOnce({ durationSec, locale });
+  const cap = await listener.listenOnce({ durationSec, locale, deviceUid, hints, engine: cfg.micVoiceEngine || 'auto' });
   if (!cap.ok) {
     const errOut = { ok: false, phase: 'error', error: cap.error || 'Mikrofon-Aufnahme fehlgeschlagen.' };
     broadcastToWindows('mic-voice-state', errOut);
     return errOut;
   }
-  const parsed = parseVoiceCommand(cap.transcript || '', buildVoiceParseContext(cfg));
+  const parsed = parseVoiceCommand(cap.transcript || '', parseCtx);
   return await executeParsedMicVoiceCommand(parsed, cfg, false);
 }
 let streamScreenState = {
@@ -6116,6 +6127,42 @@ app.whenReady().then(async () => {
     cfg.micVoiceConfirmBan = Boolean(enabled);
     saveConfig(cfg);
     return { ok: true, micVoiceConfirmBan: cfg.micVoiceConfirmBan };
+  });
+
+  ipcMain.handle('mic-voice-list-mics', async () => {
+    const cfg = loadConfig();
+    const devices = await getLocalMicVoice().listInputDevices();
+    return { ok: true, devices, selectedUid: String(cfg.micVoiceDeviceUid || '') };
+  });
+
+  ipcMain.handle('mic-voice-set-device', (_ev, deviceUid = '') => {
+    const cfg = loadConfig();
+    cfg.micVoiceDeviceUid = String(deviceUid || '').trim();
+    saveConfig(cfg);
+    return { ok: true, selectedUid: cfg.micVoiceDeviceUid };
+  });
+
+  ipcMain.handle('mic-voice-whisper-status', () => {
+    return { ok: true, ...getLocalMicVoice().getWhisperStatus() };
+  });
+
+  ipcMain.handle('mic-voice-download-whisper', async (_ev, modelName = 'ggml-small.bin') => {
+    try {
+      const res = await getLocalMicVoice().downloadWhisperModel(modelName, (prog) => {
+        broadcastToWindows('mic-voice-state', {
+          phase: 'downloading',
+          message: `⬇️ Lade lokales Whisper-Modell (${prog.modelName}): ${prog.percent}%…`
+        });
+      });
+      broadcastToWindows('mic-voice-state', {
+        phase: 'idle',
+        message: `✅ Lokales Whisper-Modell bereit (${res.modelName})!`
+      });
+      return { ok: true, ...getLocalMicVoice().getWhisperStatus() };
+    } catch (err) {
+      broadcastToWindows('mic-voice-state', { phase: 'error', error: err.message });
+      return { ok: false, error: err.message };
+    }
   });
 
   ipcMain.handle('mic-voice-test-transcript', async (_ev, text) => {
