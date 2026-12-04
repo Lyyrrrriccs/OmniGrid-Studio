@@ -227,6 +227,7 @@ class GitHubAutoUpdater {
       error: ''
     };
     this._checking = false;
+    this._installing = false;
   }
 
   emit(patch = {}) {
@@ -437,11 +438,29 @@ class GitHubAutoUpdater {
   }
 
   async installDownloadedUpdate() {
+    if (this._installing) {
+      return { ok: false, error: 'Installation läuft bereits…' };
+    }
     const filePath = this.state.filePath;
     if (!filePath || !fs.existsSync(filePath)) {
       if (this.state.releaseUrl) await shell.openExternal(this.state.releaseUrl);
       return { ok: false, error: 'Keine heruntergeladene Update-Datei gefunden.' };
     }
+
+    this._installing = true;
+    this.emit({ status: 'installing', error: '' });
+    try {
+      return await this._runInstallDownloadedUpdate(filePath);
+    } catch (err) {
+      const msg = err?.message || String(err);
+      this.emit({ status: 'error', error: `Update-Installation fehlgeschlagen: ${msg}` });
+      return { ok: false, error: msg };
+    } finally {
+      this._installing = false;
+    }
+  }
+
+  async _runInstallDownloadedUpdate(filePath) {
 
     try {
       const markerPath = path.join(app.getPath('userData'), 'updates', 'last_installed.json');

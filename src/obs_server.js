@@ -11877,7 +11877,8 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
                 shard: true
               });
             }
-          } else if (m === 'winterblessed-senna') {
+          }
+        } else if (m === 'winterblessed-senna') {
             // Winterblessed Senna: Flowing Polaris Aurora Ribbon + Orbiting Star Flares + Rotating Polaris Star & 6-Arm Ice Crystal
             const isThin = Boolean(poly._thin);
             const wt = now * 0.001;
@@ -12180,7 +12181,6 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
                 shard: true
               });
             }
-          }
         }
 
         if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && m !== 'bewitching-mf' && m !== 'arcana-duo' && m !== 'arcanist-zoe' && m !== 'rain-shepherd-milio' && m !== 'winterblessed-senna' && m !== 'heartsteel-kayn' && m !== 'battle-academia-ezreal' && m !== 'storm-dragon-leesin' && m !== 'inkshadow' && motes.length < 55 && Math.random() < 0.34) {
