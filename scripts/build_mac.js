@@ -46,6 +46,78 @@ for (const entry of fs.readdirSync(path.join(rootDir, 'node_modules'))) {
   execSync(`cp -R "${path.join(rootDir, 'node_modules', entry)}" "${path.join(nmDest, entry)}"`);
 }
 
+// Bundle standalone whisper-cli + transitive non-system dylibs (zero Homebrew required for end users!)
+function bundleWhisperMac() {
+  const candidates = ['/opt/homebrew/bin/whisper-cli', '/usr/local/bin/whisper-cli'];
+  const srcBin = candidates.find((p) => fs.existsSync(p));
+  if (!srcBin) {
+    console.log('ℹ️  whisper-cli not installed locally — skipping bundled Whisper binary.');
+    return;
+  }
+  const destDir = path.join(resourcesAppDir, 'bin', 'whisper');
+  fs.mkdirSync(destDir, { recursive: true });
+  const destBin = path.join(destDir, 'whisper-cli');
+  fs.copyFileSync(fs.realpathSync(srcBin), destBin);
+  fs.chmodSync(destBin, 0o755);
+
+  const searchDirs = [
+    '/opt/homebrew/opt/whisper.cpp/lib',
+    '/opt/homebrew/opt/ggml/lib',
+    '/opt/homebrew/opt/libomp/lib',
+    '/opt/homebrew/lib',
+    '/usr/local/opt/whisper.cpp/lib',
+    '/usr/local/opt/ggml/lib',
+    '/usr/local/opt/libomp/lib',
+    '/usr/local/lib'
+  ].filter((d) => fs.existsSync(d));
+
+  const copied = new Set();
+  const queue = [destBin];
+
+  const resolveDylib = (ref) => {
+    if (ref.startsWith('/') && fs.existsSync(ref)) return ref;
+    const base = path.basename(ref);
+    for (const d of searchDirs) {
+      const p = path.join(d, base);
+      if (fs.existsSync(p)) return p;
+    }
+    return null;
+  };
+
+  while (queue.length) {
+    const cur = queue.shift();
+    let out = '';
+    try {
+      out = execSync(`otool -L "${cur}"`, { encoding: 'utf8' });
+    } catch (e) {
+      continue;
+    }
+    const lines = out.split('\n').slice(1);
+    for (const line of lines) {
+      const m = line.trim().match(/^([^\s]+)\s+\(/);
+      if (!m) continue;
+      const ref = m[1];
+      if (ref.startsWith('/usr/lib/') || ref.startsWith('/System/Library/')) continue;
+      const base = path.basename(ref);
+      const srcLib = resolveDylib(ref);
+      if (!srcLib) continue;
+      const destLib = path.join(destDir, base);
+      if (!copied.has(base)) {
+        copied.add(base);
+        fs.copyFileSync(fs.realpathSync(srcLib), destLib);
+        fs.chmodSync(destLib, 0o755);
+        try { execSync(`install_name_tool -id "@loader_path/${base}" "${destLib}"`); } catch (e) {}
+        queue.push(destLib);
+      }
+      try { execSync(`install_name_tool -change "${ref}" "@loader_path/${base}" "${cur}"`); } catch (e) {}
+    }
+  }
+  try { execSync(`install_name_tool -add_rpath "@executable_path" "${destBin}" 2>/dev/null || true`); } catch (e) {}
+  console.log(`🧠 Bundled standalone whisper-cli (+ ${copied.size} dylibs) into app bundle.`);
+}
+// Whisper bundling temporarily paused while voice commands are shelved
+// bundleWhisperMac();
+
 const plistPath = path.join(targetApp, 'Contents', 'Info.plist');
 const macosBinDir = path.join(targetApp, 'Contents', 'MacOS');
 try {
@@ -63,6 +135,10 @@ try {
   execSync(`/usr/libexec/PlistBuddy -c "Add :NSAppleEventsUsageDescription string 'OmniGrid Studio liest den aktuellen Spotify-Track fuer das OBS-Widget und !song.'" "${plistPath}"`);
   execSync(`/usr/libexec/PlistBuddy -c "Delete :NSLocalNetworkUsageDescription" "${plistPath}" 2>/dev/null || true`);
   execSync(`/usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string 'OmniGrid Studio stellt den Tablet Companion und OBS-Overlays im lokalen Netzwerk bereit.'" "${plistPath}"`);
+  execSync(`/usr/libexec/PlistBuddy -c "Delete :NSMicrophoneUsageDescription" "${plistPath}" 2>/dev/null || true`);
+  execSync(`/usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'OmniGrid Studio nutzt dein Mikrofon lokal fuer Push-to-Talk Sprachbefehle (z. B. Ban, Timeout, Shoutout, Clip) ohne Cloud.'" "${plistPath}"`);
+  execSync(`/usr/libexec/PlistBuddy -c "Delete :NSSpeechRecognitionUsageDescription" "${plistPath}" 2>/dev/null || true`);
+  execSync(`/usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string 'OmniGrid Studio nutzt die lokale macOS-Spracherkennung fuer Stream-Deck Sprachbefehle (100 % lokal auf deinem Mac).'" "${plistPath}"`);
 } catch (err) {
   console.warn('Plist notice:', err.message);
 }

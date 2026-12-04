@@ -47,6 +47,7 @@ const ALLOWED_DOMAINS = [
   { domain: 'api.github.com', purpose: 'Offizielle GitHub API (Release Auto-Updater & Feedback Discussions)' },
   { domain: 'github.com', purpose: 'Offizielles GitHub Repository (Lyyrrrriccs/OmniGrid-Studio)' },
   { domain: 'raw.githubusercontent.com', purpose: 'Offizielles GitHub Raw CDN (Theme-Pack-Updates ohne API-Limit)' },
+  { domain: 'huggingface.co', purpose: 'Offizielles HuggingFace CDN (optionaler 1-Klick-Download des lokalen Whisper.cpp Sprachmodells)' },
   { domain: 'tailscale.com', purpose: 'Offizielle Tailscale Download-Seite (Info-Link)' },
   { domain: 'www.w3.org', purpose: 'Standard XML/SVG Namespace (kein Netzwerk-Aufruf)' }
 ];
