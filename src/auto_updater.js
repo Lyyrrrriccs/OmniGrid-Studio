@@ -363,19 +363,19 @@ class GitHubAutoUpdater {
       this._latestVersionLabel = latestVersionLabel;
       this._latestTagName = rawTag;
 
-      // Skip re-downloading if this exact version + asset is already downloaded intact on disk
+      // Skip re-downloading ONLY if this exact version + asset is already downloaded intact on disk
       if (!forceDownload && fs.existsSync(destPath)) {
         const prevDl = this.getLastDownloadedMarker();
         let diskSize = 0;
         try { diskSize = fs.statSync(destPath).size; } catch (e) {}
+        const sameVersion = latestVersionLabel
+          ? prevDl.version === latestVersionLabel
+          : Boolean(this._latestAssetUpdatedAt && prevDl.assetUpdatedAt === this._latestAssetUpdatedAt);
         if (
           diskSize > 1024 * 100 &&
           prevDl.assetName === asset.name &&
           prevDl.size === diskSize &&
-          (
-            (latestVersionLabel && prevDl.version === latestVersionLabel) ||
-            (this._latestAssetUpdatedAt && prevDl.assetUpdatedAt === this._latestAssetUpdatedAt)
-          )
+          sameVersion
         ) {
           return this.emit({
             status: 'downloaded',

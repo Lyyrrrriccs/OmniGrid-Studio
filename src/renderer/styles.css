@@ -2553,3 +2553,54 @@ body.hide-platicons .msg-plat-dot {
   border-top: 1px solid rgba(148, 163, 184, 0.16);
   background: rgba(15, 23, 42, 0.85);
 }
+
+/* Scene Editor: Quelle konfigurieren — prevent native select/input overflow & overlap */
+#seSourceConfigBox {
+  overflow: hidden;
+  box-sizing: border-box;
+}
+#seSourceConfigFields > div {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#seSourceConfigFields label {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+#seSourceConfigFields select,
+#seSourceConfigFields input[type="text"] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  font-size: 11px;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#seSourceConfigFields .file-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+#seSourceConfigFields .file-picker-badge {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
