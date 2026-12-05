@@ -1255,8 +1255,13 @@ const OBS_SPOTIFY_HTML = `<!DOCTYPE html>
       tag.style.color = t.source === 'Amazon Music' ? '#00a8e1' : t.source === 'Apple Music' ? '#fb7185' : '#1ed760';
       title.textContent = t.title;
       artist.textContent = t.artist || t.source || 'Music';
-      if (t.artworkUrl) {
-        cover.src = t.artworkUrl;
+      const artUrl = t.artworkUrl || t.albumArt || t.coverUrl || '';
+      if (artUrl) {
+        cover.onerror = () => {
+          cover.style.display = 'none';
+          fallback.style.display = 'flex';
+        };
+        cover.src = artUrl;
         cover.style.display = 'block';
         fallback.style.display = 'none';
       } else {

@@ -2318,7 +2318,7 @@ let streamScreenState = {
 function updateStreamScreen(patch = {}) {
   const cfg = loadConfig();
   const prev = streamScreenState;
-  const validDesigns = ['neon', 'japanese-garden', 'akali-firestarter', 'lofi-night'];
+  const validDesigns = ['neon', 'japanese-garden', 'akali-firestarter', 'lofi-night', 'cosmic-horizon'];
   const nextDesign = typeof patch.design === 'string' && validDesigns.includes(patch.design)
     ? patch.design
     : (validDesigns.includes(cfg.streamScreenDesign) ? cfg.streamScreenDesign : (prev.design || 'neon'));

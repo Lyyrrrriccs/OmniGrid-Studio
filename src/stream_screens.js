@@ -343,84 +343,99 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
     border: 1px solid rgba(255,255,255,0.08);
   }
   .hero {
-    display: flex; flex-direction: column; justify-content: center; gap: 22px;
-    padding: 44px 50px;
-    border-radius: 26px;
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.78), rgba(7, 11, 24, 0.88));
-    border: 2px solid color-mix(in srgb, var(--sc-primary) 55%, transparent);
-    box-shadow: 0 24px 64px rgba(0,0,0,0.55), 0 0 42px color-mix(in srgb, var(--sc-primary) 18%, transparent);
+    align-self: end;
+    justify-self: start;
+    width: fit-content;
+    max-width: 820px;
+    display: flex; flex-direction: column; justify-content: center; gap: 14px;
+    padding: 26px 34px;
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(10, 14, 28, 0.42), rgba(6, 10, 22, 0.52));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid color-mix(in srgb, var(--sc-primary) 50%, transparent);
+    box-shadow: 0 18px 48px rgba(0,0,0,0.42), 0 0 28px color-mix(in srgb, var(--sc-primary) 16%, transparent);
   }
   .mode-chip {
     align-self: flex-start;
-    padding: 7px 16px; border-radius: 999px;
-    font-size: 14px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
     background: linear-gradient(90deg, var(--sc-primary), var(--sc-secondary));
     color: #060914;
   }
   .headline {
-    font-size: 82px; font-weight: 900; line-height: 1.03; letter-spacing: -0.02em;
-    background: linear-gradient(95deg, #ffffff 35%, color-mix(in srgb, var(--sc-secondary) 75%, #ffffff));
+    font-size: 62px; font-weight: 900; line-height: 1.05; letter-spacing: -0.02em;
+    background: linear-gradient(95deg, #ffffff 40%, color-mix(in srgb, var(--sc-secondary) 75%, #ffffff));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.85));
   }
   .subtitle {
-    font-size: 26px; color: var(--sc-muted); line-height: 1.38; max-width: 900px;
+    font-size: 21px; color: #f1f5f9; line-height: 1.35; max-width: 720px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
   }
   .countdown-box {
-    margin-top: 8px;
-    display: inline-flex; align-items: baseline; gap: 18px;
-    padding: 20px 32px; border-radius: 20px;
-    background: rgba(2, 6, 23, 0.72);
+    margin-top: 4px;
+    display: inline-flex; align-items: baseline; gap: 16px;
+    padding: 14px 26px; border-radius: 16px;
+    background: rgba(2, 6, 23, 0.56);
+    backdrop-filter: blur(8px);
     border: 1.5px solid color-mix(in srgb, var(--sc-secondary) 55%, transparent);
     align-self: flex-start;
   }
   .countdown-box.hidden { display: none; }
   .countdown-label {
-    font-size: 15px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sc-secondary);
+    font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sc-secondary);
   }
   .countdown-val {
-    font-size: 74px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 0.03em;
-    color: #fff; text-shadow: 0 0 28px color-mix(in srgb, var(--sc-secondary) 55%, transparent);
+    font-size: 58px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 0.03em;
+    color: #fff; text-shadow: 0 0 24px color-mix(in srgb, var(--sc-secondary) 60%, transparent), 0 2px 10px rgba(0,0,0,0.85);
   }
   .side-col {
-    display: flex; flex-direction: column; gap: 22px; min-height: 0;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; min-height: 0;
   }
   .panel {
-    border-radius: 22px;
-    background: rgba(15, 23, 42, 0.74);
-    border: 1.5px solid rgba(255,255,255,0.1);
-    padding: 22px 24px;
-    display: flex; flex-direction: column; gap: 12px;
+    border-radius: 18px;
+    background: rgba(10, 14, 28, 0.44);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255,255,255,0.14);
+    padding: 16px 20px;
+    display: flex; flex-direction: column; gap: 10px;
   }
   .panel-title {
-    font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--sc-secondary);
+    font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--sc-secondary); text-shadow: 0 1px 8px rgba(0,0,0,0.8);
   }
-  .music-row { display: flex; align-items: center; gap: 16px; }
+  .music-row { display: flex; align-items: center; gap: 14px; }
   .music-art {
-    width: 72px; height: 72px; border-radius: 12px; object-fit: cover;
-    background: rgba(30,41,59,0.9); flex-shrink: 0;
-    border: 1px solid rgba(255,255,255,0.12);
-    display: flex; align-items: center; justify-content: center; font-size: 28px;
+    width: 60px; height: 60px; border-radius: 11px; object-fit: cover;
+    background: rgba(30,41,59,0.75); flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.16);
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
   }
-  .music-title { font-size: 20px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .music-artist { font-size: 15px; color: var(--sc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-  .chat-panel { flex: 1; min-height: 0; overflow: hidden; }
-  .chat-list { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .music-title { font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 8px rgba(0,0,0,0.85); }
+  .music-artist { font-size: 14px; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; text-shadow: 0 1px 6px rgba(0,0,0,0.85); }
+  .chat-panel { max-height: 360px; overflow: hidden; }
+  .chat-list { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
   .chat-msg {
-    font-size: 17px; line-height: 1.35;
-    padding: 9px 13px; border-radius: 12px;
-    background: rgba(2, 6, 23, 0.55);
+    font-size: 16px; line-height: 1.32;
+    padding: 7px 11px; border-radius: 10px;
+    background: rgba(2, 6, 23, 0.48);
     border-left: 3px solid var(--sc-primary);
+    text-shadow: 0 1px 6px rgba(0,0,0,0.85);
   }
   .chat-author { font-weight: 800; margin-right: 6px; color: var(--sc-secondary); }
   .footer {
     grid-column: 1 / -1;
     display: flex; justify-content: space-between; align-items: center;
-    padding: 16px 26px; border-radius: 16px;
-    background: rgba(15, 23, 42, 0.72);
-    border: 1px solid rgba(255,255,255,0.1);
-    font-size: 19px; font-weight: 700; color: #e2e8f0;
+    padding: 12px 22px; border-radius: 14px;
+    background: rgba(10, 14, 28, 0.48);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.14);
+    font-size: 17px; font-weight: 700; color: #f8fafc;
+    text-shadow: 0 1px 8px rgba(0,0,0,0.85);
   }
   .footer-right { font-size: 15px; color: var(--sc-muted); font-weight: 600; }
 
@@ -430,10 +445,10 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
   }
   .akali-stage-bg {
     position: absolute; inset: -3%;
-    background-image: url('/api/theme-asset/akali-kda-firestarter-ignition.jpg');
-    background-size: cover; background-position: center 22%;
-    filter: saturate(1.22) contrast(1.08) brightness(0.62);
-    animation: akaliBgPan 18s ease-in-out infinite;
+    background-image: url('/api/theme-asset/screen-akali-stage.jpg');
+    background-size: cover; background-position: center 55%;
+    filter: saturate(1.18) contrast(1.06) brightness(0.84);
+    animation: akaliBgPan 20s ease-in-out infinite;
   }
   @keyframes akaliBgPan {
     0%, 100% { transform: scale(1.04) translate(0, 0); }
@@ -485,43 +500,45 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
     border: 3px solid #1c1026; box-shadow: 4px 4px 0 #1c1026;
   }
   body.design-japanese-garden .hero {
-    background: rgba(255, 247, 237, 0.88);
-    border: 4px solid #1c1026; border-radius: 22px;
-    box-shadow: 10px 10px 0 #1c1026;
+    background: rgba(255, 247, 237, 0.56);
+    backdrop-filter: blur(8px);
+    border: 3px solid #1c1026; border-radius: 20px;
+    box-shadow: 7px 7px 0 rgba(28, 16, 38, 0.85);
   }
   body.design-japanese-garden .mode-chip {
     background: linear-gradient(90deg, #e11d48, #f97316);
-    color: #fff7ed; border: 2.5px solid #1c1026;
+    color: #fff7ed; border: 2px solid #1c1026;
     box-shadow: 3px 3px 0 #1c1026;
   }
   body.design-japanese-garden .headline {
     background: none; -webkit-text-fill-color: #1c1026; color: #1c1026;
-    text-shadow: 3px 3px 0 #fda4af;
+    filter: none;
+    text-shadow: 2px 2px 0 #fda4af, 0 0 14px rgba(255, 247, 237, 0.9);
   }
-  body.design-japanese-garden .subtitle { color: #3f2848; font-weight: 600; }
+  body.design-japanese-garden .subtitle { color: #1c1026; font-weight: 700; text-shadow: 0 1px 8px rgba(255, 247, 237, 0.9); }
   body.design-japanese-garden .countdown-box {
-    background: #1c1026; border: 3.5px solid #e11d48;
-    box-shadow: 6px 6px 0 #f43f5e;
+    background: rgba(28, 16, 38, 0.82); border: 3px solid #e11d48;
+    box-shadow: 5px 5px 0 #f43f5e;
   }
   body.design-japanese-garden .countdown-label { color: #fda4af; }
   body.design-japanese-garden .countdown-val { color: #fff7ed; text-shadow: 3px 3px 0 #e11d48; }
   body.design-japanese-garden .panel {
-    background: rgba(255, 247, 237, 0.90); color: #1c1026;
-    border: 3.5px solid #1c1026; border-radius: 18px;
-    box-shadow: 7px 7px 0 #1c1026;
+    background: rgba(255, 247, 237, 0.58); color: #1c1026;
+    border: 3px solid #1c1026; border-radius: 16px;
+    box-shadow: 5px 5px 0 rgba(28, 16, 38, 0.85);
   }
-  body.design-japanese-garden .panel-title { color: #be123c; }
-  body.design-japanese-garden .music-title { color: #1c1026; }
-  body.design-japanese-garden .music-artist { color: #5b3a66; }
+  body.design-japanese-garden .panel-title { color: #9f1239; text-shadow: none; }
+  body.design-japanese-garden .music-title { color: #1c1026; text-shadow: none; }
+  body.design-japanese-garden .music-artist { color: #3f2848; text-shadow: none; }
   body.design-japanese-garden .chat-msg {
-    background: #ffffff; color: #1c1026;
+    background: rgba(255, 255, 255, 0.78); color: #1c1026; text-shadow: none;
     border: 2px solid #1c1026; border-left: 5px solid #e11d48;
-    box-shadow: 3px 3px 0 rgba(28, 16, 38, 0.85);
+    box-shadow: 2px 2px 0 rgba(28, 16, 38, 0.75);
   }
   body.design-japanese-garden .chat-author { color: #be123c; }
   body.design-japanese-garden .footer {
-    background: rgba(28, 16, 38, 0.92); color: #fff7ed;
-    border: 3px solid #fda4af; box-shadow: 6px 6px 0 #1c1026;
+    background: rgba(28, 16, 38, 0.68); color: #fff7ed;
+    border: 2.5px solid #fda4af; box-shadow: 5px 5px 0 rgba(28, 16, 38, 0.85);
   }
   body.design-japanese-garden .footer-right { color: #fda4af; }
 
@@ -533,16 +550,16 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
   body.design-akali-firestarter .grid-overlay { display: none; }
   body.design-akali-firestarter #sceneAkaliFirestarter { display: block; }
   body.design-akali-firestarter .brand-pill {
-    background: rgba(12, 6, 20, 0.86);
+    background: rgba(12, 6, 20, 0.58);
     border: 2px solid #ff3b5c; border-radius: 6px;
-    box-shadow: 0 0 24px rgba(255, 59, 92, 0.5), inset 0 0 12px rgba(0, 245, 255, 0.22);
+    box-shadow: 0 0 24px rgba(255, 59, 92, 0.45), inset 0 0 12px rgba(0, 245, 255, 0.2);
   }
   body.design-akali-firestarter .hero {
-    background: linear-gradient(145deg, rgba(14, 6, 22, 0.80), rgba(8, 10, 22, 0.86));
-    border: 2.5px solid #ff3b5c;
-    clip-path: polygon(0 22px, 22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+    background: linear-gradient(145deg, rgba(14, 6, 22, 0.46), rgba(8, 10, 22, 0.54));
+    border: 2px solid rgba(255, 59, 92, 0.85);
+    clip-path: polygon(0 18px, 18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
     border-radius: 0;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.7), 0 0 42px rgba(255, 59, 92, 0.35);
+    box-shadow: 0 18px 48px rgba(0,0,0,0.55), 0 0 32px rgba(255, 59, 92, 0.3);
   }
   body.design-akali-firestarter .mode-chip {
     background: linear-gradient(90deg, #ff3b5c, #ff7a00, #fde047);
@@ -552,159 +569,166 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
   body.design-akali-firestarter .headline {
     background: linear-gradient(95deg, #ffffff 25%, #00f5ff 68%, #ff3b5c 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 18px rgba(255, 59, 92, 0.55));
+    filter: drop-shadow(0 0 18px rgba(255, 59, 92, 0.65)) drop-shadow(0 2px 10px rgba(0,0,0,0.9));
   }
   body.design-akali-firestarter .countdown-box {
-    background: rgba(9, 4, 16, 0.88);
+    background: rgba(9, 4, 16, 0.62);
     border: 2px solid #00f5ff; border-radius: 8px;
-    box-shadow: 0 0 28px rgba(0, 245, 255, 0.42), inset 0 0 14px rgba(255, 59, 92, 0.25);
+    box-shadow: 0 0 24px rgba(0, 245, 255, 0.38), inset 0 0 14px rgba(255, 59, 92, 0.2);
   }
   body.design-akali-firestarter .countdown-val {
     color: #ffffff; text-shadow: 0 0 24px #ff3b5c, 0 0 12px #00f5ff;
   }
   body.design-akali-firestarter .panel {
-    background: rgba(12, 6, 22, 0.84);
-    border: 1.8px solid rgba(0, 245, 255, 0.55); border-radius: 10px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.65), 0 0 18px rgba(255, 59, 92, 0.24);
+    background: rgba(12, 6, 22, 0.48);
+    border: 1.5px solid rgba(0, 245, 255, 0.52); border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.52), 0 0 16px rgba(255, 59, 92, 0.22);
   }
   body.design-akali-firestarter .footer {
-    background: rgba(12, 6, 20, 0.88);
-    border: 1.8px solid rgba(255, 59, 92, 0.65); border-radius: 10px;
+    background: rgba(12, 6, 20, 0.56);
+    border: 1.5px solid rgba(255, 59, 92, 0.6); border-radius: 10px;
   }
 
-  /* DESIGN: LO-FI COZY NIGHT (RAIN & SKYLINE) */
+  /* DESIGN: LO-FI COZY NIGHT (STUDIO KEY-ART + RAIN & STEAM) */
   body.design-lofi-night {
     --sc-primary: #f59e0b; --sc-secondary: #38bdf8; --sc-tertiary: #a855f7;
-    background: radial-gradient(circle at 22% 18%, rgba(245, 158, 11, 0.22), transparent 44%),
-                radial-gradient(circle at 80% 78%, rgba(56, 189, 248, 0.22), transparent 48%),
-                linear-gradient(160deg, #0b1024 0%, #171230 55%, #0a1426 100%);
+    background: #080c1c;
   }
+  body.design-lofi-night .grid-overlay { display: none; }
+  body.design-lofi-night #sceneLofiNight { display: block; }
   body.design-lofi-night .hero {
-    background: linear-gradient(145deg, rgba(16, 18, 38, 0.82), rgba(10, 14, 28, 0.90));
-    border: 2px solid rgba(245, 158, 11, 0.58);
+    background: linear-gradient(145deg, rgba(12, 16, 34, 0.38), rgba(8, 12, 26, 0.48));
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(245, 158, 11, 0.58);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), 0 0 28px rgba(245, 158, 11, 0.18);
   }
   body.design-lofi-night .mode-chip {
     background: linear-gradient(90deg, #f59e0b, #fb923c); color: #0b1024;
   }
   body.design-lofi-night .countdown-box {
-    border-color: rgba(245, 158, 11, 0.65);
-    box-shadow: 0 0 26px rgba(245, 158, 11, 0.28);
+    background: rgba(8, 12, 26, 0.56);
+    border-color: rgba(245, 158, 11, 0.68);
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.26);
+  }
+  body.design-lofi-night .panel,
+  body.design-lofi-night .footer {
+    background: rgba(12, 16, 34, 0.44);
+    backdrop-filter: blur(8px);
+    border-color: rgba(245, 158, 11, 0.32);
+  }
+
+  /* DESIGN: COSMIC HORIZON (FUTURISTIC NEBULA + SHOOTING STARS) */
+  body.design-cosmic-horizon {
+    --sc-primary: #a855f7; --sc-secondary: #38bdf8; --sc-tertiary: #facc15;
+    background: #040610;
+  }
+  body.design-cosmic-horizon .grid-overlay { display: none; }
+  body.design-cosmic-horizon #sceneCosmicHorizon { display: block; }
+  body.design-cosmic-horizon .hero {
+    background: linear-gradient(145deg, rgba(10, 12, 30, 0.34), rgba(6, 8, 22, 0.44));
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(56, 189, 248, 0.52);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5), 0 0 32px rgba(168, 85, 247, 0.22);
+  }
+  body.design-cosmic-horizon .mode-chip {
+    background: linear-gradient(90deg, #38bdf8, #a855f7, #facc15); color: #040610;
+  }
+  body.design-cosmic-horizon .countdown-box {
+    background: rgba(4, 8, 22, 0.54);
+    border: 1.5px solid rgba(250, 204, 21, 0.62);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.28);
+  }
+  body.design-cosmic-horizon .panel,
+  body.design-cosmic-horizon .footer {
+    background: rgba(10, 14, 32, 0.42);
+    backdrop-filter: blur(8px);
+    border-color: rgba(56, 189, 248, 0.30);
+  }
+
+  /* STUDIO KEY-ART KEN-BURNS PARALLAX BACKDROPS */
+  .art-bg {
+    position: absolute; inset: -4%;
+    background-size: cover; background-position: center;
+    animation: artKenBurns 24s ease-in-out infinite;
+  }
+  @keyframes artKenBurns {
+    0%, 100% { transform: scale(1.03) translate(0px, 0px); }
+    50% { transform: scale(1.09) translate(-14px, -10px); }
+  }
+  .jg-art-bg { background-image: url('/api/theme-asset/screen-japanese-garden.jpg'); filter: saturate(1.12) contrast(1.04); }
+  .jg-art-vignette {
+    position: absolute; inset: 0;
+    background: linear-gradient(120deg, rgba(28, 16, 38, 0.42) 0%, rgba(28, 16, 38, 0.14) 55%, rgba(28, 16, 38, 0.48) 100%);
+  }
+  .lofi-art-bg { background-image: url('/api/theme-asset/screen-lofi-night.jpg'); filter: saturate(1.1) brightness(0.84); }
+  .lofi-art-vignette {
+    position: absolute; inset: 0;
+    background: linear-gradient(125deg, rgba(8, 12, 28, 0.62) 0%, rgba(12, 14, 30, 0.25) 55%, rgba(6, 10, 24, 0.68) 100%);
+  }
+  .cosmic-art-bg { background-image: url('/api/theme-asset/screen-cosmic-horizon.jpg'); filter: saturate(1.15) brightness(0.92); }
+  .cosmic-art-vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 28% 50%, rgba(4, 6, 18, 0.56), transparent 60%), linear-gradient(180deg, rgba(4, 6, 16, 0.34), rgba(4, 6, 16, 0.55));
+  }
+
+  /* MODE-SPECIFIC MOODS: STARTING SOON / PAUSE (BRB) / STREAM-ENDE */
+  .mode-progress-track {
+    width: 100%; max-width: 560px; height: 8px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14); overflow: hidden; display: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .mode-progress-fill {
+    width: 42%; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--sc-primary), var(--sc-secondary), var(--sc-tertiary));
+    animation: scSweep 2.8s ease-in-out infinite;
+  }
+  @keyframes scSweep {
+    0% { transform: translateX(-80%); }
+    50% { transform: translateX(140%); }
+    100% { transform: translateX(-80%); }
+  }
+  body.mode-starting .mode-progress-track { display: block; }
+  body.mode-brb .mode-chip { animation: brbBreathe 3.4s ease-in-out infinite; }
+  @keyframes brbBreathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.035); opacity: 0.86; } }
+  body.mode-ending .hero { box-shadow: 0 28px 72px rgba(0,0,0,0.68), 0 0 54px color-mix(in srgb, var(--sc-tertiary) 32%, transparent); }
+  .outro-pill {
+    display: none; align-self: flex-start; margin-top: 6px;
+    padding: 12px 22px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1.5px solid color-mix(in srgb, var(--sc-secondary) 55%, transparent);
+    font-size: 20px; font-weight: 800; letter-spacing: 0.02em;
+  }
+  body.mode-ending .outro-pill { display: inline-flex; align-items: center; gap: 10px; }
+  body.design-japanese-garden.mode-ending .outro-pill {
+    background: #1c1026; color: #fff7ed; border: 3px solid #fda4af; box-shadow: 5px 5px 0 #e11d48;
   }
 </style>
 </head>
 <body>
-  <!-- Animated Comic-Style Japanese Zen Garden Scene -->
+  <!-- Studio Key-Art Animated Comic/Anime Japanese Zen Garden Scene -->
   <div class="scene-layer" id="sceneJapaneseGarden">
-    <svg viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;">
-      <defs>
-        <linearGradient id="jgSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#2b194d"/>
-          <stop offset="38%" stop-color="#8b3a62"/>
-          <stop offset="72%" stop-color="#f58a66"/>
-          <stop offset="100%" stop-color="#ffd59e"/>
-        </linearGradient>
-        <linearGradient id="jgPond" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#2a6f97"/>
-          <stop offset="50%" stop-color="#468faf"/>
-          <stop offset="100%" stop-color="#1d3557"/>
-        </linearGradient>
-        <radialGradient id="jgLanternGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
-          <stop offset="55%" stop-color="#f97316" stop-opacity="0.35"/>
-          <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
-        </radialGradient>
-        <style>
-          .jg-sway { transform-origin: 180px 420px; animation: jgSway 5.5s ease-in-out infinite; }
-          .jg-sway-r { transform-origin: 1760px 380px; animation: jgSway 6.4s ease-in-out infinite reverse; }
-          @keyframes jgSway { 0%,100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.8deg); } }
-          .jg-koi-a { animation: jgKoiA 11s ease-in-out infinite; }
-          .jg-koi-b { animation: jgKoiB 14s ease-in-out infinite; }
-          @keyframes jgKoiA { 0%,100% { transform: translate(0px, 0px) rotate(0deg); } 50% { transform: translate(160px, -18px) rotate(-6deg); } }
-          @keyframes jgKoiB { 0%,100% { transform: translate(0px, 0px) rotate(0deg); } 50% { transform: translate(-150px, 22px) rotate(8deg); } }
-          .jg-glow { animation: jgFlicker 2.4s ease-in-out infinite; }
-          @keyframes jgFlicker { 0%,100% { opacity: 0.92; } 50% { opacity: 0.58; } }
-          .jg-cloud { animation: jgCloud 38s linear infinite; }
-          @keyframes jgCloud { 0% { transform: translateX(-160px); } 100% { transform: translateX(220px); } }
-        </style>
-      </defs>
-      <rect width="1920" height="1080" fill="url(#jgSky)"/>
-      <!-- Comic Sun -->
-      <circle cx="1160" cy="310" r="145" fill="#fff1c1" stroke="#1c1026" stroke-width="5"/>
-      <circle cx="1160" cy="310" r="172" fill="none" stroke="#ffd194" stroke-width="3" stroke-dasharray="14 10" opacity="0.7"/>
-      <!-- Drifting Stylized Clouds -->
-      <g class="jg-cloud" fill="#ffe5d9" stroke="#1c1026" stroke-width="4" opacity="0.88">
-        <path d="M220 190 Q260 150 320 165 Q365 130 420 165 Q465 160 480 195 Z"/>
-        <path d="M1340 160 Q1385 120 1445 140 Q1500 110 1555 150 Q1605 145 1620 180 Z"/>
-      </g>
-      <!-- Mt. Fuji Silhouette -->
-      <path d="M740 650 L1080 340 L1240 340 L1580 650 Z" fill="#4a306d" stroke="#1c1026" stroke-width="6" stroke-linejoin="round"/>
-      <path d="M1080 340 L1240 340 L1296 420 L1235 398 L1195 432 L1155 400 L1110 428 L1035 415 Z" fill="#fff7ed" stroke="#1c1026" stroke-width="5" stroke-linejoin="round"/>
-      <!-- Distant Hills -->
-      <path d="M0 640 Q280 520 580 620 T1240 600 T1920 635 L1920 1080 L0 1080 Z" fill="#3b5249" stroke="#1c1026" stroke-width="6"/>
-      <path d="M0 700 Q440 615 920 695 T1920 680 L1920 1080 L0 1080 Z" fill="#2d6a4f" stroke="#1c1026" stroke-width="6"/>
-      <!-- Shimmering Koi Pond -->
-      <ellipse cx="1040" cy="895" rx="680" ry="165" fill="url(#jgPond)" stroke="#1c1026" stroke-width="6"/>
-      <ellipse cx="1040" cy="895" rx="620" ry="130" fill="none" stroke="#90e0ef" stroke-width="3" stroke-dasharray="28 18" opacity="0.55"/>
-      <!-- Animated Koi Fish -->
-      <g class="jg-koi-a">
-        <path d="M840 905 Q875 882 918 905 Q875 928 840 905 Z" fill="#fb923c" stroke="#1c1026" stroke-width="3.5"/>
-        <path d="M840 905 L816 888 L822 905 L816 922 Z" fill="#f97316" stroke="#1c1026" stroke-width="3"/>
-        <circle cx="892" cy="901" r="4" fill="#fff7ed"/>
-      </g>
-      <g class="jg-koi-b">
-        <path d="M1210 925 Q1172 904 1130 925 Q1172 946 1210 925 Z" fill="#fff7ed" stroke="#1c1026" stroke-width="3.5"/>
-        <circle cx="1165" cy="924" r="9" fill="#e11d48"/>
-        <path d="M1210 925 L1234 908 L1228 925 L1234 942 Z" fill="#fda4af" stroke="#1c1026" stroke-width="3"/>
-      </g>
-      <!-- Crimson Torii Gate -->
-      <g stroke="#1c1026" stroke-width="6" stroke-linejoin="round">
-        <rect x="920" y="510" width="28" height="235" fill="#dc2626"/>
-        <rect x="1152" y="510" width="28" height="235" fill="#dc2626"/>
-        <path d="M855 486 Q1050 512 1245 486 L1235 516 Q1050 534 865 516 Z" fill="#b91c1c"/>
-        <path d="M842 470 Q1050 498 1258 470 L1250 490 Q1050 512 850 490 Z" fill="#1c1026"/>
-        <rect x="892" y="556" width="316" height="22" fill="#dc2626"/>
-        <rect x="1032" y="514" width="36" height="48" fill="#1c1026"/>
-        <rect x="1039" y="522" width="22" height="32" fill="#facc15" stroke-width="3"/>
-      </g>
-      <!-- Wooden Curved Bridge -->
-      <path d="M620 840 Q880 730 1160 840 L1160 878 Q880 770 620 878 Z" fill="#b45309" stroke="#1c1026" stroke-width="6"/>
-      <path d="M620 806 Q880 698 1160 806" fill="none" stroke="#dc2626" stroke-width="10"/>
-      <path d="M620 806 Q880 698 1160 806" fill="none" stroke="#1c1026" stroke-width="4"/>
-      <!-- Stone Lantern (Tōrō) with flickering warm glow -->
-      <g>
-        <circle cx="1445" cy="705" r="85" fill="url(#jgLanternGlow)" class="jg-glow"/>
-        <g stroke="#1c1026" stroke-width="5" stroke-linejoin="round" fill="#94a3b8">
-          <rect x="1428" y="742" width="34" height="105"/>
-          <rect x="1410" y="838" width="70" height="22" rx="4"/>
-          <rect x="1416" y="685" width="58" height="58" fill="#fef08a"/>
-          <polygon points="1392,688 1445,644 1498,688" fill="#64748b"/>
-        </g>
-      </g>
-      <!-- Left & Right Comic Sakura Trees -->
-      <g class="jg-sway" stroke="#1c1026" stroke-width="6">
-        <path d="M-20 1080 Q80 820 130 560 Q180 420 340 340" fill="none" stroke="#4a2511" stroke-width="38" stroke-linecap="round"/>
-        <circle cx="160" cy="300" r="145" fill="#fda4af"/>
-        <circle cx="310" cy="240" r="125" fill="#fbcfe8"/>
-        <circle cx="420" cy="330" r="110" fill="#f9a8d4"/>
-        <circle cx="80" cy="410" r="115" fill="#f472b6"/>
-      </g>
-      <g class="jg-sway-r" stroke="#1c1026" stroke-width="6">
-        <path d="M1940 1080 Q1820 790 1760 520 Q1710 380 1560 300" fill="none" stroke="#4a2511" stroke-width="36" stroke-linecap="round"/>
-        <circle cx="1770" cy="270" r="145" fill="#fda4af"/>
-        <circle cx="1620" cy="220" r="120" fill="#fbcfe8"/>
-        <circle cx="1520" cy="315" r="105" fill="#f9a8d4"/>
-        <circle cx="1850" cy="390" r="110" fill="#f472b6"/>
-      </g>
-    </svg>
+    <div class="art-bg jg-art-bg"></div>
+    <div class="jg-art-vignette"></div>
   </div>
 
-  <!-- Animated K/DA Firestarter Ignition Akali Stage Scene -->
+  <!-- Studio Key-Art Cozy Lo-Fi Night Desk Scene -->
+  <div class="scene-layer" id="sceneLofiNight">
+    <div class="art-bg lofi-art-bg"></div>
+    <div class="lofi-art-vignette"></div>
+  </div>
+
+  <!-- Studio Key-Art Futuristic Cosmic Horizon Scene -->
+  <div class="scene-layer" id="sceneCosmicHorizon">
+    <div class="art-bg cosmic-art-bg"></div>
+    <div class="cosmic-art-vignette"></div>
+  </div>
+
+  <!-- Animated K/DA Firestarter Ignition Akali Stage Scene (Hoverboard Akali drawn at 60fps on #bgFx) -->
   <div class="scene-layer" id="sceneAkaliFirestarter">
     <div class="akali-stage-bg"></div>
     <div class="akali-stage-vignette"></div>
     <div class="akali-slash-a"></div>
     <div class="akali-slash-b"></div>
-    <img class="akali-char-img" src="/api/theme-asset/akali-ignition-art.png" alt="" onerror="this.style.display='none'" />
   </div>
 
   <canvas id="bgFx" width="1920" height="1080"></canvas>
@@ -718,10 +742,12 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
       <div class="mode-chip" id="scModeChip">⏳ STARTING SOON</div>
       <div class="headline" id="scHeadline">Stream startet gleich!</div>
       <div class="subtitle" id="scSubtitle">Mach es dir gemütlich, schnapp dir was zu trinken — wir legen sofort los.</div>
+      <div class="mode-progress-track"><div class="mode-progress-fill"></div></div>
       <div class="countdown-box" id="scCountdownBox">
         <span class="countdown-label" id="scCountdownLabel">COUNTDOWN</span>
         <span class="countdown-val" id="scCountdownVal">05:00</span>
       </div>
+      <div class="outro-pill" id="scOutroPill">💜 Danke für euren Support — bis zum nächsten Stream!</div>
     </div>
     <div class="side-col">
       <div class="panel">
@@ -751,7 +777,7 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
   const params = new URLSearchParams(location.search);
   const urlMode = (params.get('mode') || '').toLowerCase();
   const urlDesign = (params.get('design') || '').toLowerCase();
-  const VALID_DESIGNS = ['neon', 'japanese-garden', 'akali-firestarter', 'lofi-night'];
+  const VALID_DESIGNS = ['neon', 'japanese-garden', 'akali-firestarter', 'lofi-night', 'cosmic-horizon'];
   const DEFAULTS = {
     starting: {
       chip: '⏳ STARTING SOON',
@@ -814,6 +840,9 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
     const activeMode = DEFAULTS[urlMode] ? urlMode : (DEFAULTS[state.mode] ? state.mode : 'starting');
     const def = DEFAULTS[activeMode];
     applyDesignClass();
+    document.body.classList.toggle('mode-starting', activeMode === 'starting');
+    document.body.classList.toggle('mode-brb', activeMode === 'brb');
+    document.body.classList.toggle('mode-ending', activeMode === 'ending');
     chipEl.textContent = def.chip;
     headEl.textContent = (state.customHeadlines && state.customHeadlines[activeMode]) || state.headline || def.headline;
     subEl.textContent = (state.customSubtitles && state.customSubtitles[activeMode]) || state.subtitle || def.subtitle;
@@ -856,12 +885,17 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
     if (!t || !t.title) return;
     musicTitle.textContent = t.title;
     musicArtist.textContent = t.artist || (t.source || 'Now Playing');
-    if (t.albumArt) {
+    const artUrl = t.artworkUrl || t.albumArt || t.coverUrl || '';
+    if (artUrl) {
       musicArt.innerHTML = '';
       const img = document.createElement('img');
-      img.src = t.albumArt;
+      img.src = artUrl;
+      img.alt = '';
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:11px;';
+      img.onerror = () => { musicArt.textContent = '🎵'; };
       musicArt.appendChild(img);
+    } else {
+      musicArt.textContent = '🎵';
     }
   }
 
@@ -884,9 +918,14 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
     });
   }
 
-  // Multi-Design 60fps Canvas FX (Sakura Petals, Akali Firestarter Embers + EQ, Lo-Fi Rain, Cyber Motes)
+  // Multi-Design 60fps Canvas FX (Sakura Petals, Hoverboard Akali + Thruster Trail + EQ, Lo-Fi Rain, Cosmic Stars)
   const canvas = document.getElementById('bgFx');
   const ctx = canvas.getContext('2d');
+  const akaliHoverImg = new Image();
+  let akaliHoverReady = false;
+  akaliHoverImg.onload = () => { akaliHoverReady = true; };
+  akaliHoverImg.src = '/api/theme-asset/akali-hoverboard-pose.png';
+
   const pts = Array.from({ length: 68 }, (_, i) => ({
     x: Math.random() * 1920,
     y: Math.random() * 1080,
@@ -925,53 +964,133 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
         ctx.restore();
       }
     } else if (design === 'akali-firestarter') {
-      // 60fps K/DA Firestarter Ignition: Rising Fiery Embers, Cyan Sparks & Pulsing Stage EQ Bars
+      // 60fps K/DA Firestarter Ignition: AAA Splash-Art Akali standing with hoverboard in one hand + subtle Riot Login-Screen breathing, rim-light pulse, wet-asphalt reflection & rising embers!
       const t = (now || 0) * 0.001;
       const cols = ['#ff3b5c', '#ff7a00', '#00f5ff'];
       for (const p of pts) {
-        p.x += Math.sin(t * 2.4 + p.sway) * 0.95 + p.vx * 0.6;
-        p.y -= (1.1 + p.vy * 1.25);
-        if (p.y < -20) { p.y = 1100; p.x = Math.random() * 1920; }
+        p.x += Math.sin(t * 1.9 + p.sway) * 0.8 + p.vx * 0.4;
+        p.y -= (0.95 + p.vy * 1.05);
+        if (p.y < -20) { p.y = 1090; p.x = Math.random() * 1920; }
         if (p.x < -20) p.x = 1940;
         if (p.x > 1940) p.x = -20;
         const c = cols[p.ci];
         ctx.save();
-        ctx.globalAlpha = p.a;
+        ctx.globalAlpha = p.a * 0.8;
         ctx.fillStyle = c;
         ctx.shadowColor = c;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 10;
         ctx.beginPath();
-        ctx.moveTo(p.x, p.y - p.r * 1.5);
-        ctx.lineTo(p.x + p.r * 0.85, p.y);
-        ctx.lineTo(p.x, p.y + p.r * 1.5);
-        ctx.lineTo(p.x - p.r * 0.85, p.y);
+        ctx.moveTo(p.x, p.y - p.r * 1.35);
+        ctx.lineTo(p.x + p.r * 0.78, p.y);
+        ctx.lineTo(p.x, p.y + p.r * 1.35);
+        ctx.lineTo(p.x - p.r * 0.78, p.y);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
+
+      // Position Akali right in the open center-right zone between Hero box and Chat/Music panels
+      const footX = 1125;
+      const footY = 985;
+      const breath = Math.sin(t * 1.65);
+      const scaleY = 1.0 + breath * 0.009;
+      const scaleX = 1.0 - breath * 0.004;
+      const swayX = Math.sin(t * 0.85) * 2.5;
+      const rimPulse = 0.55 + 0.45 * Math.sin(t * 2.1);
+
+      // Soft neon ground reflection & contact shadow on wet asphalt beneath her boots
+      ctx.save();
+      const groundGlow = ctx.createRadialGradient(footX, footY - 8, 12, footX, footY - 8, 210);
+      groundGlow.addColorStop(0, 'rgba(0, 245, 255, ' + (0.28 + rimPulse * 0.14).toFixed(2) + ')');
+      groundGlow.addColorStop(0.5, 'rgba(255, 59, 92, ' + (0.20 + (1 - rimPulse) * 0.12).toFixed(2) + ')');
+      groundGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = groundGlow;
+      ctx.beginPath();
+      ctx.ellipse(footX, footY - 6, 210, 32, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(4, 2, 10, 0.58)';
+      ctx.beginPath();
+      ctx.ellipse(footX, footY - 12, 128, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle glowing aura behind Akali + Hoverboard
+      if (akaliHoverReady) {
+        const drawH = 740;
+        const drawW = Math.round(drawH * (akaliHoverImg.naturalWidth / (akaliHoverImg.naturalHeight || 1200)));
+        ctx.save();
+        ctx.translate(footX + swayX, footY);
+        ctx.scale(scaleX, scaleY);
+        ctx.shadowColor = rimPulse > 0.5 ? 'rgba(0, 245, 255, 0.62)' : 'rgba(255, 59, 92, 0.65)';
+        ctx.shadowBlur = 20 + rimPulse * 14;
+        ctx.drawImage(akaliHoverImg, -drawW * 0.5, -drawH, drawW, drawH);
+        ctx.restore();
+      }
+
       // Stage Equalizer along bottom edge
       const bars = 48;
       const bw = 1920 / bars;
       for (let b = 0; b < bars; b++) {
         const wv = Math.abs(Math.sin(t * 5.2 + b * 0.42) * Math.cos(t * 2.4 - b * 0.25));
-        const bh = 12 + wv * 64;
-        ctx.fillStyle = b % 3 === 0 ? 'rgba(0,245,255,0.45)' : (b % 2 === 0 ? 'rgba(255,59,92,0.45)' : 'rgba(255,122,0,0.42)');
+        const bh = 10 + wv * 52;
+        ctx.fillStyle = b % 3 === 0 ? 'rgba(0,245,255,0.42)' : (b % 2 === 0 ? 'rgba(255,59,92,0.42)' : 'rgba(255,122,0,0.38)');
         ctx.fillRect(b * bw + 4, 1080 - bh, bw - 8, bh);
       }
     } else if (design === 'lofi-night') {
-      // 60fps Slanted Cozy Neon Rain Streaks
-      ctx.strokeStyle = 'rgba(125, 211, 252, 0.38)';
+      // 60fps Slanted Cozy Neon Rain Streaks + Warm Rising Steam/Bokeh Orbs
+      const t = (now || 0) * 0.001;
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.42)';
       ctx.lineWidth = 1.6;
       ctx.lineCap = 'round';
       for (const p of pts) {
-        p.x -= 2.2;
-        p.y += 11 + p.vy * 4;
+        p.x -= 2.4;
+        p.y += 12 + p.vy * 4;
         if (p.y > 1100) { p.y = -30; p.x = Math.random() * 2100; }
         if (p.x < -30) p.x = 1950;
-        ctx.globalAlpha = p.a * 0.7;
+        ctx.globalAlpha = p.a * 0.72;
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x + 6, p.y - 26);
+        ctx.lineTo(p.x + 6, p.y - 28);
+        ctx.stroke();
+      }
+      for (let k = 0; k < 10; k++) {
+        const bx = 260 + k * 165 + Math.sin(t * 0.7 + k) * 28;
+        const by = 880 - ((t * 28 + k * 95) % 420);
+        ctx.globalAlpha = 0.16;
+        ctx.fillStyle = k % 2 === 0 ? '#f59e0b' : '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(bx, by, 18 + (k % 4) * 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (design === 'cosmic-horizon') {
+      // 60fps Twinkling Parallax Starfield + Periodic Glowing Shooting Stars
+      const t = (now || 0) * 0.001;
+      for (const p of pts) {
+        p.x -= 0.18 + (p.ci * 0.12);
+        if (p.x < -10) { p.x = 1930; p.y = Math.random() * 1080; }
+        const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 2.2 + p.sway));
+        ctx.globalAlpha = p.a * tw;
+        ctx.fillStyle = p.ci === 0 ? '#ffffff' : (p.ci === 1 ? '#38bdf8' : '#fde047');
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(1.2, p.r * 0.55), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Periodic diagonal shooting star
+      const cyc = t % 4.5;
+      if (cyc < 0.85) {
+        const prog = cyc / 0.85;
+        const sx = 1680 - prog * 780;
+        const sy = 110 + prog * 340;
+        const grad = ctx.createLinearGradient(sx, sy, sx + 140, sy - 60);
+        grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+        grad.addColorStop(0.4, 'rgba(56,189,248,0.65)');
+        grad.addColorStop(1, 'rgba(168,85,247,0)');
+        ctx.globalAlpha = 1 - Math.abs(prog - 0.5) * 1.8;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + 140, sy - 60);
         ctx.stroke();
       }
     } else {
