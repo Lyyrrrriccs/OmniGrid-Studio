@@ -362,24 +362,25 @@ class SpotifyBridge extends EventEmitter {
   }
 
   _lookupArtwork(artist, title) {
-    const queryKey = `${artist}|${title}`.toLowerCase();
-    if (!title) return Promise.resolve('');
+    const cleanTitle = String(title || '')
+      .replace(/\s*[\(\[](?:feat\.?|ft\.?|remaster(?:ed)?|official|audio|video|lyric|live|radio edit|explicit|deluxe)[^\)\]]*[\)\]]/gi, '')
+      .trim();
+    const cleanArtist = String(artist || '').split(/[,&]|feat\.?|ft\.?/i)[0].trim();
+    const queryKey = `${cleanArtist}|${cleanTitle}`.toLowerCase();
+    if (!cleanTitle) return Promise.resolve('');
     if (this._artworkCache.has(queryKey)) {
       return Promise.resolve(this._artworkCache.get(queryKey));
     }
-    const term = encodeURIComponent(`${artist ? artist + ' ' : ''}${title}`.trim());
-    const url = `https://itunes.apple.com/search?term=${term}&entity=song&limit=1`;
-    return new Promise((resolve) => {
-      const req = https.get(url, { timeout: 2500 }, (res) => {
+    const queryItunes = (q) => new Promise((resolve) => {
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=1`;
+      const req = https.get(url, { timeout: 4500, headers: { 'User-Agent': 'OmniGridStudio/1.0' } }, (res) => {
         let body = '';
         res.on('data', (c) => { body += c; });
         res.on('end', () => {
           try {
             const json = JSON.parse(body);
             const rawUrl = json?.results?.[0]?.artworkUrl100 || '';
-            const art = rawUrl ? rawUrl.replace('100x100bb', '300x300bb') : '';
-            this._artworkCache.set(queryKey, art);
-            resolve(art);
+            resolve(rawUrl ? rawUrl.replace('100x100bb', '600x600bb') : '');
           } catch (e) {
             resolve('');
           }
@@ -391,6 +392,15 @@ class SpotifyBridge extends EventEmitter {
         resolve('');
       });
     });
+
+    return (async () => {
+      let art = await queryItunes(`${cleanArtist ? cleanArtist + ' ' : ''}${cleanTitle}`.trim());
+      if (!art && cleanArtist) {
+        art = await queryItunes(cleanTitle);
+      }
+      if (art) this._artworkCache.set(queryKey, art);
+      return art;
+    })();
   }
 
   async pollNow() {

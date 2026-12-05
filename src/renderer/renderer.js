@@ -6066,12 +6066,14 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
       lbl.style.fontSize = '10px';
       lbl.textContent = '🌐 Browser-URL';
       const row = document.createElement('div');
-      row.style.cssText = 'display: flex; gap: 6px;';
+      row.style.cssText = 'display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%;';
       const inp = document.createElement('input');
       inp.type = 'text';
+      inp.style.cssText = 'flex: 1; min-width: 0;';
       inp.value = settings.url || '';
       const btn = document.createElement('button');
       btn.className = 'btn-sm';
+      btn.style.flexShrink = '0';
       btn.textContent = '💾';
       btn.title = 'URL übernehmen';
       const applyUrl = async () => {
@@ -10400,6 +10402,23 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
 
       row.style.width = '100%';
       row.style.textAlign = chatAlign;
+      if (obsTheme === 'bubbles-glass') {
+        row.style.cssText += 'background:linear-gradient(135deg,rgba(255,255,255,0.18),rgba(15,23,42,0.58));border:1px solid rgba(255,255,255,0.3);border-left:3.5px solid #a855f7;border-radius:16px 16px 16px 4px;padding:7px 11px;margin-bottom:5px;box-shadow:0 6px 16px rgba(0,0,0,0.3);';
+      } else if (obsTheme === 'bubbles-neon') {
+        row.style.cssText += 'background:linear-gradient(135deg,rgba(10,6,28,0.92),rgba(20,10,44,0.95));border:1.5px solid #00f0ff;border-radius:14px 14px 14px 3px;padding:7px 11px;margin-bottom:5px;box-shadow:0 0 14px rgba(0,240,255,0.35);';
+      } else if (obsTheme === 'bubbles-pastel') {
+        row.style.cssText += 'background:linear-gradient(145deg,#fff7ed,#fef2f2);border:2px solid #fb923c;border-radius:18px 18px 18px 5px;padding:7px 12px;margin-bottom:5px;color:#292524;';
+      } else if (obsTheme === 'bubbles-comic') {
+        row.style.cssText += 'background:#111827;border:2.5px solid #facc15;border-radius:14px 14px 14px 2px;padding:7px 11px;margin-bottom:6px;color:#fff;box-shadow:4px 4px 0 #facc15;';
+      } else if (obsTheme === 'bubbles-minimal') {
+        row.style.cssText += 'background:rgba(15,23,42,0.86);border:1px solid rgba(148,163,184,0.28);border-radius:18px 18px 18px 4px;padding:6px 11px;margin-bottom:5px;';
+      } else if (obsTheme === 'minimal') {
+        row.style.cssText += 'background:rgba(8,12,22,0.72);border:none;border-left:3px solid #d4af37;border-radius:0 5px 5px 0;padding:5px 10px;margin-bottom:3px;';
+      } else if (obsTheme === 'neon') {
+        row.style.cssText += 'background:linear-gradient(125deg,rgba(12,8,28,0.92),rgba(32,10,44,0.9));border:1px solid #ec4899;border-left:3.5px solid #00e5ff;border-radius:9px;padding:6px 10px;margin-bottom:4px;box-shadow:0 0 12px rgba(236,72,153,0.3);';
+      } else if (obsTheme === 'christmas') {
+        row.style.cssText += 'background:linear-gradient(140deg,rgba(10,30,22,0.94),rgba(32,10,18,0.94));border:1.5px solid #f59e0b;border-left:3.5px solid #dc2626;border-radius:14px 14px 14px 4px;padding:7px 11px;margin-bottom:5px;color:#fffbeb;';
+      }
       if (showTs) {
         const ts = document.createElement('span');
         ts.className = 'pv-time';

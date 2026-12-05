@@ -1255,8 +1255,13 @@ const OBS_SPOTIFY_HTML = `<!DOCTYPE html>
       tag.style.color = t.source === 'Amazon Music' ? '#00a8e1' : t.source === 'Apple Music' ? '#fb7185' : '#1ed760';
       title.textContent = t.title;
       artist.textContent = t.artist || t.source || 'Music';
-      if (t.artworkUrl) {
-        cover.src = t.artworkUrl;
+      const artUrl = t.artworkUrl || t.albumArt || t.coverUrl || '';
+      if (artUrl) {
+        cover.onerror = () => {
+          cover.style.display = 'none';
+          fallback.style.display = 'flex';
+        };
+        cover.src = artUrl;
         cover.style.display = 'block';
         fallback.style.display = 'none';
       } else {
@@ -10411,6 +10416,89 @@ body:is(.champ-fx-arcana-duo, .champ-fx-arcanist-zoe):is(.style-pill-bubbles, .c
 /* 10. Rain Shepherd Milio & Spirit Blossom (Soft Cozy Rounded Bubbles) */
 body:is(.champ-fx-rain-shepherd-milio, .champ-fx-spirit-blossom, .champ-fx-blossom-springs):is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
   border-radius: 18px !important;
+}
+
+/* =========================================================================
+   EXPLICIT CHAT-DESIGN OVERRIDES (ALWAYS VISIBLE EVEN WITH ACTIVE PACK!)
+   ========================================================================= */
+body.champ-pack-active.chat-theme-bubbles-glass .msg-row {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(15, 23, 42, 0.56)) !important;
+  backdrop-filter: blur(14px) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.34) !important;
+  border-left: 4px solid var(--ct-primary, #a855f7) !important;
+  border-radius: 18px 18px 18px 4px !important;
+  clip-path: none !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+body.champ-pack-active.chat-theme-bubbles-neon .msg-row {
+  background: linear-gradient(135deg, rgba(10, 6, 28, 0.92), rgba(20, 10, 44, 0.95)) !important;
+  border: 2px solid #00f0ff !important;
+  border-radius: 16px 16px 16px 3px !important;
+  clip-path: none !important;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.42), inset 0 0 14px rgba(236, 72, 153, 0.22) !important;
+}
+body.champ-pack-active.chat-theme-bubbles-pastel .msg-row {
+  background: linear-gradient(145deg, rgba(255, 247, 237, 0.96), rgba(254, 242, 242, 0.95)) !important;
+  border: 2.5px solid #fb923c !important;
+  border-radius: 22px 22px 22px 6px !important;
+  clip-path: none !important;
+  color: #292524 !important;
+  text-shadow: none !important;
+  box-shadow: 0 6px 18px rgba(28, 25, 23, 0.26) !important;
+}
+body.champ-pack-active.chat-theme-bubbles-comic .msg-row {
+  background: #111827 !important;
+  border: 3px solid #facc15 !important;
+  border-radius: 16px 16px 16px 2px !important;
+  clip-path: none !important;
+  color: #ffffff !important;
+  box-shadow: 5px 5px 0 #facc15, 0 8px 18px rgba(0, 0, 0, 0.5) !important;
+}
+body.champ-pack-active.chat-theme-bubbles-minimal .msg-row {
+  background: rgba(15, 23, 42, 0.86) !important;
+  border: 1px solid rgba(148, 163, 184, 0.30) !important;
+  border-radius: 20px 20px 20px 5px !important;
+  clip-path: none !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+}
+body.champ-pack-active.chat-theme-minimal .msg-row {
+  background: rgba(8, 12, 22, 0.72) !important;
+  border: none !important;
+  border-left: 3px solid #d4af37 !important;
+  border-radius: 0 6px 6px 0 !important;
+  clip-path: none !important;
+  box-shadow: none !important;
+}
+body.champ-pack-active.chat-theme-neon .msg-row {
+  background: linear-gradient(125deg, rgba(12, 8, 28, 0.92), rgba(32, 10, 44, 0.90)) !important;
+  border: 1.5px solid #ec4899 !important;
+  border-left: 4px solid #00e5ff !important;
+  border-radius: 10px !important;
+  clip-path: none !important;
+  box-shadow: 0 0 18px rgba(236, 72, 153, 0.35) !important;
+}
+body.champ-pack-active.chat-theme-christmas .msg-row {
+  background: linear-gradient(140deg, rgba(10, 30, 22, 0.94), rgba(32, 10, 18, 0.94)) !important;
+  border: 2px solid #f59e0b !important;
+  border-left: 4px solid #dc2626 !important;
+  border-radius: 16px 16px 16px 4px !important;
+  clip-path: none !important;
+  color: #fffbeb !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(245, 158, 11, 0.25) !important;
+}
+body.champ-pack-active.chat-theme-valorant .msg-row {
+  background: linear-gradient(135deg, rgba(15, 25, 35, 0.94), rgba(24, 14, 22, 0.95)) !important;
+  border: 1.5px solid rgba(255, 70, 85, 0.72) !important;
+  border-left: 4px solid #ff4655 !important;
+  border-radius: 2px !important;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%) !important;
+}
+body.champ-pack-active.chat-theme-tron .msg-row {
+  background: rgba(2, 12, 22, 0.92) !important;
+  border: 1.5px solid #00f0ff !important;
+  border-radius: 2px !important;
+  clip-path: none !important;
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.32), inset 0 0 12px rgba(0, 240, 255, 0.12) !important;
 }
 </style>
 <script>
