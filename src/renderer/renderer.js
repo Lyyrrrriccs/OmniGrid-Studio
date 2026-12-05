@@ -7715,10 +7715,14 @@ document.getElementById('btnSaveStreamInfo')?.addEventListener('click', async ()
       return;
     }
     const overlayId = selBuiltinOverlay?.value || 'chat';
+    const seScreenDesignSel = document.getElementById('seStreamScreenDesignSelect');
     const res = await window.omnichat.obsWsAction({
       action: 'add-builtin-overlay',
       sceneName: currentSceneName,
-      overlayId
+      overlayId,
+      ...( /^screen-(starting|brb|ending)$/.test(overlayId) && seScreenDesignSel?.value
+        ? { screenDesign: seScreenDesignSel.value }
+        : {} )
     });
     if (res?.ok) {
       setStatus(
@@ -11198,13 +11202,57 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
     if (soStatus) { soStatus.style.color = '#c084fc'; soStatus.textContent = '🎉 Emote-Wall Kappagen-Explosion ausgelöst!'; }
   });
 
-  // Sync Scene Editor Chat-Overlay Design selector with Config #selObsChatTheme
+  // Context-sensitive per-overlay Design Dropdowns in Scene Editor:
+  // Automatically shown ONLY when the selected overlay in #seBuiltinOverlay has multiple designs, hidden otherwise!
+  const seBuiltinSel = document.getElementById('seBuiltinOverlay');
+  const seChatSubRow = document.getElementById('seChatDesignSubRow');
+  const seScreenSubRow = document.getElementById('seScreenDesignSubRow');
   const seChatSel = document.getElementById('seObsChatThemeSelect');
   const cfgChatSel = document.getElementById('selObsChatTheme');
+  const seScreenDesignSel = document.getElementById('seStreamScreenDesignSelect');
+
+  const syncSeOverlaySubDesignVisibility = () => {
+    const ovId = String(seBuiltinSel?.value || '').trim().toLowerCase();
+    const isChat = ovId === 'chat';
+    const isStreamScreen = ovId === 'screen-starting' || ovId === 'screen-brb' || ovId === 'screen-ending';
+    if (seChatSubRow) {
+      seChatSubRow.classList.toggle('hidden', !isChat);
+      seChatSubRow.style.display = isChat ? 'flex' : 'none';
+    }
+    if (seScreenSubRow) {
+      seScreenSubRow.classList.toggle('hidden', !isStreamScreen);
+      seScreenSubRow.style.display = isStreamScreen ? 'flex' : 'none';
+    }
+  };
+
+  seBuiltinSel?.addEventListener('change', syncSeOverlaySubDesignVisibility);
+  document.getElementById('btnOpenSceneEditor')?.addEventListener('click', () => {
+    setTimeout(syncSeOverlaySubDesignVisibility, 120);
+  });
+  setTimeout(syncSeOverlaySubDesignVisibility, 250);
+
+  if (seScreenDesignSel) {
+    window.omnichat.streamScreenGet?.().then((res) => {
+      if (res?.ok && res.streamScreen?.design) {
+        seScreenDesignSel.value = res.streamScreen.design;
+      }
+    }).catch(() => {});
+    seScreenDesignSel.addEventListener('change', async () => {
+      await window.omnichat.streamScreenUpdate?.({ design: seScreenDesignSel.value });
+      setTimeout(() => document.getElementById('btnSeRefresh')?.click(), 380);
+    });
+    window.omnichat.onStreamScreenUpdated?.((st) => {
+      if (st?.design && seScreenDesignSel.value !== st.design) {
+        seScreenDesignSel.value = st.design;
+      }
+    });
+  }
+
   if (seChatSel && cfgChatSel) {
     const syncSeChatOptions = () => {
       seChatSel.innerHTML = cfgChatSel.innerHTML;
       seChatSel.value = cfgChatSel.value || 'auto';
+      syncSeOverlaySubDesignVisibility();
     };
     syncSeChatOptions();
     cfgChatSel.addEventListener('change', () => {

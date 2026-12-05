@@ -2305,6 +2305,7 @@ async function triggerMicVoiceListen(opts = {}) {
 }
 let streamScreenState = {
   mode: 'starting',
+  design: 'neon',
   channel: 'OMNIGRID STUDIO',
   headline: '',
   subtitle: '',
@@ -2317,10 +2318,19 @@ let streamScreenState = {
 function updateStreamScreen(patch = {}) {
   const cfg = loadConfig();
   const prev = streamScreenState;
+  const validDesigns = ['neon', 'japanese-garden', 'akali-firestarter', 'lofi-night'];
+  const nextDesign = typeof patch.design === 'string' && validDesigns.includes(patch.design)
+    ? patch.design
+    : (validDesigns.includes(cfg.streamScreenDesign) ? cfg.streamScreenDesign : (prev.design || 'neon'));
+  if (typeof patch.design === 'string' && validDesigns.includes(patch.design)) {
+    cfg.streamScreenDesign = patch.design;
+    saveConfig(cfg);
+  }
   const next = {
     ...prev,
     channel: cfg.streamerName || cfg.twitchChannel || prev.channel || 'OMNIGRID STUDIO',
-    ...patch
+    ...patch,
+    design: nextDesign
   };
   if (typeof patch.minutes === 'number' && Number.isFinite(patch.minutes)) {
     next.countdownSec = Math.max(0, Math.round(patch.minutes * 60));
@@ -4533,6 +4543,9 @@ app.whenReady().then(async () => {
         const list = getBuiltinObsOverlays(obsServer.port || 4588);
         const preset = list.find((o) => o.id === payload.overlayId);
         if (!preset) return { ok: false, error: 'Unbekanntes App-Overlay.' };
+        if (payload.screenDesign && /^screen-(starting|brb|ending)$/.test(preset.id)) {
+          updateStreamScreen({ design: String(payload.screenDesign) });
+        }
         return await obsWs.addOrAttachBrowserOverlay({
           sceneName: payload.sceneName,
           inputName: payload.customName || preset.inputName,
