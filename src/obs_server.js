@@ -363,6 +363,108 @@ const OBS_OVERLAY_HTML = `<!DOCTYPE html>
       border-radius: 16px;
     }
     body.chat-theme-christmas .pin-label { color: #fde68a; }
+    /* ===== CHAT OVERLAY ALIGNMENT (LEFT / CENTER / RIGHT) ===== */
+    body.chat-align-left #chatList { align-items: flex-start; }
+    body.chat-align-center #chatList { align-items: center; }
+    body.chat-align-right #chatList { align-items: flex-end; }
+    body.chat-align-center .msg-row { text-align: center; }
+    body.chat-align-right .msg-row { text-align: right; }
+    body:not(.style-pill-bubbles):not(.chat-theme-pill-bubbles):is(.chat-align-left, .chat-align-center, .chat-align-right) .msg-row { width: 100%; }
+
+    /* ===== STACKED NAME-PILL + AUTO-WIDTH CHAT-BUBBLE LAYOUT ===== */
+    body:is(.style-pill-bubbles, .chat-theme-pill-bubbles) #chatList {
+      gap: 10px;
+      padding: 6px 4px;
+    }
+    body:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: fit-content !important;
+      max-width: 94%;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+      clip-path: none !important;
+      overflow: visible !important;
+      animation: chatBubbleIn 0.24s cubic-bezier(.22,1,.36,1);
+    }
+    body:is(.style-pill-bubbles, .chat-theme-pill-bubbles).chat-align-center .msg-row {
+      align-items: center;
+      text-align: center;
+    }
+    body:is(.style-pill-bubbles, .chat-theme-pill-bubbles).chat-align-right .msg-row {
+      align-items: flex-end;
+      text-align: right;
+    }
+    .msg-head-pill {
+      position: relative;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: -10px;
+      margin-left: 10px;
+      padding: 3px 13px;
+      border-radius: 999px;
+      background: var(--author-col, #b91c1c);
+      color: #ffffff;
+      font-size: var(--name-size);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      max-width: calc(100% - 16px);
+      white-space: nowrap;
+    }
+    body.chat-align-center .msg-head-pill { margin-left: 0; margin-right: 0; }
+    body.chat-align-right .msg-head-pill { margin-left: 0; margin-right: 10px; }
+    .msg-head-pill .author {
+      margin-right: 0;
+      color: #ffffff !important;
+      font-size: var(--name-size);
+    }
+    .msg-head-pill .time {
+      color: rgba(255, 255, 255, 0.84);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+    .msg-head-pill .plat-icon { margin-right: 0; }
+    .msg-head-pill .badge {
+      background: rgba(0, 0, 0, 0.24);
+      color: #ffffff;
+      margin-right: 0;
+    }
+    .msg-bubble-body {
+      position: relative;
+      z-index: 1;
+      width: fit-content;
+      max-width: 100%;
+      min-width: 96px;
+      padding: 14px 15px 9px 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #1e293b;
+      font-size: var(--msg-size);
+      font-weight: 500;
+      line-height: 1.38;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
+    }
+    body:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-row.highlight {
+      background: transparent !important;
+      border: none !important;
+    }
+    body:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-row.highlight .msg-bubble-body {
+      background: linear-gradient(135deg, #fef3c7, #fde68a) !important;
+      color: #1e293b !important;
+      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.45), inset 0 0 0 2px #f59e0b !important;
+    }
     .msg-row.highlight {
       background: rgba(245, 158, 11, 0.24) !important;
       border-left: 3px solid #fbbf24;
@@ -437,6 +539,7 @@ const OBS_OVERLAY_HTML = `<!DOCTYPE html>
     let appearance = {
       layoutMode: 'inline',
       obsChatTheme: 'auto',
+      obsChatAlign: 'left',
       nameFontSize: 13,
       msgFontSize: 13,
       maxNameLength: 16,
@@ -452,13 +555,16 @@ const OBS_OVERLAY_HTML = `<!DOCTYPE html>
     let activeAddonId = '';
     let cachedMessages = [];
 
-    const urlThemeOverride = new URLSearchParams(location.search).get('theme') || '';
+    const urlParams = new URLSearchParams(location.search);
+    const urlThemeOverride = urlParams.get('theme') || '';
+    const urlAlignOverride = urlParams.get('align') || '';
+    const urlStyleOverride = urlParams.get('style') || '';
     const ALL_CHAT_THEMES = [
-      'lol', 'valorant', 'tron', 'minimal', 'neon', 'christmas',
+      'lol', 'valorant', 'tron', 'minimal', 'neon', 'christmas', 'pill-bubbles',
       'bubbles-glass', 'bubbles-neon', 'bubbles-pastel', 'bubbles-comic', 'bubbles-minimal'
     ];
 
-    function syncChatThemeClass() {
+    function getResolvedChatTheme() {
       const mode = String(urlThemeOverride || appearance.obsChatTheme || 'auto').trim().toLowerCase();
       const autoMap = {
         lol: 'lol',
@@ -470,10 +576,28 @@ const OBS_OVERLAY_HTML = `<!DOCTYPE html>
         cookingirl: 'bubbles-pastel',
         justchatting: 'bubbles-glass'
       };
-      const resolved = mode === 'auto' ? (autoMap[activeAddonId] || 'default') : mode;
+      return mode === 'auto' ? (autoMap[activeAddonId] || 'default') : mode;
+    }
+
+    function isPillBubbleMode() {
+      const layout = String(urlStyleOverride || appearance.layoutMode || 'inline').trim().toLowerCase();
+      return layout === 'pill-bubbles' || getResolvedChatTheme() === 'pill-bubbles';
+    }
+
+    function syncChatThemeClass() {
+      const resolved = getResolvedChatTheme();
       ALL_CHAT_THEMES.forEach((t) => {
         document.body.classList.toggle('chat-theme-' + t, resolved === t);
       });
+      document.body.classList.toggle('style-pill-bubbles', isPillBubbleMode());
+    }
+
+    function syncChatAlignClass() {
+      const raw = String(urlAlignOverride || appearance.obsChatAlign || 'left').trim().toLowerCase();
+      const align = (raw === 'center' || raw === 'right') ? raw : 'left';
+      document.body.classList.toggle('chat-align-left', align === 'left');
+      document.body.classList.toggle('chat-align-center', align === 'center');
+      document.body.classList.toggle('chat-align-right', align === 'right');
     }
 
     function hexToRgba(hex, alphaPercent) {
@@ -498,9 +622,11 @@ const OBS_OVERLAY_HTML = `<!DOCTYPE html>
       root.style.setProperty('--item-bg', hexToRgba(appearance.bgColor || '#0b0f19', appearance.obsBgOpacity ?? 65));
 
       document.body.classList.toggle('style-bubbles', appearance.layoutMode === 'bubbles');
+      document.body.classList.toggle('style-pill-bubbles', isPillBubbleMode());
       document.body.classList.toggle('hide-timestamps', !appearance.showTimestamps);
       document.body.classList.toggle('hide-platicons', appearance.showPlatformIcons === false);
       syncChatThemeClass();
+      syncChatAlignClass();
       rerenderAll();
     }
 
@@ -559,11 +685,23 @@ const OBS_OVERLAY_HTML = `<!DOCTYPE html>
       const badges = (m.badges || [])
         .map(b => '<span class="badge">' + escapeHtml(b) + '</span>')
         .join('');
+      const col = resolveAuthorColor(m);
+      if (isPillBubbleMode()) {
+        return (
+          '<div class="msg-head-pill" style="--author-col:' + escapeHtml(col) + '">' +
+            '<span class="time">' + escapeHtml(tStr) + '</span>' +
+            renderPlatBadge(m.platform) +
+            badges +
+            '<span class="author">' + escapeHtml(truncateName(m.author)) + '</span>' +
+          '</div>' +
+          '<div class="msg-bubble-body"><span class="text">' + renderTokens(m) + '</span></div>'
+        );
+      }
       return (
         '<span class="time">' + escapeHtml(tStr) + '</span>' +
         renderPlatBadge(m.platform) +
         badges +
-        '<span class="author" style="color:' + escapeHtml(resolveAuthorColor(m)) + '">' + escapeHtml(truncateName(m.author)) + ':</span>' +
+        '<span class="author" style="color:' + escapeHtml(col) + '">' + escapeHtml(truncateName(m.author)) + ':</span>' +
         '<span class="text">' + renderTokens(m) + '</span>'
       );
     }
@@ -10103,6 +10241,176 @@ ${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.gs-card' && s !== '.map-cover').ma
   background-size: cover !important;
   background-position: center 22% !important;
   background-blend-mode: multiply !important;
+}
+
+/* =========================================================================
+   PACK-ADAPTIVE NAME-PILL + CHAT-BUBBLE ENGINE (ALL 42+ DESIGN PACKS)
+   ========================================================================= */
+body.champ-pack-active:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-row {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+  padding: 0 !important;
+}
+/* Universal Pack Styling — automatically styles EVERY pack via its palette variables */
+body.champ-pack-active:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  background: linear-gradient(95deg, var(--ct-primary, #38bdf8), var(--ct-secondary, #a855f7)) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.45), 0 0 12px color-mix(in srgb, var(--ct-primary, #38bdf8) 55%, transparent) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65) !important;
+}
+body.champ-pack-active:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  background: linear-gradient(145deg, var(--ct-bg-start, rgba(12, 16, 30, 0.95)), var(--ct-bg-end, rgba(6, 10, 22, 0.97))) !important;
+  color: var(--ct-text, #f8fafc) !important;
+  border: 1.8px solid var(--ct-primary, #38bdf8) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 14px color-mix(in srgb, var(--ct-primary, #38bdf8) 28%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--ct-secondary, #a855f7) 35%, transparent) !important;
+}
+
+/* 1. Ezreal — Battle Academia (Anime Cel-Shading, Hard Ink Shadows & Skewed Crest Pill) */
+body.champ-fx-battle-academia-ezreal:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  background: linear-gradient(95deg, #f43f5e, #facc15) !important;
+  border: 2px solid #050816 !important;
+  border-radius: 6px !important;
+  transform: skewX(-7deg);
+  box-shadow: 3px 3px 0 #050816, 0 0 12px rgba(250, 204, 21, 0.5) !important;
+}
+body.champ-fx-battle-academia-ezreal:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill .author {
+  color: #050816 !important;
+  text-shadow: none !important;
+  font-style: italic;
+}
+body.champ-fx-battle-academia-ezreal:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  background: repeating-linear-gradient(-28deg, rgba(0, 229, 255, 0.06) 0 3px, transparent 3px 14px), linear-gradient(145deg, #0a0e1e, #160c22) !important;
+  border: 2.5px solid #00e5ff !important;
+  border-radius: 8px !important;
+  box-shadow: 5px 5px 0 #050816, 0 0 16px rgba(0, 229, 255, 0.35) !important;
+}
+
+/* 2. Lee Sin — Storm Dragon (Tempest Electric Blue/Violet & Dragon-Gold Rim) */
+body.champ-fx-storm-dragon-leesin:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  background: linear-gradient(95deg, #0284c7, #38bdf8 55%, #818cf8) !important;
+  border: 1.8px solid #f59e0b !important;
+  box-shadow: 0 3px 14px rgba(56, 189, 248, 0.55), 0 0 10px rgba(245, 158, 11, 0.45) !important;
+}
+body.champ-fx-storm-dragon-leesin:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  background: radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.18), transparent 55%), linear-gradient(145deg, #070c1a, #121028) !important;
+  border: 2px solid #38bdf8 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), 0 0 18px rgba(56, 189, 248, 0.38), inset 0 0 0 1.5px rgba(245, 158, 11, 0.45) !important;
+}
+
+/* 3. Kayn — HEARTSTEEL (Dynamic 3-Form: Base Dual, Shadow Cyan, Rhaast Crimson) */
+body.champ-fx-heartsteel-kayn:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  background: linear-gradient(95deg, #00f0ff, #ff1e56) !important;
+  border: 1.5px solid #facc15 !important;
+  border-radius: 7px !important;
+  box-shadow: 0 3px 14px rgba(0, 240, 255, 0.4), 0 3px 14px rgba(255, 30, 86, 0.4) !important;
+}
+body.champ-fx-heartsteel-kayn:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  background: linear-gradient(145deg, rgba(9, 11, 22, 0.96), rgba(22, 9, 20, 0.97)) !important;
+  border: 2px solid #00f0ff !important;
+  border-right-color: #ff1e56 !important;
+  border-bottom-color: #ff1e56 !important;
+  border-radius: 10px !important;
+}
+body.champ-fx-heartsteel-kayn.kayn-form-shadow:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  background: linear-gradient(95deg, #2563eb, #00f0ff) !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.7) !important;
+}
+body.champ-fx-heartsteel-kayn.kayn-form-shadow:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  background: linear-gradient(145deg, rgba(6, 14, 30, 0.97), rgba(10, 26, 48, 0.97)) !important;
+  border-color: #00f0ff !important;
+  box-shadow: 0 6px 22px rgba(0, 240, 255, 0.35) !important;
+}
+body.champ-fx-heartsteel-kayn.kayn-form-rhaast:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  background: linear-gradient(95deg, #991b1b, #ff1e56, #f97316) !important;
+  border-color: #fde047 !important;
+  box-shadow: 0 0 16px rgba(255, 30, 86, 0.72) !important;
+}
+body.champ-fx-heartsteel-kayn.kayn-form-rhaast:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  background: linear-gradient(145deg, rgba(24, 6, 12, 0.97), rgba(40, 8, 18, 0.97)) !important;
+  border-color: #ff1e56 !important;
+  box-shadow: 0 6px 22px rgba(255, 30, 86, 0.4) !important;
+}
+
+/* 4. Senna — Winterblessed (Polaris Aurora & Gilded Cathedral Frost) */
+body.champ-fx-winterblessed-senna:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  background: linear-gradient(95deg, #2dd4bf, #38bdf8 55%, #c084fc) !important;
+  border: 1.5px solid #f59e0b !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.55) !important;
+}
+body.champ-fx-winterblessed-senna:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  background: linear-gradient(145deg, rgba(8, 14, 28, 0.95), rgba(18, 12, 34, 0.97)) !important;
+  border: 2px solid #38bdf8 !important;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(8, 14, 28, 0.9), inset 0 0 0 3.2px rgba(245, 158, 11, 0.65) !important;
+}
+
+/* 5. Christmas — Winter Wonderland */
+body:is(.champ-fx-christmas-snow, .chat-theme-christmas):is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  background: linear-gradient(95deg, #dc2626, #f59e0b) !important;
+  border: 1.5px solid #fef3c7 !important;
+  box-shadow: 0 3px 14px rgba(220, 38, 38, 0.5) !important;
+}
+body:is(.champ-fx-christmas-snow, .chat-theme-christmas):is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  background: linear-gradient(145deg, rgba(10, 30, 22, 0.96), rgba(22, 10, 18, 0.96)) !important;
+  border: 2px solid #f59e0b !important;
+  color: #fffbeb !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 14px rgba(56, 189, 248, 0.3) !important;
+}
+
+/* 6. Arcade Hecarim & Final Boss Veigar (8-Bit Retro Pixel Bubbles) */
+body:is(.champ-fx-arcade-hecarim, .champ-fx-final-boss):is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  border-radius: 3px !important;
+  border: 2px solid #090414 !important;
+  box-shadow: 3px 3px 0 #090414 !important;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace !important;
+}
+body:is(.champ-fx-arcade-hecarim, .champ-fx-final-boss):is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  border-radius: 4px !important;
+  box-shadow: 4px 4px 0 #090414, 0 0 16px color-mix(in srgb, var(--ct-primary, #ff2a85) 40%, transparent) !important;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace !important;
+}
+
+/* 7. Space Groove Gwen (70s Pop-Art Round Capsule + Stitch Inner Rim) */
+body.champ-fx-space-groove-gwen:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  background: linear-gradient(95deg, #f472b6, #06b6d4) !important;
+  border: 2px solid #facc15 !important;
+  border-radius: 999px !important;
+}
+body.champ-fx-space-groove-gwen:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  border-radius: 22px !important;
+  border: 2.5px solid #f472b6 !important;
+  outline: 1.5px dashed rgba(250, 204, 21, 0.55);
+  outline-offset: -5px;
+}
+
+/* 8. Jinx Arcane / Fractured & Inkshadow (Sharp Angular Graffiti / Sumi-e Cuts) */
+body:is(.champ-fx-jinx-glitch, .champ-fx-arcane-fractured, .champ-fx-inkshadow):is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  border-radius: 4px !important;
+  transform: skewX(-6deg);
+}
+body:is(.champ-fx-jinx-glitch, .champ-fx-arcane-fractured, .champ-fx-inkshadow):is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  border-radius: 6px !important;
+  border-left-width: 4px !important;
+}
+
+/* 9. Arcana Duo & Arcanist Zoe (Tarot / Celestial Serif Gold Trim) */
+body:is(.champ-fx-arcana-duo, .champ-fx-arcanist-zoe):is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  font-family: Georgia, "Times New Roman", serif !important;
+  border: 1.5px solid #facc15 !important;
+}
+body:is(.champ-fx-arcana-duo, .champ-fx-arcanist-zoe):is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  font-family: Georgia, "Times New Roman", serif !important;
+  border: 2px solid #f59e0b !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), inset 0 0 0 2.5px rgba(14, 17, 38, 0.9), inset 0 0 0 3.5px rgba(250, 204, 21, 0.55) !important;
+}
+
+/* 10. Rain Shepherd Milio & Spirit Blossom (Soft Cozy Rounded Bubbles) */
+body:is(.champ-fx-rain-shepherd-milio, .champ-fx-spirit-blossom, .champ-fx-blossom-springs):is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  border-radius: 18px !important;
 }
 </style>
 <script>

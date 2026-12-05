@@ -1088,6 +1088,7 @@ function getDefaultConfig() {
     appearance: {
       layoutMode: 'inline',
       obsChatTheme: 'auto',
+      obsChatAlign: 'left',
       nameFontSize: 13,
       msgFontSize: 13.5,
       maxNameLength: 16,
