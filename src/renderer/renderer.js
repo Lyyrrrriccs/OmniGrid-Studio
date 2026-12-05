@@ -21,6 +21,7 @@ const chkEnableTiktok = document.getElementById('chkEnableTiktok');
 // Section 4: Compact Chat Design & Appearance UI Controls
 const selLayoutMode = document.getElementById('selLayoutMode');
 const selObsChatTheme = document.getElementById('selObsChatTheme');
+const selObsChatAlign = document.getElementById('selObsChatAlign');
 const rngNameSize = document.getElementById('rngNameSize');
 const valNameSize = document.getElementById('valNameSize');
 const rngMsgSize = document.getElementById('rngMsgSize');
@@ -627,6 +628,7 @@ function getFormConfig() {
     appearance: {
       layoutMode: selLayoutMode?.value || 'inline',
       obsChatTheme: selObsChatTheme?.value || 'auto',
+      obsChatAlign: selObsChatAlign?.value || 'left',
       nameFontSize: parseFloat(rngNameSize?.value || '13'),
       msgFontSize: parseFloat(rngMsgSize?.value || '13.5'),
       maxNameLength: parseInt(rngMaxNameLen?.value || '16', 10),
@@ -675,6 +677,7 @@ function getFormConfig() {
 [
   selLayoutMode,
   selObsChatTheme,
+  selObsChatAlign,
   rngNameSize,
   rngMsgSize,
   rngMaxNameLen,
@@ -2065,6 +2068,7 @@ function applyConfigToForm(cfg) {
   const appCfg = cfg.appearance || {};
   if (selLayoutMode) selLayoutMode.value = appCfg.layoutMode || 'inline';
   if (selObsChatTheme) selObsChatTheme.value = appCfg.obsChatTheme || 'auto';
+  if (selObsChatAlign) selObsChatAlign.value = appCfg.obsChatAlign || 'left';
   if (rngNameSize) rngNameSize.value = appCfg.nameFontSize ?? 13;
   if (rngMsgSize) rngMsgSize.value = appCfg.msgFontSize ?? 13.5;
   if (rngMaxNameLen) rngMaxNameLen.value = appCfg.maxNameLength ?? 16;
@@ -10329,6 +10333,8 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
   const renderPreview = () => {
     const layoutMode = selLayoutMode?.value || 'inline';
     const obsTheme = previewMode === 'obs' ? (selObsChatTheme?.value || 'auto') : 'default';
+    const chatAlign = selObsChatAlign?.value || 'left';
+    const isPill = layoutMode === 'pill-bubbles' || obsTheme === 'pill-bubbles';
     const nameSize = parseFloat(rngNameSize?.value || '13');
     const msgSize = parseFloat(rngMsgSize?.value || '13.5');
     const maxNameLen = parseInt(rngMaxNameLen?.value || '16', 10);
@@ -10349,8 +10355,8 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
     stage.style.setProperty('--pv-name-size', `${nameSize}px`);
     stage.style.setProperty('--pv-msg-size', `${msgSize}px`);
     stage.style.setProperty('--pv-pad-v', `${msgPad}px`);
-    stage.style.setProperty('--pv-gap', layoutMode === 'bubbles' ? `${Math.max(3, msgPad)}px` : `${sepGap}px`);
-    stage.style.setProperty('--pv-sep-display', showSep ? '1px' : '0px');
+    stage.style.setProperty('--pv-gap', (layoutMode === 'bubbles' || isPill) ? `${Math.max(6, msgPad)}px` : `${sepGap}px`);
+    stage.style.setProperty('--pv-sep-display', (showSep && !isPill) ? '1px' : '0px');
     stage.style.setProperty('--pv-sep-color', toRgba(sepCol, sepOp));
     stage.style.setProperty('--pv-item-bg', toRgba(bgCol, bgOp));
 
@@ -10359,11 +10365,37 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
     stage.classList.toggle('pv-theme-valorant', obsTheme === 'valorant');
     stage.classList.toggle('pv-theme-tron', obsTheme === 'tron');
 
+    feed.style.display = 'flex';
+    feed.style.flexDirection = 'column';
+    feed.style.alignItems = chatAlign === 'right' ? 'flex-end' : (chatAlign === 'center' ? 'center' : 'flex-start');
     feed.innerHTML = '';
     const icons = { twitch: '🟣', youtube: '🔴', tiktok: '🎵' };
     sampleMessages.slice(-6).forEach((m) => {
       const row = document.createElement('div');
       row.className = `pv-msg ${m.platform}`;
+      const authorCol = colorMode === 'mono'
+        ? '#64748b'
+        : colorMode === 'platform'
+          ? (m.platform === 'twitch' ? '#9146ff' : m.platform === 'youtube' ? '#e11d48' : '#0891b2')
+          : m.color;
+      const displayName = maxNameLen > 0 && m.author.length > maxNameLen ? `${m.author.slice(0, maxNameLen)}…` : m.author;
+
+      if (isPill) {
+        row.style.cssText = `display:flex;flex-direction:column;align-items:${chatAlign === 'right' ? 'flex-end' : (chatAlign === 'center' ? 'center' : 'flex-start')};width:fit-content;max-width:94%;background:transparent;border:none;padding:0;margin-bottom:4px;`;
+        const pill = document.createElement('div');
+        pill.style.cssText = `position:relative;z-index:2;display:inline-flex;align-items:center;gap:4px;margin-bottom:-9px;${chatAlign === 'right' ? 'margin-right:10px;' : (chatAlign === 'center' ? '' : 'margin-left:10px;')}padding:2px 11px;border-radius:999px;background:${authorCol};color:#fff;font-weight:800;font-size:${nameSize}px;box-shadow:0 2px 8px rgba(0,0,0,0.3);`;
+        if (showIcons) pill.append(document.createTextNode(`${icons[m.platform] || '💬'} `));
+        pill.append(document.createTextNode(displayName));
+        const body = document.createElement('div');
+        body.style.cssText = `padding:12px 13px 7px 13px;border-radius:12px;background:#ffffff;color:#1e293b;font-size:${msgSize}px;font-weight:500;box-shadow:0 3px 12px rgba(0,0,0,0.25);text-align:${chatAlign};`;
+        body.textContent = m.text;
+        row.append(pill, body);
+        feed.appendChild(row);
+        return;
+      }
+
+      row.style.width = '100%';
+      row.style.textAlign = chatAlign;
       if (showTs) {
         const ts = document.createElement('span');
         ts.className = 'pv-time';
@@ -10391,7 +10423,6 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
       }
       const author = document.createElement('span');
       author.className = 'pv-author';
-      const displayName = maxNameLen > 0 && m.author.length > maxNameLen ? `${m.author.slice(0, maxNameLen)}…` : m.author;
       author.textContent = `${displayName}:`;
       author.style.color = colorMode === 'mono'
         ? '#e2e8f0'
@@ -10430,7 +10461,7 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
   });
 
   [
-    selLayoutMode, selObsChatTheme, rngNameSize, rngMsgSize, rngMaxNameLen, rngMsgPadding,
+    selLayoutMode, selObsChatTheme, selObsChatAlign, rngNameSize, rngMsgSize, rngMaxNameLen, rngMsgPadding,
     chkShowPlatIcons, chkShowTimestamps, selPlatStyle, selUserColorMode,
     chkShowSeparator, clrSeparator, rngSepOpacity, rngSepSpacing, clrChatBg, rngBgOpacity, rngObsBgOpacity
   ].forEach((el) => {
