@@ -1,0 +1,26 @@
+{
+  "id": "kindred-pandemonium",
+  "name": "Kindred — Pandemonium (Lamb & Wolf)",
+  "icon": "🐺",
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "description": "Pandemonium Duality HUD (#0C0616 / #FF1E6B / #A855F7 / #E2E8F0) featuring high-res Pandemonium Wolf UI crests on cards, alerts & minimap, neon crimson-violet spectral flames & Lamb's stillness accents.",
+  "championMatch": ["kindred"],
+  "characterArt": "kindred-pandemonium-wolf.png",
+  "skinArt": {
+    "championId": "Kindred",
+    "skinQuery": "Pandemonium",
+    "skinNum": 45
+  },
+  "colors": {
+    "primary": "#ff1e6b",
+    "secondary": "#a855f7",
+    "tertiary": "#e2e8f0",
+    "bgStart": "rgba(12, 6, 22, 0.97)",
+    "bgEnd": "rgba(24, 6, 18, 0.97)",
+    "text": "#fdf2f8",
+    "muted": "#f5d0fe"
+  },
+  "effect": "pandemonium-kindred",
+  "mapCoverBadge": "PANDEMONIUM // WOLF HUNTS 🐺"
+}

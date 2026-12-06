@@ -58,6 +58,10 @@ const KNOWN_PACK_ASSETS = {
   'akali-kda-firestarter-ignition': {
     characterArt: 'akali-ignition-art.png',
     skinArt: { championId: 'Akali', skinQuery: 'Firestarter Ignition', localAsset: 'akali-kda-firestarter-ignition.jpg' }
+  },
+  'kindred-pandemonium': {
+    characterArt: 'kindred-pandemonium-wolf.png',
+    skinArt: { championId: 'Kindred', skinQuery: 'Pandemonium', skinNum: 45 }
   }
 };
 
@@ -68,7 +72,7 @@ function sanitizePack(raw = {}) {
   if (!id || !name) return null;
   const known = KNOWN_PACK_ASSETS[id] || null;
   const c = raw.colors && typeof raw.colors === 'object' ? raw.colors : {};
-  const allowedEffects = ['none', 'christmas-snow', 'winterblessed-senna', 'heartsteel-kayn', 'battle-academia-ezreal', 'storm-dragon-leesin', 'jinx-glitch', 'kda-firestarter', 'kda-all-out', 'risen-legend', 'inkshadow', 'dark-cosmic', 'black-rose', 'ravenborn', 'elementalist', 'high-noon', 'arcane-prestige', 'prestige-cosmic', 'god-king', 'radiant-cloud', 'soul-fighter', 'blossom-springs', 'zaun-lab', 'crime-city', 'prestige-rose', 'dj-sona', 'arcane-fractured', 'eve-firestarter', 'ahri-firestarter', 'unbound-thresh', 'revenant-reign', 'final-boss', 'creator-viktor', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'rain-shepherd-milio', 'spirit-blossom', 'nightbringer', 'project-cyber', 'ruined-mist', 'neon-pulse', 'hextech'];
+  const allowedEffects = ['none', 'christmas-snow', 'winterblessed-senna', 'heartsteel-kayn', 'battle-academia-ezreal', 'storm-dragon-leesin', 'pool-party-gangplank', 'pandemonium-kindred', 'coven-mel', 'jinx-glitch', 'kda-firestarter', 'kda-all-out', 'risen-legend', 'inkshadow', 'dark-cosmic', 'black-rose', 'ravenborn', 'elementalist', 'high-noon', 'arcane-prestige', 'prestige-cosmic', 'god-king', 'radiant-cloud', 'soul-fighter', 'blossom-springs', 'zaun-lab', 'crime-city', 'prestige-rose', 'dj-sona', 'arcane-fractured', 'eve-firestarter', 'ahri-firestarter', 'unbound-thresh', 'revenant-reign', 'final-boss', 'creator-viktor', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'rain-shepherd-milio', 'spirit-blossom', 'nightbringer', 'project-cyber', 'ruined-mist', 'neon-pulse', 'hextech'];
   const eff = allowedEffects.includes(String(raw.effect || '')) ? String(raw.effect) : 'none';
   const rawCharArt = String(raw.characterArt || known?.characterArt || '');
   const rawSkin = raw.skinArt && typeof raw.skinArt === 'object' ? raw.skinArt : (known?.skinArt || null);

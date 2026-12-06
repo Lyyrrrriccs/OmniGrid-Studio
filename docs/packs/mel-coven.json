@@ -1,0 +1,25 @@
+{
+  "id": "mel-coven",
+  "name": "Mel — Coven (Old Gods Eclipse)",
+  "icon": "🥀",
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "description": "Dark Occult Coven HUD (#0E0614 / #C026D3 / #D4AF37 / #F43F5E) with regal plum-velvet frames, antique burnished gold filigree, blood-thorn crimson glow, 60fps occult eclipse runes & Coven ritual stinger.",
+  "championMatch": ["mel"],
+  "skinArt": {
+    "championId": "Mel",
+    "skinQuery": "Coven",
+    "skinNum": 12
+  },
+  "colors": {
+    "primary": "#c026d3",
+    "secondary": "#d4af37",
+    "tertiary": "#f43f5e",
+    "bgStart": "rgba(14, 6, 20, 0.97)",
+    "bgEnd": "rgba(22, 8, 18, 0.97)",
+    "text": "#fdf4ff",
+    "muted": "#e9d5ff"
+  },
+  "effect": "coven-mel",
+  "mapCoverBadge": "COVEN // OLD GODS AWAKEN 🥀"
+}

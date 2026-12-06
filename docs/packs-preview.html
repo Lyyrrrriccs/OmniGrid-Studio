@@ -993,6 +993,44 @@
       box-shadow: 0 12px 32px rgba(0,0,0,0.8), 0 0 28px rgba(56,189,248,0.5), inset 0 0 0 2px #070c1a, inset 0 0 0 3.5px rgba(245,158,11,0.8) !important;
     }
     #stage.champ-fx-storm-dragon-leesin .pv-ab-svg { filter: drop-shadow(0 0 12px rgba(56,189,248,0.88)) drop-shadow(0 0 7px rgba(129,140,248,0.72)) drop-shadow(0 0 6px rgba(245,158,11,0.65)); }
+    #stage.champ-fx-pool-party-gangplank :is(.gs-card, .lb-bar, .sp-card, .goal-wrap, .msg-row) {
+      background: radial-gradient(circle at 14% 18%, rgba(6,182,212,0.24), transparent 46%), radial-gradient(circle at 86% 82%, rgba(249,115,22,0.20), transparent 46%), linear-gradient(145deg, rgba(6,26,38,0.96), rgba(22,16,12,0.97)) !important;
+      border: 2px solid #06b6d4 !important;
+      border-radius: 10px !important;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.72), 0 0 24px rgba(6,182,212,0.34), inset 0 0 0 2px rgba(6,26,38,0.92), inset 0 0 0 3.5px rgba(249,115,22,0.6) !important;
+    }
+    #stage.champ-fx-pool-party-gangplank .map-cover { border: 2.5px solid #06b6d4 !important; border-radius: 10px !important; box-shadow: 0 0 16px rgba(6,182,212,0.48), inset 0 0 0 1.5px rgba(250,204,21,0.7) !important; }
+    #stage.champ-fx-pool-party-gangplank .alert-card { border: 2px solid #06b6d4 !important; box-shadow: 0 12px 32px rgba(0,0,0,0.78), 0 0 28px rgba(6,182,212,0.5), inset 0 0 0 2px #061a26, inset 0 0 0 3.5px rgba(249,115,22,0.82) !important; }
+    #stage.champ-fx-pool-party-gangplank .pv-ab-svg { filter: drop-shadow(0 0 12px rgba(6,182,212,0.85)) drop-shadow(0 0 7px rgba(249,115,22,0.7)); }
+
+    @keyframes pvWolfFloat { 0%, 100% { transform: translateY(0px) rotate(-2deg); filter: drop-shadow(0 0 12px rgba(255,30,107,0.85)) drop-shadow(0 0 22px rgba(168,85,247,0.65)); } 50% { transform: translateY(-4px) rotate(2deg); filter: drop-shadow(0 0 18px rgba(255,30,107,0.98)) drop-shadow(0 0 28px rgba(168,85,247,0.85)); } }
+    #stage.champ-fx-pandemonium-kindred :is(.gs-card, .lb-bar, .sp-card, .goal-wrap, .msg-row) {
+      position: relative;
+      overflow: visible !important;
+      background: radial-gradient(circle at 14% 18%, rgba(255,30,107,0.22), transparent 46%), radial-gradient(circle at 86% 82%, rgba(168,85,247,0.24), transparent 48%), linear-gradient(145deg, rgba(12,6,22,0.97), rgba(24,6,18,0.98)) !important;
+      border: 2px solid #ff1e6b !important;
+      border-radius: 10px !important;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.82), 0 0 26px rgba(255,30,107,0.36), inset 0 0 0 2px rgba(12,6,22,0.92), inset 0 0 0 3.5px rgba(168,85,247,0.62) !important;
+    }
+    #stage.champ-fx-pandemonium-kindred :is(.gs-card, .lb-bar, .sp-card, .goal-wrap)::after {
+      content: ""; position: absolute; top: -24px; right: -14px; width: 68px; height: 68px;
+      background: url("./assets/kindred-pandemonium-wolf.png") no-repeat center / contain; pointer-events: none; z-index: 16; animation: pvWolfFloat 3.4s ease-in-out infinite;
+    }
+    #stage.champ-fx-pandemonium-kindred .map-cover { position: relative; overflow: visible !important; border: 2.5px solid #ff1e6b !important; border-radius: 8px !important; box-shadow: 0 0 18px rgba(255,30,107,0.5), inset 0 0 0 1.5px rgba(168,85,247,0.72) !important; }
+    #stage.champ-fx-pandemonium-kindred .map-cover::after { content: ""; position: absolute; top: -32px; right: -16px; width: 92px; height: 92px; background: url("./assets/kindred-pandemonium-wolf.png") no-repeat center / contain; pointer-events: none; z-index: 16; animation: pvWolfFloat 3.2s ease-in-out infinite; }
+    #stage.champ-fx-pandemonium-kindred .alert-card { position: relative; overflow: visible !important; border: 2px solid #ff1e6b !important; box-shadow: 0 12px 32px rgba(0,0,0,0.84), 0 0 30px rgba(255,30,107,0.54), inset 0 0 0 2px #0c0616, inset 0 0 0 3.5px rgba(168,85,247,0.82) !important; }
+    #stage.champ-fx-pandemonium-kindred .alert-card::after { content: ""; position: absolute; top: -22px; right: -16px; width: 66px; height: 66px; background: url("./assets/kindred-pandemonium-wolf.png") no-repeat center / contain; pointer-events: none; z-index: 16; animation: pvWolfFloat 3s ease-in-out infinite; }
+    #stage.champ-fx-pandemonium-kindred .pv-ab-svg { filter: drop-shadow(0 0 14px rgba(255,30,107,0.9)) drop-shadow(0 0 8px rgba(168,85,247,0.76)); }
+
+    #stage.champ-fx-coven-mel :is(.gs-card, .lb-bar, .sp-card, .goal-wrap, .msg-row) {
+      background: radial-gradient(circle at 14% 18%, rgba(192,38,211,0.22), transparent 46%), radial-gradient(circle at 86% 82%, rgba(244,63,94,0.18), transparent 46%), linear-gradient(145deg, rgba(14,6,20,0.97), rgba(22,8,18,0.98)) !important;
+      border: 2px solid #d4af37 !important;
+      border-radius: 8px !important;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.84), 0 0 26px rgba(192,38,211,0.34), inset 0 0 0 2px rgba(14,6,20,0.92), inset 0 0 0 3.5px rgba(192,38,211,0.56) !important;
+    }
+    #stage.champ-fx-coven-mel .map-cover { border: 2.5px solid #d4af37 !important; border-radius: 6px !important; box-shadow: 0 0 18px rgba(192,38,211,0.48), inset 0 0 0 1.5px rgba(244,63,94,0.65) !important; }
+    #stage.champ-fx-coven-mel .alert-card { border: 2px solid #d4af37 !important; box-shadow: 0 12px 32px rgba(0,0,0,0.84), 0 0 28px rgba(192,38,211,0.52), inset 0 0 0 2px #0e0614, inset 0 0 0 3.5px rgba(244,63,94,0.78) !important; }
+    #stage.champ-fx-coven-mel .pv-ab-svg { filter: drop-shadow(0 0 12px rgba(192,38,211,0.85)) drop-shadow(0 0 7px rgba(212,175,55,0.72)); }
     @keyframes pvZoeSpin { from { transform: translateY(-50%) rotate(0deg); } to { transform: translateY(-50%) rotate(360deg); } }
     #stage.champ-fx-arcanist-zoe :is(.gs-card, .lb-bar, .sp-card, .goal-wrap, .msg-row) {
       background: radial-gradient(circle at 12% 14%, rgba(139,92,246,0.22), transparent 46%), radial-gradient(circle at 88% 86%, rgba(250,204,21,0.16), transparent 46%), linear-gradient(155deg, rgba(14,17,38,0.97), rgba(30,27,75,0.98)) !important;
@@ -1460,6 +1498,9 @@
       { id: 'kayn-heartsteel', name: 'Kayn — HEARTSTEEL (Shadow / Rhaast + Live EQ)', icon: '🎸', effect: 'heartsteel-kayn', description: 'Dynamic 3-Form Rockstar HUD (#090B16 / #00F0FF / #FF1E56 / #FACC15) that morphs live in-game between Base Dual-Stage, Shadow Assassin (Cyan) & Rhaast (Crimson) — with live music-coupled 18-band Equalizer bars.', colors: { primary: '#00f0ff', secondary: '#ff1e56', tertiary: '#facc15', bgStart: 'rgba(9, 11, 22, 0.97)', bgEnd: 'rgba(22, 9, 20, 0.98)', text: '#f8fafc' }, mapCoverBadge: 'HEARTSTEEL // SHADOW × RHAAST 🎸' },
       { id: 'ezreal-battle-academia', name: 'Ezreal — Battle Academia (Anime Cel-Shading)', icon: '⚡', effect: 'battle-academia-ezreal', description: 'Anime Cel-Shaded Shonen HUD (#0A0E1E / #00E5FF / #F43F5E / #FACC15) with bold dark ink offset shadows, Durandal Academy golden crest, Cyan-Blitz lightning arcs, speed-line ribbons & 60fps Trueshot sparks.', colors: { primary: '#00e5ff', secondary: '#f43f5e', tertiary: '#facc15', bgStart: 'rgba(10, 14, 30, 0.96)', bgEnd: 'rgba(22, 12, 34, 0.97)', text: '#f8fafc' }, mapCoverBadge: 'DURANDAL ACADEMY // TRUESHOT ⚡' },
       { id: 'leesin-storm-dragon', name: 'Lee Sin — Storm Dragon (Tempest Lightning)', icon: '🐉', effect: 'storm-dragon-leesin', description: 'Legendary Storm Dragon Tempest HUD (#070C1A / #38BDF8 / #818CF8 / #F59E0B) with electric dragon-gold rims, Ao Shin storm crest, 60fps crackling fractal blue-gold lightning arcs & rising tempest sparks.', colors: { primary: '#38bdf8', secondary: '#818cf8', tertiary: '#f59e0b', bgStart: 'rgba(7, 12, 26, 0.97)', bgEnd: 'rgba(18, 16, 40, 0.97)', text: '#f0f9ff' }, mapCoverBadge: 'STORM DRAGON // TEMPEST STRIKE 🐉' },
+      { id: 'gangplank-pool-party', name: 'Gangplank — Pool Party (Tiki Grill & Surf)', icon: '🍍', effect: 'pool-party-gangplank', description: 'Tropical Pool Party HUD (#061A26 / #06B6D4 / #F97316 / #FACC15) with sunlit lagoon turquoise borders, Tiki BBQ sunset highlights, 60fps water-caustic wave rims & tropical bubbles.', colors: { primary: '#06b6d4', secondary: '#f97316', tertiary: '#facc15', bgStart: 'rgba(6, 26, 38, 0.96)', bgEnd: 'rgba(22, 16, 12, 0.96)', text: '#f0fdfa' }, mapCoverBadge: 'POOL PARTY // BARREL BBQ! 🍍' },
+      { id: 'kindred-pandemonium', name: 'Kindred — Pandemonium (Lamb & Wolf)', icon: '🐺', effect: 'pandemonium-kindred', description: 'Pandemonium Duality HUD (#0C0616 / #FF1E6B / #A855F7 / #E2E8F0) with high-res Pandemonium Wolf UI crests on cards, alerts & minimap, neon crimson-violet spectral flames & Wolf Lunge stinger.', colors: { primary: '#ff1e6b', secondary: '#a855f7', tertiary: '#e2e8f0', bgStart: 'rgba(12, 6, 22, 0.97)', bgEnd: 'rgba(24, 6, 18, 0.97)', text: '#fdf2f8' }, mapCoverBadge: 'PANDEMONIUM // WOLF HUNTS 🐺' },
+      { id: 'mel-coven', name: 'Mel — Coven (Old Gods Eclipse)', icon: '🥀', effect: 'coven-mel', description: 'Dark Occult Coven HUD (#0E0614 / #C026D3 / #D4AF37 / #F43F5E) with regal plum-velvet frames, antique ritual gold filigree, blood-thorn crimson glow & 60fps occult eclipse runes.', colors: { primary: '#c026d3', secondary: '#d4af37', tertiary: '#f43f5e', bgStart: 'rgba(14, 6, 20, 0.97)', bgEnd: 'rgba(22, 8, 18, 0.97)', text: '#fdf4ff' }, mapCoverBadge: 'COVEN // OLD GODS AWAKEN 🥀' },
       { id: 'senna-winterblessed', name: 'Senna — Winterblessed (Polaris Aurora)', icon: '❄️', effect: 'winterblessed-senna', description: 'Legendary Polaris Aurora & Stained-Glass Cathedral HUD (#080E1C / #38BDF8 / #F59E0B / #C084FC / #2DD4BF) with flowing Northern Lights ribbon edges, 8-point Polaris star crest, gilded frost-crystal borders, 3px frosted minimap & Polaris Blessing alerts.', colors: { primary: '#38bdf8', secondary: '#f59e0b', tertiary: '#c084fc', bgStart: 'rgba(8, 14, 28, 0.96)', bgEnd: 'rgba(18, 12, 34, 0.97)', text: '#f0f9ff' }, mapCoverBadge: 'WINTERBLESSED // POLARIS LIGHT ❄️' },
       { id: 'milio-rain-shepherd', name: 'Milio — Rain Shepherd (Cozy Pond)', icon: '🐸', effect: 'rain-shepherd-milio', description: 'Cozy Ghibli-inspired Rainforest Pond HUD (#0C1615 / #2DD4BF / #10B981 / #FACC15 / #7DD3FC) with lily pad & raindrops top-left, Fuemigo rainhat lantern & water ripples bottom-right, 3px raindrop minimap with lantern marker, Fuemigo alerts & 60fps Cozy Healing Wave transition.', colors: { primary: '#2dd4bf', secondary: '#facc15', tertiary: '#7dd3fc', bgStart: 'rgba(12, 22, 21, 0.97)', bgEnd: 'rgba(22, 38, 36, 0.98)', text: '#f0fdfa' }, mapCoverBadge: 'RAIN SHEPHERD // COZY CAMPFIRE 🐸' },
       { id: 'zoe-arcanist', name: 'Zoe — Arcanist (Celestial Spellbook)', icon: '✨', effect: 'arcanist-zoe', description: 'Celestial Spellbook & Astrolabe HUD (#0E1126 / #8B5CF6 / #FACC15 / #E0F2FE / #1E1B4B) with offset Arcane Portal Rings (R) top-left & bottom-right, Golden Key & Spellbook emblem, 3px moon/star minimap, rotating E-Rune alerts & 60fps Portal + Paddle Star transition.', colors: { primary: '#facc15', secondary: '#8b5cf6', tertiary: '#e0f2fe', bgStart: 'rgba(14, 17, 38, 0.97)', bgEnd: 'rgba(30, 27, 75, 0.98)', text: '#e0f2fe' }, mapCoverBadge: 'ARCANIST // PADDLE STAR ✨' },
@@ -1518,7 +1559,7 @@
       'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose',
       'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige',
       'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter',
-      'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-true-damage-ekko', 'champ-fx-bewitching-mf', 'champ-fx-arcana-duo', 'champ-fx-arcanist-zoe', 'champ-fx-rain-shepherd-milio', 'champ-fx-winterblessed-senna', 'champ-fx-heartsteel-kayn', 'champ-fx-battle-academia-ezreal', 'champ-fx-storm-dragon-leesin', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist'
+      'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-true-damage-ekko', 'champ-fx-bewitching-mf', 'champ-fx-arcana-duo', 'champ-fx-arcanist-zoe', 'champ-fx-rain-shepherd-milio', 'champ-fx-winterblessed-senna', 'champ-fx-heartsteel-kayn', 'champ-fx-battle-academia-ezreal', 'champ-fx-storm-dragon-leesin', 'champ-fx-pool-party-gangplank', 'champ-fx-pandemonium-kindred', 'champ-fx-coven-mel', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist'
     ];
 
     const SKIN_ART_MAP = {
@@ -1557,6 +1598,9 @@
       'kayn-heartsteel': { championId: 'Kayn', skinQuery: 'HEARTSTEEL', skinNum: 20 },
       'ezreal-battle-academia': { championId: 'Ezreal', skinQuery: 'Battle Academia', skinNum: 21 },
       'leesin-storm-dragon': { championId: 'LeeSin', skinQuery: 'Storm Dragon', skinNum: 31 },
+      'gangplank-pool-party': { championId: 'Gangplank', skinQuery: 'Pool Party', skinNum: 14 },
+      'kindred-pandemonium': { championId: 'Kindred', skinQuery: 'Pandemonium', skinNum: 45 },
+      'mel-coven': { championId: 'Mel', skinQuery: 'Coven', skinNum: 12 },
       'senna-winterblessed': { championId: 'Senna', skinQuery: 'Winterblessed', skinNum: 56 },
       'milio-rain-shepherd': { championId: 'Milio', skinQuery: 'Rain Shepherd', skinNum: 11 },
       'viego-ruined': { championId: 'Viego', skinQuery: 'Revenant Reign', directUrl: './assets/viego-revenant-reign.jpg' },
@@ -1583,7 +1627,7 @@
       'nightbringer': 'embers', 'god-king': 'embers', 'risen-legend': 'streaks', 'kda-all-out': 'stars',
       'dark-cosmic': 'orbit', 'prestige-cosmic': 'orbit', 'black-rose': 'petals', 'spirit-blossom': 'petals',
       'blossom-springs': 'bubbles', 'ravenborn': 'feathers', 'inkshadow': 'ink', 'elementalist': 'orbs',
-      'radiant-cloud': 'orbs', 'arcane-prestige': 'diamonds', 'project-cyber': 'cyber', 'ruined-mist': 'mist', 'revenant-reign': 'mist', 'final-boss': 'cyber', 'creator-viktor': 'sparks', 'withered-rose-zeri': 'sparks', 'forecast-janna': 'streaks', 'arcade-hecarim': 'cyber', 'space-groove-gwen': 'stars', 'true-damage-ekko': 'eq', 'bewitching-mf': 'embers', 'arcana-duo': 'feathers', 'arcanist-zoe': 'stars', 'rain-shepherd-milio': 'bubbles', 'winterblessed-senna': 'stars', 'heartsteel-kayn': 'eq', 'battle-academia-ezreal': 'sparks', 'storm-dragon-leesin': 'sparks', 'zaun-lab': 'bubbles', 'crime-city': 'cards', 'prestige-rose': 'petals', 'dj-sona': 'eq', 'arcane-fractured': 'shards', 'eve-firestarter': 'embers', 'ahri-firestarter': 'shards', 'unbound-thresh': 'mist'
+      'radiant-cloud': 'orbs', 'arcane-prestige': 'diamonds', 'project-cyber': 'cyber', 'ruined-mist': 'mist', 'revenant-reign': 'mist', 'final-boss': 'cyber', 'creator-viktor': 'sparks', 'withered-rose-zeri': 'sparks', 'forecast-janna': 'streaks', 'arcade-hecarim': 'cyber', 'space-groove-gwen': 'stars', 'true-damage-ekko': 'eq', 'bewitching-mf': 'embers', 'arcana-duo': 'feathers', 'arcanist-zoe': 'stars', 'rain-shepherd-milio': 'bubbles', 'winterblessed-senna': 'stars', 'heartsteel-kayn': 'eq', 'battle-academia-ezreal': 'sparks', 'storm-dragon-leesin': 'sparks', 'pool-party-gangplank': 'bubbles', 'pandemonium-kindred': 'embers', 'coven-mel': 'stars', 'zaun-lab': 'bubbles', 'crime-city': 'cards', 'prestige-rose': 'petals', 'dj-sona': 'eq', 'arcane-fractured': 'shards', 'eve-firestarter': 'embers', 'ahri-firestarter': 'shards', 'unbound-thresh': 'mist'
     };
     const csParticles = Array.from({ length: 44 }, () => ({
       x: Math.random() * 960, y: Math.random() * 540, r: 1.4 + Math.random() * 2.8,
@@ -1809,7 +1853,7 @@
       });
       syncPvViktorLightning(pack.effect === 'creator-viktor');
       syncPvAkaliEdgeFx(pack.effect === 'kda-firestarter');
-      const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'rain-shepherd-milio', 'winterblessed-senna', 'heartsteel-kayn', 'battle-academia-ezreal', 'storm-dragon-leesin', 'inkshadow', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+      const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'rain-shepherd-milio', 'winterblessed-senna', 'heartsteel-kayn', 'battle-academia-ezreal', 'storm-dragon-leesin', 'pool-party-gangplank', 'pandemonium-kindred', 'coven-mel', 'inkshadow', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
       syncPvSigEdgeFx(sigFx.includes(pack.effect) ? pack.effect : '');
     }
 
