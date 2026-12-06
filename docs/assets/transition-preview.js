@@ -8,6 +8,8 @@
   akaliSkateImg.src = './assets/akali-ignition-art.png';
   const kindredWolfImg = new Image();
   kindredWolfImg.src = './assets/kindred-pandemonium-wolf.png';
+  const sennaUltImg = new Image();
+  sennaUltImg.src = './assets/senna-winterblessed-splash.jpg';
 
   function ensureModal() {
     if (modalEl) return modalEl;
@@ -148,7 +150,7 @@
     switchTimer = setTimeout(() => {
       sceneA.style.opacity = showBNext ? '0' : '1';
       sceneB.style.opacity = showBNext ? '1' : '0';
-    }, 820);
+    }, String(pack.effect || '') === 'winterblessed-senna' ? 1280 : 820);
 
     canvas.width = 1280;
     canvas.height = 720;
@@ -438,6 +440,70 @@
       drawPolarisStar(sx, sy, r * (0.42 + chargeP * 0.28), rot * 0.5, '#fef08a', alpha);
     }
 
+    function drawAnimatedWinterblessedSenna(sx, sy, scale, elapsed, aimAngle, chargeP, firePulse, alpha) {
+      if (alpha <= 0.01) return;
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(sx, sy); ctx.scale(scale, scale);
+      const t = elapsed * (0.016 + chargeP * 0.012 + firePulse * 0.022);
+      // Cloak
+      ctx.save();
+      const cloakG = ctx.createLinearGradient(-220, -140, 40, 260);
+      cloakG.addColorStop(0, '#0f172a'); cloakG.addColorStop(0.45, '#3b0764'); cloakG.addColorStop(0.85, '#1e1b4b'); cloakG.addColorStop(1, '#0c4a6e');
+      ctx.fillStyle = cloakG; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-26, -155);
+      ctx.bezierCurveTo(-140 - firePulse * 55, -135 + Math.sin(t) * 18, -235 - firePulse * 75, -20 + Math.cos(t * 1.1) * 26, -275 - firePulse * 85, 195 + Math.sin(t * 1.3) * 24);
+      ctx.quadraticCurveTo(-155 - firePulse * 40, 245 + Math.cos(t * 0.9) * 16, -42, 225); ctx.lineTo(18, -125); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // Legs
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(-36, 48); ctx.lineTo(-96, 245); ctx.lineTo(-48, 250); ctx.lineTo(-4, 58); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath(); ctx.moveTo(4, 52); ctx.lineTo(54, 248); ctx.lineTo(104, 244); ctx.lineTo(42, 42); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Torso
+      ctx.save(); ctx.rotate(-0.08 - firePulse * 0.14);
+      const tunicG = ctx.createLinearGradient(-45, -145, 55, 70);
+      tunicG.addColorStop(0, '#1e1b4b'); tunicG.addColorStop(0.45, '#701a75'); tunicG.addColorStop(1, '#0f172a');
+      ctx.fillStyle = tunicG; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-42, -132); ctx.lineTo(44, -126); ctx.lineTo(34, 48); ctx.lineTo(-34, 52); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.ellipse(2, -132, 54, 22, -0.08, 0, Math.PI * 2); ctx.fill();
+      drawPolarisStar(36, -124, 18 + chargeP * 6, elapsed * 0.002, '#fde68a', 0.95);
+      // 6 animated braids
+      for (let b = 0; b < 6; b++) {
+        const bY = -182 + b * 10, bLen = 140 + (b % 3) * 42 + firePulse * 35;
+        ctx.strokeStyle = b % 2 === 0 ? '#1e293b' : '#312e81'; ctx.lineWidth = 11 - b * 0.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-14, bY);
+        for (let seg = 1; seg <= 6; seg++) {
+          const frac = seg / 6;
+          ctx.lineTo(-14 - frac * bLen, bY + frac * (32 + b * 8) + Math.sin(frac * 4.5 - t * 1.15 + b * 0.9) * (14 + firePulse * 14) * frac);
+        }
+        ctx.stroke();
+      }
+      // Head & glowing eye
+      ctx.save(); ctx.translate(8, -186);
+      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-6, -12, 38, Math.PI * 0.85, Math.PI * 2.05); ctx.stroke();
+      const skinG = ctx.createLinearGradient(-18, -28, 32, 22);
+      skinG.addColorStop(0, '#3b2016'); skinG.addColorStop(0.6, '#5c3324'); skinG.addColorStop(1, '#7dd3fc');
+      ctx.fillStyle = skinG; ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-4, -8, 28, Math.PI * 0.72, Math.PI * 1.92); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.ellipse(16, -4, 6.5, 3.2, -0.08, 0, Math.PI * 2); ctx.fill();
+      drawPolarisStar(17, -4, 12 + chargeP * 10 + firePulse * 8, elapsed * 0.004, '#38bdf8', 0.95);
+      ctx.restore();
+      // Articulated Relic Cannon
+      ctx.save(); ctx.translate(14, -92); ctx.rotate(aimAngle);
+      const gunG = ctx.createLinearGradient(-130, -48, 220, 48);
+      gunG.addColorStop(0, '#0f172a'); gunG.addColorStop(0.5, '#1e293b'); gunG.addColorStop(1, '#0c4a6e');
+      ctx.fillStyle = gunG; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-145, -24); ctx.lineTo(195, -42); ctx.lineTo(248, -56); ctx.lineTo(212, -16); ctx.lineTo(212, 16); ctx.lineTo(248, 56); ctx.lineTo(195, 42); ctx.lineTo(-145, 24); ctx.lineTo(-165, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      const chanG = ctx.createLinearGradient(-110, 0, 210, 0);
+      chanG.addColorStop(0, '#c084fc'); chanG.addColorStop(0.45, '#38bdf8'); chanG.addColorStop(0.85, '#fde68a'); chanG.addColorStop(1, '#ffffff');
+      ctx.fillStyle = chanG; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 20;
+      ctx.beginPath(); ctx.roundRect(-115, -11, 310, 22, 10); ctx.fill(); ctx.shadowBlur = 0;
+      const crysPulse = 1 + chargeP * 0.55 + firePulse * 0.9;
+      ctx.save(); ctx.translate(226, 0); ctx.scale(crysPulse, crysPulse); ctx.fillStyle = firePulse > 0.1 ? '#ffffff' : '#38bdf8'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 24;
+      ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(12, 0); ctx.lineTo(0, 24); ctx.lineTo(-12, 0); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.restore(); ctx.restore(); ctx.restore();
+    }
+
     function drawFourPointStar(x, y, r, rot, col, alpha) {
       ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot);
       ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 18;
@@ -649,139 +715,97 @@
           ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         }
       } else if (fx === 'winterblessed-senna') {
-        const muzzleX = W * 0.085;
-        const chargeP = Math.max(0, Math.min(1, elapsed / 400));
-        const fireP = Math.max(0, Math.min(1, (elapsed - 400) / 380));
-        const fadeOut = elapsed > 1340 ? Math.max(0, 1 - (elapsed - 1340) / 820) : 1;
-        let veilAlpha = 0;
-        if (elapsed < 400) veilAlpha = chargeP * 0.42;
-        else if (elapsed < 760) veilAlpha = 0.42 + ((elapsed - 400) / 360) * 0.58;
-        else if (elapsed < 1040) veilAlpha = 1.0;
-        else veilAlpha = Math.max(0, 1 - (elapsed - 1040) / 860);
-        if (veilAlpha > 0.005) {
-          const bgG = ctx.createLinearGradient(0, 0, W, H);
-          bgG.addColorStop(0, 'rgba(4,12,30,' + veilAlpha.toFixed(3) + ')');
-          bgG.addColorStop(0.35, 'rgba(9,28,52,' + veilAlpha.toFixed(3) + ')');
-          bgG.addColorStop(0.68, 'rgba(26,16,56,' + veilAlpha.toFixed(3) + ')');
-          bgG.addColorStop(1, 'rgba(4,14,34,' + veilAlpha.toFixed(3) + ')');
-          ctx.fillStyle = bgG; ctx.fillRect(0, 0, W, H);
+        const introP = Math.max(0, Math.min(1, elapsed / 320));
+        const aimP = Math.max(0, Math.min(1, (elapsed - 160) / 560));
+        const chargeP = Math.max(0, Math.min(1, (elapsed - 280) / 680));
+        const fireP = Math.max(0, Math.min(1, (elapsed - 960) / 340));
+        const outroP = elapsed > 1760 ? Math.max(0, Math.min(1, (elapsed - 1760) / 820)) : 0;
+        const sceneAlpha = elapsed < 260 ? introP : (1 - outroP);
+        let recoilX = 0, barrelKick = 0, firePulse = 0, shakeX = 0, shakeY = 0;
+        if (elapsed >= 960) {
+          const fAge = Math.min(1, (elapsed - 960) / 760); const decay = Math.pow(1 - fAge, 2.0);
+          firePulse = decay; recoilX = -40 * Math.sin(Math.min(1, fAge * 4.2) * Math.PI * 0.5) * decay;
+          barrelKick = -0.11 * Math.sin(Math.min(1, fAge * 4.8) * Math.PI * 0.5) * decay;
+          shakeX = Math.sin(elapsed * 0.18) * 10 * decay; shakeY = Math.cos(elapsed * 0.24) * 7 * decay;
         }
-        if (elapsed < 560) {
-          const teleAlpha = elapsed < 360 ? chargeP * 0.85 : Math.max(0, 1 - (elapsed - 360) / 200) * 0.85;
-          const teleLen = W * Math.min(1, chargeP * 1.25);
-          const halfH = H * 0.165;
-          ctx.save(); ctx.globalAlpha = teleAlpha;
-          const tG = ctx.createLinearGradient(muzzleX, cy, muzzleX + teleLen, cy);
-          tG.addColorStop(0, 'rgba(253,230,138,0.28)'); tG.addColorStop(0.5, 'rgba(56,189,248,0.18)'); tG.addColorStop(1, 'rgba(45,212,191,0)');
-          ctx.fillStyle = tG; ctx.fillRect(muzzleX, cy - halfH, teleLen, halfH * 2);
-          ctx.strokeStyle = '#fde68a'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(muzzleX, cy - halfH); ctx.lineTo(muzzleX + teleLen, cy - halfH); ctx.moveTo(muzzleX, cy + halfH); ctx.lineTo(muzzleX + teleLen, cy + halfH); ctx.stroke();
-          ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.setLineDash([14, 10]); ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.moveTo(muzzleX, cy); ctx.lineTo(muzzleX + teleLen, cy); ctx.stroke(); ctx.setLineDash([]);
+        const stepSlide = 1 - Math.pow(1 - Math.min(1, elapsed / 380), 3);
+        const sennaX = -110 + stepSlide * (W * 0.24 + 110) + recoilX - outroP * 100;
+        const sennaY = H * 0.62;
+        const sennaScale = Math.min(W / 1920, H / 1080) * 1.18;
+        const aimAngle = (1 - (1 - Math.pow(1 - aimP, 3))) * 0.34 + barrelKick + outroP * 0.18;
+        const muzzleX = sennaX + (14 + Math.cos(aimAngle) * 238) * sennaScale;
+        const muzzleY = sennaY + (-92 + Math.sin(aimAngle) * 238) * sennaScale;
+        ctx.save(); ctx.translate(shakeX, shakeY);
+        if (sceneAlpha > 0.005) {
+          ctx.save(); ctx.globalAlpha = sceneAlpha;
+          const skyG = ctx.createLinearGradient(0, 0, 0, H);
+          skyG.addColorStop(0, '#030816'); skyG.addColorStop(0.45, '#0b1936'); skyG.addColorStop(0.82, '#1a1138'); skyG.addColorStop(1, '#061124');
+          ctx.fillStyle = skyG; ctx.fillRect(-20, -20, W + 40, H + 40);
+          const parX = -elapsed * 0.02 + recoilX * 0.25;
+          ctx.fillStyle = 'rgba(7,13,28,0.88)'; ctx.strokeStyle = 'rgba(253,230,138,0.28)'; ctx.lineWidth = 1.6;
+          for (let col = 0; col < 5; col++) {
+            const ax = col * (W * 0.28) + (parX % (W * 0.28));
+            ctx.fillRect(ax - 16, 0, 32, H * 0.82);
+            ctx.beginPath(); ctx.arc(ax + W * 0.14, H * 0.28, W * 0.12, Math.PI, 0); ctx.stroke();
+          }
+          ctx.fillStyle = '#071326'; ctx.fillRect(-20, H * 0.82, W + 40, H * 0.22);
+          ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-20, H * 0.82); ctx.lineTo(W + 20, H * 0.82); ctx.stroke();
           ctx.restore();
         }
-        if (elapsed < 460) {
-          const sEnv = elapsed < 340 ? chargeP : Math.max(0, 1 - (elapsed - 340) / 120);
-          for (const st of wbChargeStreaks) {
-            const p = Math.max(0, 1 - chargeP * st.speed);
-            const rOuter = st.dist * p + 18; const rInner = Math.max(6, rOuter - st.len * (0.4 + chargeP * 0.8));
-            ctx.save(); ctx.globalAlpha = sEnv * 0.82; ctx.strokeStyle = st.col; ctx.shadowColor = st.col; ctx.shadowBlur = 12; ctx.lineWidth = 2 + chargeP * 1.6; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(muzzleX + Math.cos(st.angle) * rOuter, cy + Math.sin(st.angle) * rOuter); ctx.lineTo(muzzleX + Math.cos(st.angle) * rInner, cy + Math.sin(st.angle) * rInner); ctx.stroke(); ctx.restore();
-          }
-        }
-        if (elapsed >= 400) {
-          const beamFront = muzzleX + Math.pow(fireP, 0.72) * (W + 200);
-          const beamEnv = elapsed < 1260 ? 1 : Math.max(0, 1 - (elapsed - 1260) / 860);
-          const beamSqueeze = elapsed > 1280 ? Math.max(0.08, 1 - (elapsed - 1280) / 800) : 1;
-          const auroraCols = [
-            { col: 'rgba(45,212,191,', yOff: -H * 0.28, amp: 42, freq: 0.0055, speed: 0.0055, thick: H * 0.34 },
-            { col: 'rgba(56,189,248,', yOff: -H * 0.06, amp: 34, freq: 0.0068, speed: 0.0072, thick: H * 0.32 },
-            { col: 'rgba(192,132,252,', yOff: H * 0.14, amp: 40, freq: 0.006, speed: -0.0062, thick: H * 0.34 },
-            { col: 'rgba(245,158,11,', yOff: H * 0.28, amp: 28, freq: 0.0075, speed: 0.005, thick: H * 0.22 }
-          ];
-          ctx.save(); ctx.beginPath(); ctx.rect(0, 0, Math.min(W, beamFront), H); ctx.clip();
-          for (const rib of auroraCols) {
-            ctx.save(); ctx.globalCompositeOperation = 'screen'; const rAlpha = 0.42 * beamEnv;
-            ctx.beginPath();
-            for (let x = 0; x <= W + 48; x += 48) {
-              const y = cy + rib.yOff * beamSqueeze + Math.sin(x * rib.freq + elapsed * rib.speed) * rib.amp;
-              if (x === 0) ctx.moveTo(x, y - rib.thick * 0.5 * beamSqueeze); else ctx.lineTo(x, y - rib.thick * 0.5 * beamSqueeze);
-            }
-            for (let x = W + 48; x >= 0; x -= 48) {
-              const y = cy + rib.yOff * beamSqueeze + Math.sin(x * rib.freq + elapsed * rib.speed) * rib.amp;
-              ctx.lineTo(x, y + rib.thick * 0.5 * beamSqueeze);
-            }
-            ctx.closePath();
-            const rG = ctx.createLinearGradient(0, cy + rib.yOff - rib.thick * 0.6, 0, cy + rib.yOff + rib.thick * 0.6);
-            rG.addColorStop(0, rib.col + '0)'); rG.addColorStop(0.5, rib.col + rAlpha.toFixed(3) + ')'); rG.addColorStop(1, rib.col + '0)');
-            ctx.fillStyle = rG; ctx.fill(); ctx.restore();
-          }
-          for (const pr of wbPrisms) {
-            if (elapsed < pr.delay) continue;
-            const pAge = elapsed - pr.delay; const pA = Math.min(1, pAge / 160) * beamEnv * 0.58;
-            if (pA <= 0.02) continue;
-            const px = pr.x + pAge * 0.06; const py = cy + pr.side * (pr.offset * beamSqueeze + Math.sin(elapsed * 0.008 + pr.x) * 10);
-            ctx.save(); ctx.globalAlpha = pA; ctx.translate(px, py); ctx.fillStyle = pr.col; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.4;
-            ctx.beginPath(); ctx.moveTo(0, -pr.h * 0.5); ctx.lineTo(pr.w * 0.5, 0); ctx.lineTo(0, pr.h * 0.5); ctx.lineTo(-pr.w * 0.5, 0); ctx.closePath();
-            ctx.fill(); ctx.stroke(); ctx.restore();
-          }
-          const outerH = (H * 0.34 + Math.sin(elapsed * 0.028) * 14) * beamSqueeze;
-          const haloG = ctx.createLinearGradient(0, cy - outerH, 0, cy + outerH);
-          haloG.addColorStop(0, 'rgba(45,212,191,0)'); haloG.addColorStop(0.22, 'rgba(56,189,248,' + (0.55 * beamEnv).toFixed(3) + ')');
-          haloG.addColorStop(0.42, 'rgba(253,230,138,' + (0.85 * beamEnv).toFixed(3) + ')'); haloG.addColorStop(0.5, 'rgba(255,255,255,' + (0.98 * beamEnv).toFixed(3) + ')');
-          haloG.addColorStop(0.58, 'rgba(253,230,138,' + (0.85 * beamEnv).toFixed(3) + ')'); haloG.addColorStop(0.78, 'rgba(192,132,252,' + (0.55 * beamEnv).toFixed(3) + ')');
-          haloG.addColorStop(1, 'rgba(192,132,252,0)');
-          ctx.fillStyle = haloG; ctx.fillRect(muzzleX - 24, cy - outerH, beamFront - muzzleX + 48, outerH * 2);
-          const coreH = (32 + Math.sin(elapsed * 0.045) * 7) * beamSqueeze;
-          const coreG = ctx.createLinearGradient(0, cy - coreH, 0, cy + coreH);
-          coreG.addColorStop(0, 'rgba(254,240,138,0)'); coreG.addColorStop(0.3, 'rgba(254,240,138,' + (0.92 * beamEnv).toFixed(3) + ')');
-          coreG.addColorStop(0.5, 'rgba(255,255,255,' + beamEnv.toFixed(3) + ')'); coreG.addColorStop(0.7, 'rgba(254,240,138,' + (0.92 * beamEnv).toFixed(3) + ')');
-          coreG.addColorStop(1, 'rgba(254,240,138,0)');
-          ctx.fillStyle = coreG; ctx.fillRect(muzzleX - 10, cy - coreH, beamFront - muzzleX + 24, coreH * 2);
+        drawAnimatedWinterblessedSenna(sennaX, sennaY, sennaScale, elapsed, aimAngle, chargeP, firePulse, sceneAlpha);
+        const sealScale = elapsed < 960 ? (0.25 + chargeP * 0.95) : (1.2 + Math.min(0.35, (elapsed - 960) / 600));
+        drawWinterblessedRoseSeal(muzzleX, muzzleY, 74 * sealScale, elapsed * 0.004, chargeP, sceneAlpha * 0.95);
+        if (elapsed >= 960) {
+          const beamFront = muzzleX + Math.pow(fireP, 0.68) * (W - muzzleX + 220);
+          const beamEnv = elapsed < 1760 ? 1 : Math.max(0, 1 - (elapsed - 1760) / 800);
+          const beamSqueeze = elapsed > 1780 ? Math.max(0.06, 1 - (elapsed - 1780) / 760) : 1;
+          const outerH = (H * 0.38 + Math.sin(elapsed * 0.032) * 14) * beamSqueeze;
+          const haloG = ctx.createLinearGradient(0, muzzleY - outerH, 0, muzzleY + outerH);
+          haloG.addColorStop(0, 'rgba(45,212,191,0)'); haloG.addColorStop(0.2, 'rgba(56,189,248,' + (0.62 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(0.42, 'rgba(253,230,138,' + (0.9 * beamEnv).toFixed(3) + ')'); haloG.addColorStop(0.5, 'rgba(255,255,255,' + beamEnv.toFixed(3) + ')');
+          haloG.addColorStop(0.58, 'rgba(253,230,138,' + (0.9 * beamEnv).toFixed(3) + ')'); haloG.addColorStop(0.8, 'rgba(192,132,252,' + (0.62 * beamEnv).toFixed(3) + ')'); haloG.addColorStop(1, 'rgba(192,132,252,0)');
+          ctx.fillStyle = haloG; ctx.fillRect(muzzleX - 16, muzzleY - outerH, beamFront - muzzleX + 36, outerH * 2);
+          const coreH = (38 + Math.sin(elapsed * 0.048) * 7) * beamSqueeze;
+          const coreG = ctx.createLinearGradient(0, muzzleY - coreH, 0, muzzleY + coreH);
+          coreG.addColorStop(0, 'rgba(254,240,138,0)'); coreG.addColorStop(0.28, 'rgba(254,240,138,' + (0.95 * beamEnv).toFixed(3) + ')');
+          coreG.addColorStop(0.5, 'rgba(255,255,255,' + beamEnv.toFixed(3) + ')'); coreG.addColorStop(0.72, 'rgba(254,240,138,' + (0.95 * beamEnv).toFixed(3) + ')'); coreG.addColorStop(1, 'rgba(254,240,138,0)');
+          ctx.fillStyle = coreG; ctx.fillRect(muzzleX - 8, muzzleY - coreH, beamFront - muzzleX + 24, coreH * 2);
           for (let hIdx = 0; hIdx < 2; hIdx++) {
             const phase = hIdx * Math.PI;
-            ctx.save(); ctx.globalAlpha = 0.88 * beamEnv; ctx.strokeStyle = hIdx === 0 ? '#2dd4bf' : '#fde68a'; ctx.shadowColor = hIdx === 0 ? '#38bdf8' : '#f59e0b'; ctx.shadowBlur = 18; ctx.lineWidth = (4.5 + (1 - hIdx) * 1.2) * beamSqueeze;
+            ctx.save(); ctx.globalAlpha = 0.92 * beamEnv; ctx.strokeStyle = hIdx === 0 ? '#2dd4bf' : '#fde68a'; ctx.shadowColor = hIdx === 0 ? '#38bdf8' : '#f59e0b'; ctx.shadowBlur = 18; ctx.lineWidth = (4.5 + (1 - hIdx) * 1.2) * beamSqueeze;
             ctx.beginPath();
             for (let x = muzzleX; x <= Math.min(W + 30, beamFront); x += 18) {
-              const y = cy + Math.sin(x * 0.014 - elapsed * 0.022 + phase) * (64 * beamSqueeze);
+              const y = muzzleY + Math.sin(x * 0.014 - elapsed * 0.025 + phase) * (64 * beamSqueeze);
               if (x === muzzleX) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
             ctx.stroke(); ctx.restore();
           }
-          const ringAnchors = [0.16, 0.38, 0.62, 0.84];
-          for (let ri = 0; ri < ringAnchors.length; ri++) {
-            const rx = W * ringAnchors[ri]; if (beamFront < rx) continue;
-            const rp = Math.max(0, Math.min(1, (elapsed - (400 + ri * 85)) / 620));
-            const rAlpha = Math.sin(rp * Math.PI) * 0.85 * beamEnv; if (rAlpha <= 0.02) continue;
-            ctx.save(); ctx.globalAlpha = rAlpha; ctx.strokeStyle = ri % 2 === 0 ? '#fde68a' : '#38bdf8'; ctx.shadowColor = ri % 2 === 0 ? '#f59e0b' : '#2dd4bf'; ctx.shadowBlur = 18; ctx.lineWidth = 3.2 * (1 - rp * 0.5);
-            ctx.beginPath(); ctx.ellipse(rx, cy, 16 + rp * 40, 64 + rp * (H * 0.42), 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          if (elapsed < 1320) {
+            const mfP = Math.sin(((elapsed - 960) / 360) * Math.PI);
+            drawPolarisStar(muzzleX, muzzleY, 165 * mfP, elapsed * 0.012, '#ffffff', mfP);
           }
-          if (beamFront < W + 140) drawPolarisStar(beamFront - 28, cy, 82 * beamSqueeze, elapsed * 0.008, '#ffffff', 0.95 * beamEnv);
-          ctx.restore();
         }
-        const sealScale = elapsed < 400 ? 0.35 + chargeP * 0.72 : 1.07 + Math.min(0.28, (elapsed - 400) / 900);
-        const sealAlpha = elapsed < 120 ? elapsed / 120 : fadeOut;
-        drawWinterblessedRoseSeal(muzzleX, cy, 96 * sealScale, elapsed * 0.0024, chargeP, sealAlpha * 0.95);
         for (const p of items) {
-          if (elapsed < p.delay) continue;
-          p.x += p.vx * (elapsed > 1340 ? 0.32 : 1); p.y += p.vy + (elapsed > 1340 ? 0.9 : 0); p.rot += p.vrot;
-          if (p.x > W + 60 && elapsed < 1260) { p.x = -40; p.y = cy + (Math.random() - 0.5) * H * 0.88; }
-          const twinkle = 0.65 + 0.35 * Math.sin(elapsed * 0.015 + p.twinkle);
-          const pAlpha = fadeOut * twinkle * 0.92; if (pAlpha <= 0.02) continue;
+          const isBlast = elapsed >= 960;
+          p.x += isBlast ? p.vx * (elapsed > 1760 ? 0.34 : 1) : 2.2;
+          p.y += isBlast ? (p.vy + (elapsed > 1760 ? 0.9 : 0)) : 1.5;
+          p.rot += p.vrot;
+          if (p.x > W + 60 && elapsed < 1680) { p.x = isBlast ? muzzleX - 20 : -30; p.y = Math.random() * H; }
+          if (p.y > H + 50 && !isBlast) p.y = -30;
+          const pAlpha = sceneAlpha * 0.92; if (pAlpha <= 0.02) continue;
           if (p.isStar) drawPolarisStar(p.x, p.y, p.size, p.rot, p.col, pAlpha);
           else drawSnowflakeCrystal(p.x, p.y, p.size, p.rot, p.col, pAlpha);
         }
-        if (elapsed >= 700 && elapsed <= 1120) {
-          const flashP = Math.sin(((elapsed - 700) / 420) * Math.PI);
+        if (elapsed >= 1060 && elapsed <= 1520) {
+          const flashP = Math.sin(((elapsed - 1060) / 460) * Math.PI);
           if (flashP > 0.01) {
-            const fG = ctx.createRadialGradient(W * 0.5, cy, 16, W * 0.5, cy, W * 0.72);
-            fG.addColorStop(0, 'rgba(255,255,255,' + (0.82 * flashP).toFixed(3) + ')');
-            fG.addColorStop(0.45, 'rgba(253,230,138,' + (0.48 * flashP).toFixed(3) + ')');
-            fG.addColorStop(0.78, 'rgba(56,189,248,' + (0.28 * flashP).toFixed(3) + ')');
-            fG.addColorStop(1, 'rgba(45,212,191,0)');
-            ctx.fillStyle = fG; ctx.fillRect(0, 0, W, H);
+            const fG = ctx.createRadialGradient(W * 0.52, muzzleY, 20, W * 0.52, muzzleY, W * 0.85);
+            fG.addColorStop(0, 'rgba(255,255,255,' + (0.94 * flashP).toFixed(3) + ')'); fG.addColorStop(0.45, 'rgba(253,230,138,' + (0.58 * flashP).toFixed(3) + ')');
+            fG.addColorStop(0.78, 'rgba(56,189,248,' + (0.34 * flashP).toFixed(3) + ')'); fG.addColorStop(1, 'rgba(45,212,191,0)');
+            ctx.fillStyle = fG; ctx.fillRect(-20, -20, W + 40, H + 40);
           }
         }
+        ctx.restore();
       } else if (fx === 'pandemonium-kindred') {
         let veil = elapsed < 340 ? (elapsed / 340) * 0.52 : elapsed < 740 ? 0.52 + ((elapsed - 340) / 400) * 0.48 : elapsed < 1040 ? 1 : Math.max(0, 1 - (elapsed - 1040) / 860);
         if (veil > 0.005) {
@@ -868,7 +892,7 @@
       stage.classList.remove('canvas-only');
       stopAnim();
       ctx.clearRect(0, 0, W, H);
-    }, (fx === 'winterblessed-senna' || fx === 'pandemonium-kindred' || fx === 'pool-party-gangplank' || fx === 'coven-mel') ? 2150 : 1850);
+    }, fx === 'winterblessed-senna' ? 2650 : (fx === 'pandemonium-kindred' || fx === 'pool-party-gangplank' || fx === 'coven-mel') ? 2150 : 1850);
   }
 
   window.openOmniTransitionPreview = function openOmniTransitionPreview(pack) {
