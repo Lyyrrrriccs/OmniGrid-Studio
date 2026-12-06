@@ -2833,6 +2833,9 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
     body.fx-heartsteel-kayn .bg-splash,
     body.fx-battle-academia-ezreal .bg-splash,
     body.fx-storm-dragon-leesin .bg-splash,
+    body.fx-pool-party-gangplank .bg-splash,
+    body.fx-pandemonium-kindred .bg-splash,
+    body.fx-coven-mel .bg-splash,
     body.fx-zaun-lab .bg-splash,
     body.fx-crime-city .bg-splash,
     body.fx-prestige-rose .bg-splash,
@@ -3125,6 +3128,9 @@ const OBS_LOL_BG_HTML = `<!DOCTYPE html>
         'heartsteel-kayn': 'eq',
         'battle-academia-ezreal': 'sparks',
         'storm-dragon-leesin': 'sparks',
+        'pool-party-gangplank': 'bubbles',
+        'pandemonium-kindred': 'embers',
+        'coven-mel': 'stars',
         'zaun-lab': 'bubbles',
         'crime-city': 'cards',
         'prestige-rose': 'petals',
@@ -3533,6 +3539,10 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
     #stBubbles { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
     .st-emblem { z-index: 5; }
     .st-ring { z-index: 3; }
+    .st-stage.canvas-only .st-curtain,
+    .st-stage.canvas-only .st-ring,
+    .st-stage.canvas-only .st-emblem { display: none !important; }
+    .st-stage.canvas-only #stBubbles { z-index: 10; }
   </style>
 </head>
 <body>
@@ -3679,6 +3689,8 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
       let akaliTrail = [];
       const akaliSkateImg = new Image();
       akaliSkateImg.src = '/api/theme-asset/akali-ignition-art.png';
+      const kindredWolfImg = new Image();
+      kindredWolfImg.src = '/api/theme-asset/kindred-pandemonium-wolf.png';
 
       function spawnAkaliSkate() {
         akaliStart = performance.now();
@@ -4432,6 +4444,726 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
         animId = requestAnimationFrame(drawBubbles);
       }
 
+      let wbUltStart = 0;
+      let wbParticles = [];
+      let wbChargeStreaks = [];
+      let wbPrisms = [];
+
+      function drawPolarisStar(x, y, r, rot, col, alpha) {
+        if (alpha <= 0.01 || r <= 0.5) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = Math.min(26, r * 1.15);
+        // 4 cardinal long rays
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          const rad = i % 2 === 0 ? r : r * 0.22;
+          if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        // 4 diagonal secondary rays
+        ctx.rotate(Math.PI / 4);
+        ctx.globalAlpha = alpha * 0.72;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          const rad = i % 2 === 0 ? r * 0.62 : r * 0.14;
+          if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        // Bright white core
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = Math.min(1, alpha * 1.1);
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSnowflakeCrystal(x, y, r, rot, col, alpha) {
+        if (alpha <= 0.01 || r <= 1) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.strokeStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = Math.min(18, r * 0.9);
+        ctx.lineWidth = Math.max(1.2, r * 0.11);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3;
+          const ca = Math.cos(a);
+          const sa = Math.sin(a);
+          ctx.moveTo(0, 0);
+          ctx.lineTo(ca * r, sa * r);
+          const b1 = r * 0.56;
+          const bl = r * 0.34;
+          ctx.moveTo(ca * b1, sa * b1);
+          ctx.lineTo(ca * b1 + Math.cos(a + 0.65) * bl, sa * b1 + Math.sin(a + 0.65) * bl);
+          ctx.moveTo(ca * b1, sa * b1);
+          ctx.lineTo(ca * b1 + Math.cos(a - 0.65) * bl, sa * b1 + Math.sin(a - 0.65) * bl);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawWinterblessedRoseSeal(cx, cy, r, rot, chargeP, alpha) {
+        if (alpha <= 0.01 || r <= 2) return;
+        const petalCols = ['rgba(45,212,191,0.45)', 'rgba(56,189,248,0.48)', 'rgba(192,132,252,0.45)', 'rgba(245,158,11,0.42)'];
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(cx, cy);
+        // Outer gothic filigree ring
+        ctx.rotate(rot);
+        ctx.strokeStyle = '#fde68a';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 24;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+        ctx.stroke();
+        // 8 stained-glass diamond petals
+        for (let i = 0; i < 8; i++) {
+          ctx.save();
+          ctx.rotate((i * Math.PI) / 4);
+          ctx.fillStyle = petalCols[i % petalCols.length];
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(r * 0.22, 0);
+          ctx.lineTo(r * 0.56, -r * 0.14);
+          ctx.lineTo(r * 0.94, 0);
+          ctx.lineTo(r * 0.56, r * 0.14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Counter-rotating inner arcane ring
+        ctx.rotate(-rot * 2.2);
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([12, 8]);
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.56, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+        // Polaris star core
+        drawPolarisStar(cx, cy, r * (0.42 + chargeP * 0.28), rot * 0.5, '#fef08a', alpha);
+      }
+
+      function spawnWinterblessedUlt() {
+        wbUltStart = performance.now();
+        const W = canvas.width;
+        const H = canvas.height;
+        const cols = ['#2dd4bf', '#38bdf8', '#c084fc', '#fde68a', '#ffffff'];
+        wbChargeStreaks = Array.from({ length: 34 }, (_, i) => ({
+          angle: (i / 34) * Math.PI * 2 + (Math.random() - 0.5) * 0.2,
+          dist: 120 + Math.random() * 280,
+          len: 36 + Math.random() * 80,
+          col: cols[i % cols.length],
+          speed: 0.7 + Math.random() * 0.7
+        }));
+        wbParticles = Array.from({ length: 92 }, (_, i) => {
+          const isStar = i % 3 === 0;
+          return {
+            isStar,
+            delay: 380 + Math.random() * 520,
+            x: -80 + Math.random() * (W * 0.32),
+            y: H * 0.5 + (Math.random() - 0.5) * H * 0.86,
+            vx: 14 + Math.random() * 28,
+            vy: (Math.random() - 0.5) * 6.5,
+            size: isStar ? 8 + Math.random() * 18 : 10 + Math.random() * 20,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.14,
+            col: cols[i % cols.length],
+            twinkle: Math.random() * Math.PI * 2
+          };
+        });
+        wbPrisms = Array.from({ length: 28 }, (_, i) => ({
+          x: (i / 28) * W + (Math.random() - 0.5) * 90,
+          side: i % 2 === 0 ? -1 : 1,
+          offset: 70 + Math.random() * (H * 0.34),
+          w: 22 + Math.random() * 44,
+          h: 46 + Math.random() * 88,
+          col: cols[i % 4],
+          delay: 420 + (i / 28) * 340
+        }));
+      }
+
+      function drawWinterblessedUlt() {
+        const elapsed = performance.now() - wbUltStart;
+        const W = canvas.width;
+        const H = canvas.height;
+        const cy = H * 0.5;
+        const muzzleX = W * 0.085;
+        ctx.clearRect(0, 0, W, H);
+
+        // Phase timelines:
+        // 0..400ms   : Charge & Polaris Rose-Window Seal + Telegraph Corridor
+        // 400..1340ms: Dawning Shadow Aurora Beam Blast (peak full-screen cover 740..1040ms)
+        // 1340..2180ms: Frosted Cathedral Afterglow & Aurora Fade
+        const chargeP = Math.max(0, Math.min(1, elapsed / 400));
+        const fireP = Math.max(0, Math.min(1, (elapsed - 400) / 380));
+        const fadeOut = elapsed > 1340 ? Math.max(0, 1 - (elapsed - 1340) / 820) : 1;
+
+        // 1. Full-screen Northern Lights Midnight Veil (reaches 100% opaque cover across 740..1020ms for seamless OBS cut)
+        let veilAlpha = 0;
+        if (elapsed < 400) {
+          veilAlpha = chargeP * 0.42;
+        } else if (elapsed < 760) {
+          veilAlpha = 0.42 + ((elapsed - 400) / 360) * 0.58;
+        } else if (elapsed < 1040) {
+          veilAlpha = 1.0;
+        } else {
+          veilAlpha = Math.max(0, 1 - (elapsed - 1040) / 860);
+        }
+        if (veilAlpha > 0.005) {
+          const bgG = ctx.createLinearGradient(0, 0, W, H);
+          bgG.addColorStop(0, 'rgba(4, 12, 30, ' + veilAlpha.toFixed(3) + ')');
+          bgG.addColorStop(0.35, 'rgba(9, 28, 52, ' + veilAlpha.toFixed(3) + ')');
+          bgG.addColorStop(0.68, 'rgba(26, 16, 56, ' + veilAlpha.toFixed(3) + ')');
+          bgG.addColorStop(1, 'rgba(4, 14, 34, ' + veilAlpha.toFixed(3) + ')');
+          ctx.fillStyle = bgG;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // 2. Senna R Ground Telegraph Corridor (0..520ms)
+        if (elapsed < 560) {
+          const teleAlpha = elapsed < 360 ? chargeP * 0.85 : Math.max(0, 1 - (elapsed - 360) / 200) * 0.85;
+          const teleLen = W * Math.min(1, chargeP * 1.25);
+          const halfH = H * 0.165;
+          ctx.save();
+          ctx.globalAlpha = teleAlpha;
+          const tG = ctx.createLinearGradient(muzzleX, cy, muzzleX + teleLen, cy);
+          tG.addColorStop(0, 'rgba(253,230,138,0.28)');
+          tG.addColorStop(0.5, 'rgba(56,189,248,0.18)');
+          tG.addColorStop(1, 'rgba(45,212,191,0)');
+          ctx.fillStyle = tG;
+          ctx.fillRect(muzzleX, cy - halfH, teleLen, halfH * 2);
+          ctx.strokeStyle = '#fde68a';
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(muzzleX, cy - halfH);
+          ctx.lineTo(muzzleX + teleLen, cy - halfH);
+          ctx.moveTo(muzzleX, cy + halfH);
+          ctx.lineTo(muzzleX + teleLen, cy + halfH);
+          ctx.stroke();
+          // Center laser sightline
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+          ctx.setLineDash([18, 12]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(muzzleX, cy);
+          ctx.lineTo(muzzleX + teleLen, cy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // 3. Converging frost-gold charge streaks into muzzle (0..440ms)
+        if (elapsed < 460) {
+          const sEnv = elapsed < 340 ? chargeP : Math.max(0, 1 - (elapsed - 340) / 120);
+          for (const st of wbChargeStreaks) {
+            const p = Math.max(0, 1 - chargeP * st.speed);
+            const rOuter = st.dist * p + 24;
+            const rInner = Math.max(8, rOuter - st.len * (0.4 + chargeP * 0.8));
+            ctx.save();
+            ctx.globalAlpha = sEnv * 0.82;
+            ctx.strokeStyle = st.col;
+            ctx.shadowColor = st.col;
+            ctx.shadowBlur = 14;
+            ctx.lineWidth = 2.2 + chargeP * 2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(muzzleX + Math.cos(st.angle) * rOuter, cy + Math.sin(st.angle) * rOuter);
+            ctx.lineTo(muzzleX + Math.cos(st.angle) * rInner, cy + Math.sin(st.angle) * rInner);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 4. Dawning Shadow Full-Width Aurora Beam & Curtain (400..2150ms)
+        if (elapsed >= 400) {
+          const beamFront = muzzleX + Math.pow(fireP, 0.72) * (W + 260);
+          const beamEnv = elapsed < 1260 ? 1 : Math.max(0, 1 - (elapsed - 1260) / 860);
+          const beamSqueeze = elapsed > 1280 ? Math.max(0.08, 1 - (elapsed - 1280) / 800) : 1;
+
+          // 4a. Flowing Northern Lights Aurora Ribbons across full height (Shield Zone)
+          const auroraCols = [
+            { col: 'rgba(45, 212, 191, ', yOff: -H * 0.28, amp: 58, freq: 0.0042, speed: 0.0055, thick: H * 0.34 },
+            { col: 'rgba(56, 189, 248, ', yOff: -H * 0.06, amp: 46, freq: 0.0054, speed: 0.0072, thick: H * 0.32 },
+            { col: 'rgba(192, 132, 252, ', yOff: H * 0.14, amp: 54, freq: 0.0048, speed: -0.0062, thick: H * 0.34 },
+            { col: 'rgba(245, 158, 11, ', yOff: H * 0.28, amp: 38, freq: 0.0061, speed: 0.005, thick: H * 0.22 }
+          ];
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, Math.min(W, beamFront), H);
+          ctx.clip();
+          for (const rib of auroraCols) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            const rAlpha = 0.42 * beamEnv;
+            ctx.beginPath();
+            for (let x = 0; x <= W + 60; x += 60) {
+              const y = cy + rib.yOff * beamSqueeze + Math.sin(x * rib.freq + elapsed * rib.speed) * rib.amp;
+              if (x === 0) ctx.moveTo(x, y - rib.thick * 0.5 * beamSqueeze);
+              else ctx.lineTo(x, y - rib.thick * 0.5 * beamSqueeze);
+            }
+            for (let x = W + 60; x >= 0; x -= 60) {
+              const y = cy + rib.yOff * beamSqueeze + Math.sin(x * rib.freq + elapsed * rib.speed) * rib.amp;
+              ctx.lineTo(x, y + rib.thick * 0.5 * beamSqueeze);
+            }
+            ctx.closePath();
+            const rG = ctx.createLinearGradient(0, cy + rib.yOff - rib.thick * 0.6, 0, cy + rib.yOff + rib.thick * 0.6);
+            rG.addColorStop(0, rib.col + '0)');
+            rG.addColorStop(0.5, rib.col + rAlpha.toFixed(3) + ')');
+            rG.addColorStop(1, rib.col + '0)');
+            ctx.fillStyle = rG;
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // 4b. Stained-glass diamond prisms refracting along shear edges
+          for (const pr of wbPrisms) {
+            if (elapsed < pr.delay) continue;
+            const pAge = elapsed - pr.delay;
+            const pA = Math.min(1, pAge / 160) * beamEnv * 0.58;
+            if (pA <= 0.02) continue;
+            const px = pr.x + pAge * 0.08;
+            const py = cy + pr.side * (pr.offset * beamSqueeze + Math.sin(elapsed * 0.008 + pr.x) * 14);
+            ctx.save();
+            ctx.globalAlpha = pA;
+            ctx.translate(px, py);
+            ctx.fillStyle = pr.col;
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(0, -pr.h * 0.5);
+            ctx.lineTo(pr.w * 0.5, 0);
+            ctx.lineTo(0, pr.h * 0.5);
+            ctx.lineTo(-pr.w * 0.5, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 4c. Outer Golden-Cyan Aura Beam Halo
+          const outerH = (H * 0.34 + Math.sin(elapsed * 0.028) * 18) * beamSqueeze;
+          const haloG = ctx.createLinearGradient(0, cy - outerH, 0, cy + outerH);
+          haloG.addColorStop(0, 'rgba(45, 212, 191, 0)');
+          haloG.addColorStop(0.22, 'rgba(56, 189, 248, ' + (0.55 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(0.42, 'rgba(253, 230, 138, ' + (0.85 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(0.5, 'rgba(255, 255, 255, ' + (0.98 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(0.58, 'rgba(253, 230, 138, ' + (0.85 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(0.78, 'rgba(192, 132, 252, ' + (0.55 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(1, 'rgba(192, 132, 252, 0)');
+          ctx.fillStyle = haloG;
+          ctx.fillRect(muzzleX - 30, cy - outerH, beamFront - muzzleX + 60, outerH * 2);
+
+          // 4d. Piercing White-Gold Relic Laser Core
+          const coreH = (44 + Math.sin(elapsed * 0.045) * 9) * beamSqueeze;
+          const coreG = ctx.createLinearGradient(0, cy - coreH, 0, cy + coreH);
+          coreG.addColorStop(0, 'rgba(254, 240, 138, 0)');
+          coreG.addColorStop(0.3, 'rgba(254, 240, 138, ' + (0.92 * beamEnv).toFixed(3) + ')');
+          coreG.addColorStop(0.5, 'rgba(255, 255, 255, ' + beamEnv.toFixed(3) + ')');
+          coreG.addColorStop(0.7, 'rgba(254, 240, 138, ' + (0.92 * beamEnv).toFixed(3) + ')');
+          coreG.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = coreG;
+          ctx.fillRect(muzzleX - 10, cy - coreH, beamFront - muzzleX + 30, coreH * 2);
+
+          // 4e. Twin Helical Aurora Energy Ribbons spiraling around the beam
+          for (let hIdx = 0; hIdx < 2; hIdx++) {
+            const phase = hIdx * Math.PI;
+            ctx.save();
+            ctx.globalAlpha = 0.88 * beamEnv;
+            ctx.strokeStyle = hIdx === 0 ? '#2dd4bf' : '#fde68a';
+            ctx.shadowColor = hIdx === 0 ? '#38bdf8' : '#f59e0b';
+            ctx.shadowBlur = 22;
+            ctx.lineWidth = (5.5 + (1 - hIdx) * 1.5) * beamSqueeze;
+            ctx.beginPath();
+            for (let x = muzzleX; x <= Math.min(W + 40, beamFront); x += 22) {
+              const y = cy + Math.sin(x * 0.011 - elapsed * 0.022 + phase) * (88 * beamSqueeze);
+              if (x === muzzleX) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 4f. Elliptical golden-cyan shockwave rings along the beam
+          const ringAnchors = [0.16, 0.38, 0.62, 0.84];
+          for (let ri = 0; ri < ringAnchors.length; ri++) {
+            const rx = W * ringAnchors[ri];
+            if (beamFront < rx) continue;
+            const ringStart = 400 + ri * 85;
+            const rp = Math.max(0, Math.min(1, (elapsed - ringStart) / 620));
+            const rAlpha = Math.sin(rp * Math.PI) * 0.85 * beamEnv;
+            if (rAlpha <= 0.02) continue;
+            ctx.save();
+            ctx.globalAlpha = rAlpha;
+            ctx.strokeStyle = ri % 2 === 0 ? '#fde68a' : '#38bdf8';
+            ctx.shadowColor = ri % 2 === 0 ? '#f59e0b' : '#2dd4bf';
+            ctx.shadowBlur = 22;
+            ctx.lineWidth = 4 * (1 - rp * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(rx, cy, 22 + rp * 54, 90 + rp * (H * 0.42), 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 4g. Leading Polaris Spearhead Flash at beamFront
+          if (beamFront < W + 180) {
+            drawPolarisStar(beamFront - 35, cy, 110 * beamSqueeze, elapsed * 0.008, '#ffffff', 0.95 * beamEnv);
+          }
+          ctx.restore();
+        }
+
+        // 5. Rotating Winterblessed Rose-Window Seal on the left edge
+        const sealScale = elapsed < 400 ? 0.35 + chargeP * 0.72 : 1.07 + Math.min(0.28, (elapsed - 400) / 900);
+        const sealAlpha = elapsed < 120 ? elapsed / 120 : fadeOut;
+        drawWinterblessedRoseSeal(muzzleX, cy, 138 * sealScale, elapsed * 0.0024, chargeP, sealAlpha * 0.95);
+
+        // 6. High-detail 6-arm Snowflakes & 8-point Polaris Stars streaming across
+        for (const p of wbParticles) {
+          if (elapsed < p.delay) continue;
+          p.x += p.vx * (elapsed > 1340 ? 0.32 : 1);
+          p.y += p.vy + (elapsed > 1340 ? 1.15 : 0);
+          p.rot += p.vrot;
+          if (p.x > W + 80 && elapsed < 1260) {
+            p.x = -60;
+            p.y = cy + (Math.random() - 0.5) * H * 0.88;
+          }
+          const twinkle = 0.65 + 0.35 * Math.sin(elapsed * 0.015 + p.twinkle);
+          const pAlpha = fadeOut * twinkle * 0.92;
+          if (pAlpha <= 0.02) continue;
+          if (p.isStar) {
+            drawPolarisStar(p.x, p.y, p.size, p.rot, p.col, pAlpha);
+          } else {
+            drawSnowflakeCrystal(p.x, p.y, p.size, p.rot, p.col, pAlpha);
+          }
+        }
+
+        // 7. Peak Polaris Cut-Point Flash (740..1040ms) — seamless scene swap mask
+        if (elapsed >= 700 && elapsed <= 1120) {
+          const flashP = Math.sin(((elapsed - 700) / 420) * Math.PI);
+          if (flashP > 0.01) {
+            const fG = ctx.createRadialGradient(W * 0.5, cy, 20, W * 0.5, cy, W * 0.72);
+            fG.addColorStop(0, 'rgba(255, 255, 255, ' + (0.82 * flashP).toFixed(3) + ')');
+            fG.addColorStop(0.45, 'rgba(253, 230, 138, ' + (0.48 * flashP).toFixed(3) + ')');
+            fG.addColorStop(0.78, 'rgba(56, 189, 248, ' + (0.28 * flashP).toFixed(3) + ')');
+            fG.addColorStop(1, 'rgba(45, 212, 191, 0)');
+            ctx.fillStyle = fG;
+            ctx.fillRect(0, 0, W, H);
+          }
+        }
+
+        animId = requestAnimationFrame(drawWinterblessedUlt);
+      }
+
+      let pkStart = 0;
+      let pkEmbers = [];
+      let pkTrail = [];
+      function spawnPandemoniumKindred() {
+        pkStart = performance.now();
+        pkTrail = [];
+        const cols = ['#ff1e6b', '#a855f7', '#e2e8f0', '#38bdf8'];
+        pkEmbers = Array.from({ length: 84 }, (_, i) => ({
+          x: -80 + Math.random() * (canvas.width * 0.4),
+          y: canvas.height * (0.15 + Math.random() * 0.7),
+          vx: 14 + Math.random() * 24,
+          vy: (Math.random() - 0.5) * 8,
+          r: 2.5 + Math.random() * 6,
+          col: cols[i % cols.length],
+          delay: 260 + Math.random() * 520
+        }));
+      }
+      function drawPandemoniumKindred() {
+        const elapsed = performance.now() - pkStart;
+        const W = canvas.width;
+        const H = canvas.height;
+        const cx = W * 0.5;
+        const cy = H * 0.5;
+        ctx.clearRect(0, 0, W, H);
+        let veil = 0;
+        if (elapsed < 340) veil = (elapsed / 340) * 0.52;
+        else if (elapsed < 740) veil = 0.52 + ((elapsed - 340) / 400) * 0.48;
+        else if (elapsed < 1040) veil = 1.0;
+        else veil = Math.max(0, 1 - (elapsed - 1040) / 860);
+        if (veil > 0.005) {
+          const bgG = ctx.createRadialGradient(cx, cy, 40, cx, cy, W * 0.72);
+          bgG.addColorStop(0, 'rgba(34, 8, 42, ' + veil.toFixed(3) + ')');
+          bgG.addColorStop(0.55, 'rgba(14, 6, 26, ' + veil.toFixed(3) + ')');
+          bgG.addColorStop(1, 'rgba(6, 3, 14, ' + veil.toFixed(3) + ')');
+          ctx.fillStyle = bgG;
+          ctx.fillRect(0, 0, W, H);
+        }
+        const env = elapsed < 220 ? elapsed / 220 : elapsed > 1280 ? Math.max(0, 1 - (elapsed - 1280) / 820) : 1;
+        // Lamb's Respite sanctuary ring
+        const ringP = Math.max(0, Math.min(1, elapsed / 720));
+        ctx.save();
+        ctx.globalAlpha = env * 0.88;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.shadowColor = '#a855f7';
+        ctx.shadowBlur = 26;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 80 + ringP * (H * 0.42), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ff1e6b';
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([20, 14]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, 55 + ringP * (H * 0.34), elapsed * 0.003, elapsed * 0.003 + Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+        // Wolf lunge across screen
+        const lungeP = Math.max(0, Math.min(1, (elapsed - 180) / 1180));
+        const wx = -240 + Math.pow(lungeP, 0.85) * (W + 520);
+        const wy = cy + Math.sin(lungeP * Math.PI * 2.1) * (H * 0.12);
+        pkTrail.push({ x: wx - 90, y: wy });
+        if (pkTrail.length > 26) pkTrail.shift();
+        for (let i = 1; i < pkTrail.length; i++) {
+          const r = i / pkTrail.length;
+          ctx.save();
+          ctx.globalAlpha = r * 0.85 * env;
+          ctx.strokeStyle = i % 2 === 0 ? '#ff1e6b' : '#a855f7';
+          ctx.shadowColor = '#ff1e6b';
+          ctx.shadowBlur = 28;
+          ctx.lineWidth = 18 + r * 72;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(pkTrail[i - 1].x, pkTrail[i - 1].y);
+          ctx.lineTo(pkTrail[i].x, pkTrail[i].y);
+          ctx.stroke();
+          ctx.restore();
+        }
+        for (const em of pkEmbers) {
+          if (elapsed < em.delay) continue;
+          em.x += em.vx;
+          em.y += em.vy;
+          ctx.save();
+          ctx.globalAlpha = 0.86 * env;
+          ctx.fillStyle = em.col;
+          ctx.shadowColor = em.col;
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        if (kindredWolfImg.complete && kindredWolfImg.naturalWidth > 0 && elapsed >= 160) {
+          ctx.save();
+          ctx.globalAlpha = env;
+          ctx.translate(wx, wy);
+          ctx.rotate(Math.cos(lungeP * Math.PI * 2.1) * 0.14);
+          const sc = 0.85 + Math.sin(lungeP * Math.PI) * 0.35;
+          ctx.scale(sc, sc);
+          ctx.shadowColor = '#ff1e6b';
+          ctx.shadowBlur = 34;
+          const sz = Math.min(W, H) * 0.56;
+          ctx.drawImage(kindredWolfImg, -sz * 0.5, -sz * 0.5, sz, sz);
+          ctx.restore();
+        }
+        if (elapsed >= 700 && elapsed <= 1080) {
+          const fp = Math.sin(((elapsed - 700) / 380) * Math.PI);
+          const fG = ctx.createRadialGradient(cx, cy, 20, cx, cy, W * 0.72);
+          fG.addColorStop(0, 'rgba(255, 240, 248, ' + (0.72 * fp).toFixed(3) + ')');
+          fG.addColorStop(0.45, 'rgba(255, 30, 107, ' + (0.45 * fp).toFixed(3) + ')');
+          fG.addColorStop(1, 'rgba(168, 85, 247, 0)');
+          ctx.fillStyle = fG;
+          ctx.fillRect(0, 0, W, H);
+        }
+        animId = requestAnimationFrame(drawPandemoniumKindred);
+      }
+
+      let gpStart = 0;
+      let gpBubbles = [];
+      function spawnPoolPartyGp() {
+        gpStart = performance.now();
+        const cols = ['#06b6d4', '#22d3ee', '#facc15', '#f97316', '#ffffff'];
+        gpBubbles = Array.from({ length: 82 }, (_, i) => ({
+          x: Math.random() * canvas.width,
+          y: canvas.height + Math.random() * 260,
+          r: 6 + Math.random() * 22,
+          vy: 10 + Math.random() * 16,
+          vx: (Math.random() - 0.5) * 4,
+          col: cols[i % cols.length]
+        }));
+      }
+      function drawPoolPartyGp() {
+        const elapsed = performance.now() - gpStart;
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const riseP = Math.max(0, Math.min(1, elapsed / 760));
+        const dropP = elapsed > 1060 ? Math.max(0, Math.min(1, (elapsed - 1060) / 860)) : 0;
+        const waterY = elapsed <= 1060 ? H - riseP * (H + 160) : -160 + dropP * (H + 260);
+        // Tropical wave curtain
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        for (let x = 0; x <= W + 40; x += 40) {
+          const y = waterY + Math.sin(x * 0.008 + elapsed * 0.012) * 34;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        const wG = ctx.createLinearGradient(0, waterY - 40, 0, H);
+        wG.addColorStop(0, 'rgba(34, 211, 238, 0.96)');
+        wG.addColorStop(0.28, 'rgba(6, 182, 212, 0.98)');
+        wG.addColorStop(0.75, 'rgba(8, 51, 68, 0.99)');
+        wG.addColorStop(1, 'rgba(6, 26, 38, 1)');
+        ctx.fillStyle = wG;
+        ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 6;
+        ctx.shadowColor = '#f97316';
+        ctx.shadowBlur = 22;
+        ctx.stroke();
+        ctx.restore();
+        // Cannon barrage orange-gold flare rings
+        const env = elapsed < 200 ? elapsed / 200 : elapsed > 1250 ? Math.max(0, 1 - (elapsed - 1250) / 680) : 1;
+        for (let k = 0; k < 3; k++) {
+          const kp = Math.max(0, Math.min(1, (elapsed - 240 - k * 140) / 560));
+          if (kp <= 0 || kp >= 1) continue;
+          const rx = W * (0.24 + k * 0.26);
+          const ry = H * (0.38 + (k % 2) * 0.22);
+          ctx.save();
+          ctx.globalAlpha = Math.sin(kp * Math.PI) * 0.85 * env;
+          ctx.strokeStyle = k === 1 ? '#facc15' : '#f97316';
+          ctx.shadowColor = '#f97316';
+          ctx.shadowBlur = 24;
+          ctx.lineWidth = 5 * (1 - kp * 0.5);
+          ctx.beginPath();
+          ctx.arc(rx, ry, 24 + kp * 220, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        for (const b of gpBubbles) {
+          b.y -= b.vy;
+          b.x += b.vx + Math.sin(elapsed * 0.01 + b.r) * 1.2;
+          ctx.save();
+          ctx.globalAlpha = 0.78 * env;
+          ctx.strokeStyle = b.col;
+          ctx.fillStyle = b.col;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 0.22 * env;
+          ctx.fill();
+          ctx.restore();
+        }
+        animId = requestAnimationFrame(drawPoolPartyGp);
+      }
+
+      let melStart = 0;
+      let melSparks = [];
+      function spawnCovenMel() {
+        melStart = performance.now();
+        const cols = ['#d4af37', '#c026d3', '#f43f5e', '#fde68a'];
+        melSparks = Array.from({ length: 76 }, (_, i) => ({
+          angle: (i / 76) * Math.PI * 2,
+          radius: 40 + Math.random() * 140,
+          speed: 9 + Math.random() * 16,
+          size: 4 + Math.random() * 10,
+          col: cols[i % cols.length],
+          delay: 260 + Math.random() * 440
+        }));
+      }
+      function drawCovenMel() {
+        const elapsed = performance.now() - melStart;
+        const W = canvas.width;
+        const H = canvas.height;
+        const cx = W * 0.5;
+        const cy = H * 0.5;
+        ctx.clearRect(0, 0, W, H);
+        let veil = 0;
+        if (elapsed < 360) veil = (elapsed / 360) * 0.5;
+        else if (elapsed < 760) veil = 0.5 + ((elapsed - 360) / 400) * 0.5;
+        else if (elapsed < 1040) veil = 1.0;
+        else veil = Math.max(0, 1 - (elapsed - 1040) / 860);
+        if (veil > 0.005) {
+          const bgG = ctx.createRadialGradient(cx, cy, 30, cx, cy, W * 0.72);
+          bgG.addColorStop(0, 'rgba(42, 10, 48, ' + veil.toFixed(3) + ')');
+          bgG.addColorStop(0.55, 'rgba(16, 6, 22, ' + veil.toFixed(3) + ')');
+          bgG.addColorStop(1, 'rgba(8, 3, 12, ' + veil.toFixed(3) + ')');
+          ctx.fillStyle = bgG;
+          ctx.fillRect(0, 0, W, H);
+        }
+        const env = elapsed < 220 ? elapsed / 220 : elapsed > 1280 ? Math.max(0, 1 - (elapsed - 1280) / 820) : 1;
+        const growP = Math.max(0, Math.min(1, elapsed / 780));
+        const r = 90 + growP * (H * 0.42);
+        // Rotating Coven Eclipse Sigil
+        ctx.save();
+        ctx.globalAlpha = env * 0.94;
+        ctx.translate(cx, cy);
+        ctx.rotate(elapsed * 0.0018);
+        ctx.strokeStyle = '#d4af37';
+        ctx.shadowColor = '#c026d3';
+        ctx.shadowBlur = 28;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#c026d3';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let k = 0; k < 8; k++) {
+          ctx.save();
+          ctx.rotate((k * Math.PI) / 4);
+          ctx.strokeStyle = k % 2 === 0 ? '#d4af37' : '#f43f5e';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(r * 0.25, 0);
+          ctx.lineTo(r * 0.98, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+        for (const sp of melSparks) {
+          if (elapsed < sp.delay) continue;
+          sp.radius += sp.speed;
+          const x = cx + Math.cos(sp.angle + elapsed * 0.0015) * sp.radius;
+          const y = cy + Math.sin(sp.angle + elapsed * 0.0015) * sp.radius;
+          drawPolarisStar(x, y, sp.size, elapsed * 0.004, sp.col, env * 0.9);
+        }
+        if (elapsed >= 700 && elapsed <= 1080) {
+          const fp = Math.sin(((elapsed - 700) / 380) * Math.PI);
+          const fG = ctx.createRadialGradient(cx, cy, 20, cx, cy, W * 0.72);
+          fG.addColorStop(0, 'rgba(254, 243, 199, ' + (0.78 * fp).toFixed(3) + ')');
+          fG.addColorStop(0.45, 'rgba(192, 38, 211, ' + (0.45 * fp).toFixed(3) + ')');
+          fG.addColorStop(1, 'rgba(244, 63, 94, 0)');
+          ctx.fillStyle = fG;
+          ctx.fillRect(0, 0, W, H);
+        }
+        animId = requestAnimationFrame(drawCovenMel);
+      }
+
       function resetCustomMedia(isInit) {
         if (customVideo) {
           customVideo.pause();
@@ -4454,6 +5186,7 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
         if (timer) clearTimeout(timer);
         if (animId) cancelAnimationFrame(animId);
         stage.classList.remove('playing');
+        stage.classList.remove('canvas-only');
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         resetCustomMedia(true);
 
@@ -4760,6 +5493,54 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
           }
           spawnBubbles();
           drawBubbles();
+        } else if (activeEffect === 'winterblessed-senna') {
+          stage.classList.add('canvas-only');
+          spawnWinterblessedUlt();
+          drawWinterblessedUlt();
+          timer = setTimeout(() => {
+            stage.classList.remove('playing');
+            stage.classList.remove('canvas-only');
+            if (animId) cancelAnimationFrame(animId);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            notifyTransitionDone();
+          }, 2200);
+          return;
+        } else if (activeEffect === 'pandemonium-kindred') {
+          stage.classList.add('canvas-only');
+          spawnPandemoniumKindred();
+          drawPandemoniumKindred();
+          timer = setTimeout(() => {
+            stage.classList.remove('playing');
+            stage.classList.remove('canvas-only');
+            if (animId) cancelAnimationFrame(animId);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            notifyTransitionDone();
+          }, 2150);
+          return;
+        } else if (activeEffect === 'pool-party-gangplank') {
+          stage.classList.add('canvas-only');
+          spawnPoolPartyGp();
+          drawPoolPartyGp();
+          timer = setTimeout(() => {
+            stage.classList.remove('playing');
+            stage.classList.remove('canvas-only');
+            if (animId) cancelAnimationFrame(animId);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            notifyTransitionDone();
+          }, 2050);
+          return;
+        } else if (activeEffect === 'coven-mel') {
+          stage.classList.add('canvas-only');
+          spawnCovenMel();
+          drawCovenMel();
+          timer = setTimeout(() => {
+            stage.classList.remove('playing');
+            stage.classList.remove('canvas-only');
+            if (animId) cancelAnimationFrame(animId);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            notifyTransitionDone();
+          }, 2150);
+          return;
         } else if (activeEffect === 'rain-shepherd-milio') {
           if (customVideo) {
             customVideo.src = '/api/theme-asset/milio-rain-shepherd-transition.mp4?t=' + Date.now();
@@ -5278,6 +6059,9 @@ const OBS_LOL_ABILITY_BAR_HTML = `<!DOCTYPE html>
     body.champ-fx-heartsteel-kayn.kayn-form-rhaast .ab-svg { filter: drop-shadow(0 0 16px rgba(255, 30, 86, 0.92)) drop-shadow(0 0 8px rgba(249, 115, 22, 0.8)); }
     body.champ-fx-battle-academia-ezreal .ab-svg { filter: drop-shadow(3px 3px 0 rgba(5, 8, 22, 0.95)) drop-shadow(0 0 14px rgba(0, 229, 255, 0.85)) drop-shadow(0 0 8px rgba(250, 204, 21, 0.65)); }
     body.champ-fx-storm-dragon-leesin .ab-svg { filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.88)) drop-shadow(0 0 9px rgba(129, 140, 248, 0.72)) drop-shadow(0 0 7px rgba(245, 158, 11, 0.68)); }
+    body.champ-fx-pool-party-gangplank .ab-svg { filter: drop-shadow(0 0 14px rgba(6, 182, 212, 0.85)) drop-shadow(0 0 8px rgba(249, 115, 22, 0.72)) drop-shadow(0 0 6px rgba(250, 204, 21, 0.65)); }
+    body.champ-fx-pandemonium-kindred .ab-svg { filter: drop-shadow(0 0 16px rgba(255, 30, 107, 0.9)) drop-shadow(0 0 10px rgba(168, 85, 247, 0.78)); }
+    body.champ-fx-coven-mel .ab-svg { filter: drop-shadow(0 0 14px rgba(192, 38, 211, 0.85)) drop-shadow(0 0 9px rgba(212, 175, 55, 0.72)) drop-shadow(0 0 6px rgba(244, 63, 94, 0.6)); }
     body.champ-fx-inkshadow .ab-svg { filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.78)) drop-shadow(0 0 6px rgba(0, 229, 255, 0.72)); }
     .ab-viktor-arc-a { animation: abViktorArcA 1.15s steps(3, end) infinite; }
     .ab-viktor-arc-b { animation: abViktorArcB 1.45s steps(3, end) infinite; }
@@ -8602,6 +9386,263 @@ body.champ-fx-storm-dragon-leesin .lb-lp-fill,
 body.champ-fx-storm-dragon-leesin .goal-fill,
 body.champ-fx-storm-dragon-leesin .sp-prog-fill { background: linear-gradient(90deg, #818cf8, #38bdf8, #f59e0b) !important; }
 
+/* ===== GANGPLANK — POOL PARTY (Tropical Lagoon Turquoise, Tiki BBQ Orange & Sunbeam Gold) ===== */
+body.champ-fx-pool-party-gangplank .msg-row {
+  background:
+    linear-gradient(95deg, rgba(6, 182, 212, 0.18), rgba(249, 115, 22, 0.12) 58%, rgba(250, 204, 21, 0.09)),
+    linear-gradient(135deg, #061a26, #16100c) !important;
+  border: 1.5px solid rgba(6, 182, 212, 0.82) !important;
+  border-left: 4px solid #f97316 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 18px rgba(6, 182, 212, 0.28), inset 0 0 10px rgba(250, 204, 21, 0.16) !important;
+}
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.map-cover' && s !== '.cover').map((s) => `body.champ-fx-pool-party-gangplank ${s}`).join(',\n')} {
+  background:
+    radial-gradient(circle at 14% 16%, rgba(6, 182, 212, 0.28), transparent 48%),
+    radial-gradient(circle at 86% 84%, rgba(249, 115, 22, 0.24), transparent 48%),
+    radial-gradient(circle at 52% 0%, rgba(250, 204, 21, 0.16), transparent 42%),
+    linear-gradient(145deg, rgba(6, 26, 38, 0.96), rgba(22, 16, 12, 0.97)) !important;
+  border: 2px solid #06b6d4 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72), 0 0 26px rgba(6, 182, 212, 0.36), inset 0 0 0 2.5px rgba(6, 26, 38, 0.92), inset 0 0 0 4px rgba(249, 115, 22, 0.62) !important;
+}
+body.champ-fx-pool-party-gangplank .map-cover,
+body.champ-fx-pool-party-gangplank .cover {
+  background: linear-gradient(155deg, rgba(6, 26, 38, 0.95), rgba(22, 16, 12, 0.97)) !important;
+  border: 2.5px solid #06b6d4 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 18px rgba(6, 182, 212, 0.48), inset 0 0 0 1.5px rgba(250, 204, 21, 0.72) !important;
+}
+body.champ-fx-pool-party-gangplank .alert-card.visible {
+  border: 2px solid #06b6d4 !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), 0 0 30px rgba(6, 182, 212, 0.52), inset 0 0 0 3px #061a26, inset 0 0 0 4.5px rgba(249, 115, 22, 0.85) !important;
+}
+body.champ-fx-pool-party-gangplank .gs-title,
+body.champ-fx-pool-party-gangplank .gs-champ-name,
+body.champ-fx-pool-party-gangplank .lb-rank,
+body.champ-fx-pool-party-gangplank .sp-title,
+body.champ-fx-pool-party-gangplank .goal-title,
+body.champ-fx-pool-party-gangplank .poll-q,
+body.champ-fx-pool-party-gangplank .gw-title,
+body.champ-fx-pool-party-gangplank .sched-title,
+body.champ-fx-pool-party-gangplank .al-author,
+body.champ-fx-pool-party-gangplank .lt-topic,
+body.champ-fx-pool-party-gangplank .qna-author,
+body.champ-fx-pool-party-gangplank .tron-topic,
+body.champ-fx-pool-party-gangplank .val-rank-name { color: #f0fdfa !important; text-shadow: 0 0 12px rgba(6, 182, 212, 0.85), 0 0 8px rgba(249, 115, 22, 0.6) !important; }
+body.champ-fx-pool-party-gangplank .gs-lp-fill,
+body.champ-fx-pool-party-gangplank .lb-lp-fill,
+body.champ-fx-pool-party-gangplank .goal-fill,
+body.champ-fx-pool-party-gangplank .sp-prog-fill { background: linear-gradient(90deg, #06b6d4, #facc15, #f97316) !important; }
+
+/* ===== KINDRED — PANDEMONIUM (High-Quality Wolf UI Crests, Neon Crimson-Magenta & Spectral Violet) ===== */
+@keyframes wolfCrestFloat {
+  0%, 100% { transform: translateY(0px) rotate(-2deg) scale(1); filter: drop-shadow(0 0 14px rgba(255, 30, 107, 0.85)) drop-shadow(0 0 26px rgba(168, 85, 247, 0.65)); }
+  50% { transform: translateY(-5px) rotate(2deg) scale(1.04); filter: drop-shadow(0 0 20px rgba(255, 30, 107, 0.98)) drop-shadow(0 0 34px rgba(168, 85, 247, 0.85)); }
+}
+body.champ-fx-pandemonium-kindred .msg-row {
+  background:
+    linear-gradient(95deg, rgba(255, 30, 107, 0.16), rgba(168, 85, 247, 0.12) 55%, rgba(226, 232, 240, 0.06)),
+    linear-gradient(135deg, #0c0616, #180612) !important;
+  border: 1.5px solid rgba(255, 30, 107, 0.78) !important;
+  border-left: 4px solid #a855f7 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 0 18px rgba(255, 30, 107, 0.28), inset 0 0 10px rgba(168, 85, 247, 0.22) !important;
+}
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.map-cover' && s !== '.cover').map((s) => `body.champ-fx-pandemonium-kindred ${s}`).join(',\n')} {
+  position: relative;
+  overflow: visible !important;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(255, 30, 107, 0.24), transparent 46%),
+    radial-gradient(circle at 86% 82%, rgba(168, 85, 247, 0.26), transparent 48%),
+    radial-gradient(circle at 50% 0%, rgba(226, 232, 240, 0.1), transparent 42%),
+    linear-gradient(145deg, rgba(12, 6, 22, 0.97), rgba(24, 6, 18, 0.98)) !important;
+  border: 2px solid #ff1e6b !important;
+  border-radius: 10px !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.82), 0 0 28px rgba(255, 30, 107, 0.36), inset 0 0 0 2.5px rgba(12, 6, 22, 0.94), inset 0 0 0 4px rgba(168, 85, 247, 0.62) !important;
+}
+body.champ-fx-pandemonium-kindred :is(.gs-card, .lb-bar, .sp-card, .goal-wrap, .poll-card, .gw-card, .sched-card, .val-card, .lt-card, .qna-card)::after {
+  content: "";
+  position: absolute;
+  top: -30px;
+  right: -18px;
+  width: 88px;
+  height: 88px;
+  background-image: url("/api/theme-asset/kindred-pandemonium-wolf.png");
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  pointer-events: none;
+  z-index: 18;
+  animation: wolfCrestFloat 3.6s ease-in-out infinite;
+}
+body.champ-fx-pandemonium-kindred .map-cover,
+body.champ-fx-pandemonium-kindred .cover {
+  position: relative;
+  overflow: visible !important;
+  background: linear-gradient(155deg, rgba(12, 6, 22, 0.95), rgba(24, 6, 18, 0.98)) !important;
+  border: 2.5px solid #ff1e6b !important;
+  border-radius: 8px !important;
+  box-shadow: 0 0 20px rgba(255, 30, 107, 0.52), inset 0 0 0 1.5px rgba(168, 85, 247, 0.72) !important;
+}
+body.champ-fx-pandemonium-kindred .map-cover::after,
+body.champ-fx-pandemonium-kindred .cover::after {
+  content: "";
+  position: absolute;
+  top: -42px;
+  right: -22px;
+  width: 132px;
+  height: 132px;
+  background-image: url("/api/theme-asset/kindred-pandemonium-wolf.png");
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  pointer-events: none;
+  z-index: 18;
+  animation: wolfCrestFloat 3.4s ease-in-out infinite;
+}
+body.champ-fx-pandemonium-kindred .alert-card.visible {
+  overflow: visible !important;
+  border: 2px solid #ff1e6b !important;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.85), 0 0 34px rgba(255, 30, 107, 0.58), inset 0 0 0 3px #0c0616, inset 0 0 0 4.5px rgba(168, 85, 247, 0.85) !important;
+}
+body.champ-fx-pandemonium-kindred .alert-card.visible::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='10' fill='%230c0616' stroke='%23e2e8f0' stroke-width='1.8'/%3E%3Cpath d='M14 5 A9 9 0 0 1 14 23 A5 5 0 0 0 14 5 Z' fill='%23ff1e6b'/%3E%3Ccircle cx='14' cy='10' r='2' fill='%23e2e8f0'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9;
+}
+body.champ-fx-pandemonium-kindred .alert-card.visible::after {
+  content: "";
+  position: absolute;
+  right: -20px;
+  top: -26px;
+  width: 86px;
+  height: 86px;
+  background-image: url("/api/theme-asset/kindred-pandemonium-wolf.png");
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  pointer-events: none;
+  z-index: 18;
+  animation: wolfCrestFloat 3.2s ease-in-out infinite;
+}
+#omniKindredWolfBadge {
+  position: fixed;
+  top: 10px;
+  right: 12px;
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 95;
+  display: none;
+  animation: wolfCrestFloat 3.6s ease-in-out infinite;
+}
+#omniKindredWolfBadge.visible { display: block; }
+body.champ-fx-pandemonium-kindred .gs-title,
+body.champ-fx-pandemonium-kindred .gs-champ-name,
+body.champ-fx-pandemonium-kindred .lb-rank,
+body.champ-fx-pandemonium-kindred .sp-title,
+body.champ-fx-pandemonium-kindred .goal-title,
+body.champ-fx-pandemonium-kindred .poll-q,
+body.champ-fx-pandemonium-kindred .gw-title,
+body.champ-fx-pandemonium-kindred .sched-title,
+body.champ-fx-pandemonium-kindred .al-author,
+body.champ-fx-pandemonium-kindred .lt-topic,
+body.champ-fx-pandemonium-kindred .qna-author,
+body.champ-fx-pandemonium-kindred .tron-topic,
+body.champ-fx-pandemonium-kindred .val-rank-name { color: #fdf2f8 !important; text-shadow: 0 0 12px rgba(255, 30, 107, 0.88), 0 0 8px rgba(168, 85, 247, 0.72) !important; }
+body.champ-fx-pandemonium-kindred .gs-lp-fill,
+body.champ-fx-pandemonium-kindred .lb-lp-fill,
+body.champ-fx-pandemonium-kindred .goal-fill,
+body.champ-fx-pandemonium-kindred .sp-prog-fill { background: linear-gradient(90deg, #a855f7, #ff1e6b, #e2e8f0) !important; }
+
+/* ===== MEL — COVEN (Old Gods Plum-Velvet, Antique Ritual Gold & Blood-Thorn Crimson) ===== */
+body.champ-fx-coven-mel .msg-row {
+  background:
+    linear-gradient(95deg, rgba(192, 38, 211, 0.16), rgba(212, 175, 55, 0.10) 56%, rgba(244, 63, 94, 0.08)),
+    linear-gradient(135deg, #0e0614, #160812) !important;
+  border: 1.5px solid rgba(212, 175, 55, 0.76) !important;
+  border-left: 4px solid #c026d3 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 0 18px rgba(192, 38, 211, 0.28), inset 0 0 10px rgba(212, 175, 55, 0.18) !important;
+}
+${ALL_OVERLAY_CARDS_SEL.filter((s) => s !== '.map-cover' && s !== '.cover').map((s) => `body.champ-fx-coven-mel ${s}`).join(',\n')} {
+  background:
+    radial-gradient(circle at 14% 16%, rgba(192, 38, 211, 0.24), transparent 48%),
+    radial-gradient(circle at 86% 84%, rgba(244, 63, 94, 0.20), transparent 46%),
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.16), transparent 42%),
+    linear-gradient(145deg, rgba(14, 6, 20, 0.97), rgba(22, 8, 18, 0.98)) !important;
+  border: 2px solid #d4af37 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.84), 0 0 28px rgba(192, 38, 211, 0.34), inset 0 0 0 2.5px rgba(14, 6, 20, 0.94), inset 0 0 0 4px rgba(192, 38, 211, 0.56) !important;
+}
+body.champ-fx-coven-mel .map-cover,
+body.champ-fx-coven-mel .cover {
+  background: linear-gradient(155deg, rgba(14, 6, 20, 0.95), rgba(22, 8, 18, 0.98)) !important;
+  border: 2.5px solid #d4af37 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 0 18px rgba(192, 38, 211, 0.48), inset 0 0 0 1.5px rgba(244, 63, 94, 0.65) !important;
+}
+body.champ-fx-coven-mel .alert-card.visible {
+  border: 2px solid #d4af37 !important;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.85), 0 0 32px rgba(192, 38, 211, 0.52), inset 0 0 0 3px #0e0614, inset 0 0 0 4.5px rgba(244, 63, 94, 0.78) !important;
+}
+body.champ-fx-coven-mel .alert-card.visible::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='9.5' fill='none' stroke='%23d4af37' stroke-width='1.6'/%3E%3Cpath d='M14 4 L16.5 11.5 L24 14 L16.5 16.5 L14 24 L11.5 16.5 L4 14 L11.5 11.5 Z' fill='%23c026d3' stroke='%23fde68a' stroke-width='0.9'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9;
+}
+body.champ-fx-coven-mel .alert-card.visible::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 3 A9 9 0 1 0 15 21 A6.5 6.5 0 1 1 15 3 Z' fill='%23d4af37' stroke='%23f43f5e' stroke-width='0.9'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9;
+}
+body.champ-fx-coven-mel .gs-title,
+body.champ-fx-coven-mel .gs-champ-name,
+body.champ-fx-coven-mel .lb-rank,
+body.champ-fx-coven-mel .sp-title,
+body.champ-fx-coven-mel .goal-title,
+body.champ-fx-coven-mel .poll-q,
+body.champ-fx-coven-mel .gw-title,
+body.champ-fx-coven-mel .sched-title,
+body.champ-fx-coven-mel .al-author,
+body.champ-fx-coven-mel .lt-topic,
+body.champ-fx-coven-mel .qna-author,
+body.champ-fx-coven-mel .tron-topic,
+body.champ-fx-coven-mel .val-rank-name { color: #fdf4ff !important; text-shadow: 0 0 12px rgba(192, 38, 211, 0.85), 0 0 8px rgba(212, 175, 55, 0.68) !important; }
+body.champ-fx-coven-mel .gs-lp-fill,
+body.champ-fx-coven-mel .lb-lp-fill,
+body.champ-fx-coven-mel .goal-fill,
+body.champ-fx-coven-mel .sp-prog-fill { background: linear-gradient(90deg, #c026d3, #d4af37, #f43f5e) !important; }
+
 @keyframes zoeRuneSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
@@ -10306,6 +11347,45 @@ body.champ-fx-storm-dragon-leesin:is(.style-pill-bubbles, .chat-theme-pill-bubbl
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), 0 0 18px rgba(56, 189, 248, 0.38), inset 0 0 0 1.5px rgba(245, 158, 11, 0.45) !important;
 }
 
+/* 2b. Gangplank — Pool Party (Tropical Turquoise & Tiki Sunset Pill-Bubbles) */
+body.champ-fx-pool-party-gangplank:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  background: linear-gradient(95deg, #0891b2, #06b6d4 52%, #f97316) !important;
+  border: 1.8px solid #facc15 !important;
+  box-shadow: 0 3px 14px rgba(6, 182, 212, 0.52), 0 0 10px rgba(249, 115, 22, 0.42) !important;
+}
+body.champ-fx-pool-party-gangplank:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  background: radial-gradient(circle at 15% 20%, rgba(6, 182, 212, 0.2), transparent 55%), linear-gradient(145deg, #061a26, #16100c) !important;
+  border: 2px solid #06b6d4 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.62), 0 0 18px rgba(6, 182, 212, 0.35), inset 0 0 0 1.5px rgba(249, 115, 22, 0.48) !important;
+}
+
+/* 2c. Kindred — Pandemonium (Lamb Ivory Stillness Pill & Wolf Crimson-Violet Bubble) */
+body.champ-fx-pandemonium-kindred:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  background: linear-gradient(95deg, #ff1e6b, #a855f7 65%, #3b0764) !important;
+  border: 1.8px solid #e2e8f0 !important;
+  box-shadow: 0 3px 16px rgba(255, 30, 107, 0.6), 0 0 12px rgba(168, 85, 247, 0.5) !important;
+}
+body.champ-fx-pandemonium-kindred:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  background: radial-gradient(circle at 14% 18%, rgba(255, 30, 107, 0.2), transparent 55%), linear-gradient(145deg, #0c0616, #180612) !important;
+  border: 2px solid #ff1e6b !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.72), 0 0 20px rgba(255, 30, 107, 0.38), inset 0 0 0 1.5px rgba(168, 85, 247, 0.55) !important;
+}
+
+/* 2d. Mel — Coven (Old Gods Plum-Velvet & Burnished Ritual Gold Pill-Bubbles) */
+body.champ-fx-coven-mel:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
+  background: linear-gradient(95deg, #701a75, #c026d3 55%, #f43f5e) !important;
+  border: 1.8px solid #d4af37 !important;
+  box-shadow: 0 3px 14px rgba(192, 38, 211, 0.55), 0 0 10px rgba(212, 175, 55, 0.45) !important;
+}
+body.champ-fx-coven-mel:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-bubble-body {
+  background: radial-gradient(circle at 15% 20%, rgba(192, 38, 211, 0.18), transparent 55%), linear-gradient(145deg, #0e0614, #160812) !important;
+  border: 2px solid #d4af37 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.72), 0 0 18px rgba(192, 38, 211, 0.36), inset 0 0 0 1.5px rgba(244, 63, 94, 0.42) !important;
+}
+
 /* 3. Kayn — HEARTSTEEL (Dynamic 3-Form: Base Dual, Shadow Cyan, Rhaast Crimson) */
 body.champ-fx-heartsteel-kayn:is(.style-pill-bubbles, .chat-theme-pill-bubbles) .msg-head-pill {
   background: linear-gradient(95deg, #00f0ff, #ff1e56) !important;
@@ -10547,7 +11627,7 @@ body.champ-pack-active.chat-theme-tron .msg-row {
   }
   function applyChampPack(pack){
     const r = document.documentElement;
-    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-true-damage-ekko', 'champ-fx-bewitching-mf', 'champ-fx-arcana-duo', 'champ-fx-arcanist-zoe', 'champ-fx-rain-shepherd-milio', 'champ-fx-winterblessed-senna', 'champ-fx-heartsteel-kayn', 'champ-fx-battle-academia-ezreal', 'champ-fx-storm-dragon-leesin', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
+    document.body.classList.remove('champ-pack-active', 'champ-has-skin-art', 'champ-fx-jinx-glitch', 'champ-fx-kda-firestarter', 'champ-fx-kda-all-out', 'champ-fx-risen-legend', 'champ-fx-inkshadow', 'champ-fx-dark-cosmic', 'champ-fx-black-rose', 'champ-fx-ravenborn', 'champ-fx-elementalist', 'champ-fx-high-noon', 'champ-fx-arcane-prestige', 'champ-fx-prestige-cosmic', 'champ-fx-god-king', 'champ-fx-radiant-cloud', 'champ-fx-soul-fighter', 'champ-fx-blossom-springs', 'champ-fx-zaun-lab', 'champ-fx-crime-city', 'champ-fx-prestige-rose', 'champ-fx-dj-sona', 'champ-fx-arcane-fractured', 'champ-fx-eve-firestarter', 'champ-fx-ahri-firestarter', 'champ-fx-unbound-thresh', 'champ-fx-revenant-reign', 'champ-fx-final-boss', 'champ-fx-creator-viktor', 'champ-fx-withered-rose-zeri', 'champ-fx-forecast-janna', 'champ-fx-arcade-hecarim', 'champ-fx-space-groove-gwen', 'champ-fx-true-damage-ekko', 'champ-fx-bewitching-mf', 'champ-fx-arcana-duo', 'champ-fx-arcanist-zoe', 'champ-fx-rain-shepherd-milio', 'champ-fx-winterblessed-senna', 'champ-fx-heartsteel-kayn', 'champ-fx-battle-academia-ezreal', 'champ-fx-storm-dragon-leesin', 'champ-fx-pool-party-gangplank', 'champ-fx-pandemonium-kindred', 'champ-fx-coven-mel', 'champ-fx-spirit-blossom', 'champ-fx-nightbringer', 'champ-fx-project-cyber', 'champ-fx-ruined-mist', 'champ-fx-neon-pulse', 'champ-fx-hextech');
     r.style.removeProperty('--ct-skin-splash');
     if (!pack || !pack.id) return;
     document.body.classList.add('champ-pack-active');
@@ -10580,9 +11660,23 @@ body.champ-pack-active.chat-theme-tron .msg-row {
     } else if (charEl) {
       charEl.classList.remove('visible');
     }
+    let wolfBadge = document.getElementById('omniKindredWolfBadge');
+    const isChatOrMinimalPage = Boolean(document.getElementById('chat') || document.querySelector('.chat-wrap'));
+    if (isChatOrMinimalPage && pack.effect === 'pandemonium-kindred') {
+      if (!wolfBadge) {
+        wolfBadge = document.createElement('img');
+        wolfBadge.id = 'omniKindredWolfBadge';
+        wolfBadge.alt = 'Pandemonium Wolf';
+        document.body.appendChild(wolfBadge);
+      }
+      wolfBadge.src = '/api/theme-asset/kindred-pandemonium-wolf.png';
+      wolfBadge.classList.add('visible');
+    } else if (wolfBadge) {
+      wolfBadge.classList.remove('visible');
+    }
     syncViktorLightning(Boolean(pack && pack.effect === 'creator-viktor'));
     syncAkaliEdgeFx(Boolean(pack && pack.effect === 'kda-firestarter'));
-    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'rain-shepherd-milio', 'winterblessed-senna', 'heartsteel-kayn', 'battle-academia-ezreal', 'storm-dragon-leesin', 'inkshadow', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
+    const sigFx = ['revenant-reign', 'dj-sona', 'kda-all-out', 'zaun-lab', 'withered-rose-zeri', 'forecast-janna', 'arcade-hecarim', 'space-groove-gwen', 'true-damage-ekko', 'bewitching-mf', 'arcana-duo', 'arcanist-zoe', 'rain-shepherd-milio', 'winterblessed-senna', 'heartsteel-kayn', 'battle-academia-ezreal', 'storm-dragon-leesin', 'pool-party-gangplank', 'pandemonium-kindred', 'coven-mel', 'inkshadow', 'eve-firestarter', 'risen-legend', 'ahri-firestarter', 'elementalist', 'arcane-fractured'];
     syncSignatureEdgeFx(pack && sigFx.indexOf(pack.effect) >= 0 ? pack.effect : '');
   }
 
@@ -12577,9 +13671,179 @@ body.champ-pack-active.chat-theme-tron .msg-row {
                 shard: true
               });
             }
+          } else if (m === 'pool-party-gangplank') {
+            // Pool Party Gangplank: Sunlit turquoise water-caustic wave ribbon + Tiki BBQ orange flare + rising pool bubbles
+            const tLead = (now * 0.0002 + i * 0.19) % 1;
+            const headP = samplePoly(poly, tLead);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(6, 182, 212, 0.72)';
+            ctx.lineWidth = 3.0;
+            ctx.shadowColor = '#06b6d4';
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            for (let s = 0; s <= 24; s++) {
+              const pt = samplePoly(poly, (tLead - 0.24 + (s / 24) * 0.24 + 1) % 1);
+              if (s === 0) ctx.moveTo(pt[0], pt[1]);
+              else ctx.lineTo(pt[0], pt[1]);
+            }
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(249, 115, 22, 0.78)';
+            ctx.lineWidth = 2.0;
+            ctx.shadowColor = '#f97316';
+            ctx.beginPath();
+            for (let s = 0; s <= 16; s++) {
+              const pt = samplePoly(poly, (tLead + 0.5 - 0.16 + (s / 16) * 0.16 + 1) % 1);
+              if (s === 0) ctx.moveTo(pt[0], pt[1]);
+              else ctx.lineTo(pt[0], pt[1]);
+            }
+            ctx.stroke();
+            ctx.restore();
+            if (headP) {
+              ctx.save();
+              ctx.fillStyle = '#fef08a';
+              ctx.shadowColor = '#facc15';
+              ctx.shadowBlur = 14;
+              ctx.beginPath();
+              ctx.arc(headP[0], headP[1], 3.2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            if (motes.length < 52 && Math.random() < 0.3) {
+              const bp = samplePoly(poly, Math.random());
+              motes.push({
+                x: bp[0] + (Math.random() - 0.5) * 8,
+                y: bp[1] + (Math.random() - 0.5) * 6,
+                vx: (Math.random() - 0.5) * 0.9,
+                vy: -0.75 - Math.random() * 1.2,
+                life: 1,
+                col: Math.random() < 0.58 ? '#22d3ee' : (Math.random() < 0.8 ? '#facc15' : '#f97316'),
+                r: 2.0 + Math.random() * 2.4,
+                shard: false
+              });
+            }
+          } else if (m === 'pandemonium-kindred') {
+            // Pandemonium Kindred: Dual-nature Wolf (neon crimson-magenta/violet spectral flame) chasing Lamb (pale ivory stillness)
+            const tWolf = (now * 0.00024 + i * 0.21) % 1;
+            const tLamb = (tWolf + 0.5) % 1;
+            const wolfP = samplePoly(poly, tWolf);
+            const lambP = samplePoly(poly, tLamb);
+            ctx.save();
+            // Wolf crimson-violet spectral trail
+            ctx.strokeStyle = 'rgba(255, 30, 107, 0.85)';
+            ctx.lineWidth = 3.2;
+            ctx.shadowColor = '#ff1e6b';
+            ctx.shadowBlur = 16;
+            ctx.beginPath();
+            for (let s = 0; s <= 24; s++) {
+              const pt = samplePoly(poly, (tWolf - 0.26 + (s / 24) * 0.26 + 1) % 1);
+              if (s === 0) ctx.moveTo(pt[0], pt[1]);
+              else ctx.lineTo(pt[0], pt[1]);
+            }
+            ctx.stroke();
+            // Lamb pale ivory-violet stillness arc
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.78)';
+            ctx.lineWidth = 2.0;
+            ctx.shadowColor = '#a855f7';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            for (let s = 0; s <= 18; s++) {
+              const pt = samplePoly(poly, (tLamb - 0.18 + (s / 18) * 0.18 + 1) % 1);
+              if (s === 0) ctx.moveTo(pt[0], pt[1]);
+              else ctx.lineTo(pt[0], pt[1]);
+            }
+            ctx.stroke();
+            ctx.restore();
+            if (wolfP) {
+              ctx.save();
+              ctx.fillStyle = '#ff1e6b';
+              ctx.shadowColor = '#ff1e6b';
+              ctx.shadowBlur = 18;
+              ctx.beginPath();
+              ctx.arc(wolfP[0], wolfP[1], 3.8, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            if (lambP) {
+              ctx.save();
+              ctx.fillStyle = '#f8fafc';
+              ctx.shadowColor = '#a855f7';
+              ctx.shadowBlur = 14;
+              ctx.beginPath();
+              ctx.arc(lambP[0], lambP[1], 2.8, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            if (motes.length < 56 && Math.random() < 0.3) {
+              const kp = samplePoly(poly, Math.random());
+              motes.push({
+                x: kp[0] + (Math.random() - 0.5) * 8,
+                y: kp[1] + (Math.random() - 0.5) * 8,
+                vx: (Math.random() - 0.5) * 1.1,
+                vy: -0.7 - Math.random() * 1.35,
+                life: 1,
+                col: Math.random() < 0.5 ? '#ff1e6b' : (Math.random() < 0.8 ? '#a855f7' : '#e2e8f0'),
+                r: 1.6 + Math.random() * 1.9,
+                shard: true
+              });
+            }
+          } else if (m === 'coven-mel') {
+            // Coven Mel: Regal plum-magenta & antique ritual gold eclipse ribbon + crimson occult sparks
+            const tLead = (now * 0.00018 + i * 0.23) % 1;
+            const headP = samplePoly(poly, tLead);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.82)';
+            ctx.lineWidth = 2.4;
+            ctx.shadowColor = '#d4af37';
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            for (let s = 0; s <= 24; s++) {
+              const pt = samplePoly(poly, (tLead - 0.22 + (s / 24) * 0.22 + 1) % 1);
+              if (s === 0) ctx.moveTo(pt[0], pt[1]);
+              else ctx.lineTo(pt[0], pt[1]);
+            }
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(192, 38, 211, 0.72)';
+            ctx.lineWidth = 2.6;
+            ctx.shadowColor = '#c026d3';
+            ctx.beginPath();
+            for (let s = 0; s <= 20; s++) {
+              const pt = samplePoly(poly, (tLead + 0.5 - 0.20 + (s / 20) * 0.20 + 1) % 1);
+              if (s === 0) ctx.moveTo(pt[0], pt[1]);
+              else ctx.lineTo(pt[0], pt[1]);
+            }
+            ctx.stroke();
+            ctx.restore();
+            if (headP) {
+              ctx.save();
+              ctx.fillStyle = '#fde68a';
+              ctx.shadowColor = '#d4af37';
+              ctx.shadowBlur = 16;
+              ctx.beginPath();
+              ctx.arc(headP[0], headP[1], 3.2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = '#c026d3';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(headP[0], headP[1], 6.4 + Math.sin(now * 0.01) * 1.4, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+            if (motes.length < 52 && Math.random() < 0.26) {
+              const mp = samplePoly(poly, Math.random());
+              motes.push({
+                x: mp[0] + (Math.random() - 0.5) * 7,
+                y: mp[1] + (Math.random() - 0.5) * 7,
+                vx: (Math.random() - 0.5) * 0.85,
+                vy: -0.55 - Math.random() * 1.15,
+                life: 1,
+                col: Math.random() < 0.45 ? '#d4af37' : (Math.random() < 0.8 ? '#c026d3' : '#f43f5e'),
+                r: 1.5 + Math.random() * 1.8,
+                shard: true
+              });
+            }
         }
 
-        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && m !== 'bewitching-mf' && m !== 'arcana-duo' && m !== 'arcanist-zoe' && m !== 'rain-shepherd-milio' && m !== 'winterblessed-senna' && m !== 'heartsteel-kayn' && m !== 'battle-academia-ezreal' && m !== 'storm-dragon-leesin' && m !== 'inkshadow' && motes.length < 55 && Math.random() < 0.34) {
+        if (head && m !== 'kda-all-out' && m !== 'zaun-lab' && m !== 'withered-rose-zeri' && m !== 'forecast-janna' && m !== 'arcade-hecarim' && m !== 'space-groove-gwen' && m !== 'true-damage-ekko' && m !== 'bewitching-mf' && m !== 'arcana-duo' && m !== 'arcanist-zoe' && m !== 'rain-shepherd-milio' && m !== 'winterblessed-senna' && m !== 'heartsteel-kayn' && m !== 'battle-academia-ezreal' && m !== 'storm-dragon-leesin' && m !== 'pool-party-gangplank' && m !== 'pandemonium-kindred' && m !== 'coven-mel' && m !== 'inkshadow' && motes.length < 55 && Math.random() < 0.34) {
           motes.push({
             x: head[0] + (Math.random() - 0.5) * 4,
             y: head[1] + (Math.random() - 0.5) * 4,

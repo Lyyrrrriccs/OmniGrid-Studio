@@ -318,7 +318,7 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
   }
   .topbar {
     grid-column: 1 / -1;
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: flex-end; align-items: center;
   }
   .brand-pill {
     display: inline-flex; align-items: center; gap: 12px;
@@ -735,7 +735,6 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
   <div class="grid-overlay"></div>
   <div class="shell">
     <div class="topbar">
-      <div class="brand-pill"><span class="live-dot"></span><span id="scChannel">OMNIGRID STUDIO</span></div>
       <div class="clock" id="scClock">--:--</div>
     </div>
     <div class="hero">
@@ -847,7 +846,7 @@ const OBS_STREAM_SCREEN_HTML = `<!DOCTYPE html>
     headEl.textContent = (state.customHeadlines && state.customHeadlines[activeMode]) || state.headline || def.headline;
     subEl.textContent = (state.customSubtitles && state.customSubtitles[activeMode]) || state.subtitle || def.subtitle;
     if (state.ticker) tickerEl.textContent = state.ticker;
-    if (state.channel) chanEl.textContent = state.channel;
+    if (chanEl && state.channel) chanEl.textContent = state.channel;
     cdBox.classList.toggle('hidden', !def.showCountdown);
   }
 

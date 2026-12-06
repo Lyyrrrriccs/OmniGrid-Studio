@@ -6,6 +6,8 @@
   let activePack = null;
   const akaliSkateImg = new Image();
   akaliSkateImg.src = './assets/akali-ignition-art.png';
+  const kindredWolfImg = new Image();
+  kindredWolfImg.src = './assets/kindred-pandemonium-wolf.png';
 
   function ensureModal() {
     if (modalEl) return modalEl;
@@ -41,6 +43,10 @@
       .otp-emblem { position:absolute; top:50%; left:50%; width:96px; height:96px; border-radius:50%; background:radial-gradient(circle, var(--t2, #0ac8b9) 0%, var(--tbg-b, #020814) 72%); border:3px solid var(--t1, #c8aa6e); box-shadow:0 0 38px var(--t1, #c8aa6e), inset 0 0 20px var(--t2, #0ac8b9); display:flex; align-items:center; justify-content:center; font-size:44px; opacity:0; z-index:5; pointer-events:none; }
       .otp-stage.playing .otp-emblem { animation:otpEmblemPop 1.75s cubic-bezier(0.22,1,0.36,1) forwards; }
       .otp-canvas { position:absolute; inset:0; width:100%; height:100%; z-index:4; pointer-events:none; }
+      .otp-stage.canvas-only .otp-curtain,
+      .otp-stage.canvas-only .otp-ring,
+      .otp-stage.canvas-only .otp-emblem { display:none !important; }
+      .otp-stage.canvas-only .otp-canvas { z-index:7; }
     `;
     document.head.appendChild(style);
 
@@ -154,6 +160,8 @@
     const start = performance.now();
 
     stage.classList.remove('playing');
+    stage.classList.remove('canvas-only');
+    if (fx === 'winterblessed-senna' || fx === 'pandemonium-kindred' || fx === 'pool-party-gangplank' || fx === 'coven-mel') stage.classList.add('canvas-only');
     void stage.offsetWidth;
     stage.classList.add('playing');
 
@@ -195,7 +203,74 @@
     }
 
     let items = [];
-    if (fx === 'crime-city') {
+    let wbChargeStreaks = [];
+    let wbPrisms = [];
+    if (fx === 'winterblessed-senna') {
+      const cols = ['#2dd4bf', '#38bdf8', '#c084fc', '#fde68a', '#ffffff'];
+      wbChargeStreaks = Array.from({ length: 30 }, (_, i) => ({
+        angle: (i / 30) * Math.PI * 2 + (Math.random() - 0.5) * 0.2,
+        dist: 90 + Math.random() * 210,
+        len: 28 + Math.random() * 62,
+        col: cols[i % cols.length],
+        speed: 0.7 + Math.random() * 0.7
+      }));
+      items = Array.from({ length: 78 }, (_, i) => {
+        const isStar = i % 3 === 0;
+        return {
+          isStar,
+          delay: 380 + Math.random() * 520,
+          x: -60 + Math.random() * (W * 0.32),
+          y: H * 0.5 + (Math.random() - 0.5) * H * 0.86,
+          vx: 10 + Math.random() * 20,
+          vy: (Math.random() - 0.5) * 4.5,
+          size: isStar ? 6 + Math.random() * 14 : 8 + Math.random() * 15,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.14,
+          col: cols[i % cols.length],
+          twinkle: Math.random() * Math.PI * 2
+        };
+      });
+      wbPrisms = Array.from({ length: 24 }, (_, i) => ({
+        x: (i / 24) * W + (Math.random() - 0.5) * 70,
+        side: i % 2 === 0 ? -1 : 1,
+        offset: 50 + Math.random() * (H * 0.34),
+        w: 16 + Math.random() * 32,
+        h: 34 + Math.random() * 64,
+        col: cols[i % 4],
+        delay: 420 + (i / 24) * 340
+      }));
+    } else if (fx === 'pandemonium-kindred') {
+      const cols = ['#ff1e6b', '#a855f7', '#e2e8f0', '#38bdf8'];
+      items = Array.from({ length: 68 }, (_, i) => ({
+        x: -60 + Math.random() * (W * 0.4),
+        y: H * (0.15 + Math.random() * 0.7),
+        vx: 10 + Math.random() * 18,
+        vy: (Math.random() - 0.5) * 6,
+        r: 2 + Math.random() * 5,
+        col: cols[i % cols.length],
+        delay: 260 + Math.random() * 500
+      }));
+    } else if (fx === 'pool-party-gangplank') {
+      const cols = ['#06b6d4', '#22d3ee', '#facc15', '#f97316', '#ffffff'];
+      items = Array.from({ length: 68 }, (_, i) => ({
+        x: Math.random() * W,
+        y: H + Math.random() * 200,
+        r: 5 + Math.random() * 16,
+        vy: 8 + Math.random() * 12,
+        vx: (Math.random() - 0.5) * 3,
+        col: cols[i % cols.length]
+      }));
+    } else if (fx === 'coven-mel') {
+      const cols = ['#d4af37', '#c026d3', '#f43f5e', '#fde68a'];
+      items = Array.from({ length: 64 }, (_, i) => ({
+        angle: (i / 64) * Math.PI * 2,
+        radius: 30 + Math.random() * 100,
+        speed: 7 + Math.random() * 13,
+        size: 3 + Math.random() * 8,
+        col: cols[i % cols.length],
+        delay: 260 + Math.random() * 440
+      }));
+    } else if (fx === 'crime-city') {
       const cols = ['#facc15', '#ef4444', '#38bdf8', '#e11d48', '#a855f7'];
       const suits = ['♠', '♥', '♦', '♣'];
       items = Array.from({ length: 40 }, (_, i) => {
@@ -302,6 +377,66 @@
       col: i % 3 === 0 ? '#fde047' : (i % 3 === 1 ? '#ff2e97' : '#ff5a1f'),
       delay: 520 + Math.random() * 380
     }));
+
+    function drawPolarisStar(x, y, r, rot, col, alpha) {
+      if (alpha <= 0.01 || r <= 0.5) return;
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot);
+      ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = Math.min(20, r * 1.15);
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4; const rad = i % 2 === 0 ? r : r * 0.22;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.rotate(Math.PI / 4); ctx.globalAlpha = alpha * 0.72;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4; const rad = i % 2 === 0 ? r * 0.62 : r * 0.14;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.globalAlpha = Math.min(1, alpha * 1.1);
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.17, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSnowflakeCrystal(x, y, r, rot, col, alpha) {
+      if (alpha <= 0.01 || r <= 1) return;
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot);
+      ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = Math.min(14, r * 0.9);
+      ctx.lineWidth = Math.max(1.1, r * 0.11); ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI) / 3; const ca = Math.cos(a); const sa = Math.sin(a);
+        ctx.moveTo(0, 0); ctx.lineTo(ca * r, sa * r);
+        const b1 = r * 0.56; const bl = r * 0.34;
+        ctx.moveTo(ca * b1, sa * b1); ctx.lineTo(ca * b1 + Math.cos(a + 0.65) * bl, sa * b1 + Math.sin(a + 0.65) * bl);
+        ctx.moveTo(ca * b1, sa * b1); ctx.lineTo(ca * b1 + Math.cos(a - 0.65) * bl, sa * b1 + Math.sin(a - 0.65) * bl);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+
+    function drawWinterblessedRoseSeal(sx, sy, r, rot, chargeP, alpha) {
+      if (alpha <= 0.01 || r <= 2) return;
+      const petalCols = ['rgba(45,212,191,0.45)', 'rgba(56,189,248,0.48)', 'rgba(192,132,252,0.45)', 'rgba(245,158,11,0.42)'];
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(sx, sy); ctx.rotate(rot);
+      ctx.strokeStyle = '#fde68a'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 18; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        ctx.save(); ctx.rotate((i * Math.PI) / 4);
+        ctx.fillStyle = petalCols[i % petalCols.length]; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(r * 0.22, 0); ctx.lineTo(r * 0.56, -r * 0.14); ctx.lineTo(r * 0.94, 0); ctx.lineTo(r * 0.56, r * 0.14); ctx.closePath();
+        ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+      ctx.rotate(-rot * 2.2); ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.8; ctx.setLineDash([10, 7]);
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.56, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+      drawPolarisStar(sx, sy, r * (0.42 + chargeP * 0.28), rot * 0.5, '#fef08a', alpha);
+    }
 
     function drawFourPointStar(x, y, r, rot, col, alpha) {
       ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot);
@@ -513,6 +648,209 @@
           ctx.save(); ctx.globalAlpha = 0.85 * env; ctx.fillStyle = e.col; ctx.shadowColor = e.col; ctx.shadowBlur = 12;
           ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         }
+      } else if (fx === 'winterblessed-senna') {
+        const muzzleX = W * 0.085;
+        const chargeP = Math.max(0, Math.min(1, elapsed / 400));
+        const fireP = Math.max(0, Math.min(1, (elapsed - 400) / 380));
+        const fadeOut = elapsed > 1340 ? Math.max(0, 1 - (elapsed - 1340) / 820) : 1;
+        let veilAlpha = 0;
+        if (elapsed < 400) veilAlpha = chargeP * 0.42;
+        else if (elapsed < 760) veilAlpha = 0.42 + ((elapsed - 400) / 360) * 0.58;
+        else if (elapsed < 1040) veilAlpha = 1.0;
+        else veilAlpha = Math.max(0, 1 - (elapsed - 1040) / 860);
+        if (veilAlpha > 0.005) {
+          const bgG = ctx.createLinearGradient(0, 0, W, H);
+          bgG.addColorStop(0, 'rgba(4,12,30,' + veilAlpha.toFixed(3) + ')');
+          bgG.addColorStop(0.35, 'rgba(9,28,52,' + veilAlpha.toFixed(3) + ')');
+          bgG.addColorStop(0.68, 'rgba(26,16,56,' + veilAlpha.toFixed(3) + ')');
+          bgG.addColorStop(1, 'rgba(4,14,34,' + veilAlpha.toFixed(3) + ')');
+          ctx.fillStyle = bgG; ctx.fillRect(0, 0, W, H);
+        }
+        if (elapsed < 560) {
+          const teleAlpha = elapsed < 360 ? chargeP * 0.85 : Math.max(0, 1 - (elapsed - 360) / 200) * 0.85;
+          const teleLen = W * Math.min(1, chargeP * 1.25);
+          const halfH = H * 0.165;
+          ctx.save(); ctx.globalAlpha = teleAlpha;
+          const tG = ctx.createLinearGradient(muzzleX, cy, muzzleX + teleLen, cy);
+          tG.addColorStop(0, 'rgba(253,230,138,0.28)'); tG.addColorStop(0.5, 'rgba(56,189,248,0.18)'); tG.addColorStop(1, 'rgba(45,212,191,0)');
+          ctx.fillStyle = tG; ctx.fillRect(muzzleX, cy - halfH, teleLen, halfH * 2);
+          ctx.strokeStyle = '#fde68a'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(muzzleX, cy - halfH); ctx.lineTo(muzzleX + teleLen, cy - halfH); ctx.moveTo(muzzleX, cy + halfH); ctx.lineTo(muzzleX + teleLen, cy + halfH); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.setLineDash([14, 10]); ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(muzzleX, cy); ctx.lineTo(muzzleX + teleLen, cy); ctx.stroke(); ctx.setLineDash([]);
+          ctx.restore();
+        }
+        if (elapsed < 460) {
+          const sEnv = elapsed < 340 ? chargeP : Math.max(0, 1 - (elapsed - 340) / 120);
+          for (const st of wbChargeStreaks) {
+            const p = Math.max(0, 1 - chargeP * st.speed);
+            const rOuter = st.dist * p + 18; const rInner = Math.max(6, rOuter - st.len * (0.4 + chargeP * 0.8));
+            ctx.save(); ctx.globalAlpha = sEnv * 0.82; ctx.strokeStyle = st.col; ctx.shadowColor = st.col; ctx.shadowBlur = 12; ctx.lineWidth = 2 + chargeP * 1.6; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(muzzleX + Math.cos(st.angle) * rOuter, cy + Math.sin(st.angle) * rOuter); ctx.lineTo(muzzleX + Math.cos(st.angle) * rInner, cy + Math.sin(st.angle) * rInner); ctx.stroke(); ctx.restore();
+          }
+        }
+        if (elapsed >= 400) {
+          const beamFront = muzzleX + Math.pow(fireP, 0.72) * (W + 200);
+          const beamEnv = elapsed < 1260 ? 1 : Math.max(0, 1 - (elapsed - 1260) / 860);
+          const beamSqueeze = elapsed > 1280 ? Math.max(0.08, 1 - (elapsed - 1280) / 800) : 1;
+          const auroraCols = [
+            { col: 'rgba(45,212,191,', yOff: -H * 0.28, amp: 42, freq: 0.0055, speed: 0.0055, thick: H * 0.34 },
+            { col: 'rgba(56,189,248,', yOff: -H * 0.06, amp: 34, freq: 0.0068, speed: 0.0072, thick: H * 0.32 },
+            { col: 'rgba(192,132,252,', yOff: H * 0.14, amp: 40, freq: 0.006, speed: -0.0062, thick: H * 0.34 },
+            { col: 'rgba(245,158,11,', yOff: H * 0.28, amp: 28, freq: 0.0075, speed: 0.005, thick: H * 0.22 }
+          ];
+          ctx.save(); ctx.beginPath(); ctx.rect(0, 0, Math.min(W, beamFront), H); ctx.clip();
+          for (const rib of auroraCols) {
+            ctx.save(); ctx.globalCompositeOperation = 'screen'; const rAlpha = 0.42 * beamEnv;
+            ctx.beginPath();
+            for (let x = 0; x <= W + 48; x += 48) {
+              const y = cy + rib.yOff * beamSqueeze + Math.sin(x * rib.freq + elapsed * rib.speed) * rib.amp;
+              if (x === 0) ctx.moveTo(x, y - rib.thick * 0.5 * beamSqueeze); else ctx.lineTo(x, y - rib.thick * 0.5 * beamSqueeze);
+            }
+            for (let x = W + 48; x >= 0; x -= 48) {
+              const y = cy + rib.yOff * beamSqueeze + Math.sin(x * rib.freq + elapsed * rib.speed) * rib.amp;
+              ctx.lineTo(x, y + rib.thick * 0.5 * beamSqueeze);
+            }
+            ctx.closePath();
+            const rG = ctx.createLinearGradient(0, cy + rib.yOff - rib.thick * 0.6, 0, cy + rib.yOff + rib.thick * 0.6);
+            rG.addColorStop(0, rib.col + '0)'); rG.addColorStop(0.5, rib.col + rAlpha.toFixed(3) + ')'); rG.addColorStop(1, rib.col + '0)');
+            ctx.fillStyle = rG; ctx.fill(); ctx.restore();
+          }
+          for (const pr of wbPrisms) {
+            if (elapsed < pr.delay) continue;
+            const pAge = elapsed - pr.delay; const pA = Math.min(1, pAge / 160) * beamEnv * 0.58;
+            if (pA <= 0.02) continue;
+            const px = pr.x + pAge * 0.06; const py = cy + pr.side * (pr.offset * beamSqueeze + Math.sin(elapsed * 0.008 + pr.x) * 10);
+            ctx.save(); ctx.globalAlpha = pA; ctx.translate(px, py); ctx.fillStyle = pr.col; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(0, -pr.h * 0.5); ctx.lineTo(pr.w * 0.5, 0); ctx.lineTo(0, pr.h * 0.5); ctx.lineTo(-pr.w * 0.5, 0); ctx.closePath();
+            ctx.fill(); ctx.stroke(); ctx.restore();
+          }
+          const outerH = (H * 0.34 + Math.sin(elapsed * 0.028) * 14) * beamSqueeze;
+          const haloG = ctx.createLinearGradient(0, cy - outerH, 0, cy + outerH);
+          haloG.addColorStop(0, 'rgba(45,212,191,0)'); haloG.addColorStop(0.22, 'rgba(56,189,248,' + (0.55 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(0.42, 'rgba(253,230,138,' + (0.85 * beamEnv).toFixed(3) + ')'); haloG.addColorStop(0.5, 'rgba(255,255,255,' + (0.98 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(0.58, 'rgba(253,230,138,' + (0.85 * beamEnv).toFixed(3) + ')'); haloG.addColorStop(0.78, 'rgba(192,132,252,' + (0.55 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(1, 'rgba(192,132,252,0)');
+          ctx.fillStyle = haloG; ctx.fillRect(muzzleX - 24, cy - outerH, beamFront - muzzleX + 48, outerH * 2);
+          const coreH = (32 + Math.sin(elapsed * 0.045) * 7) * beamSqueeze;
+          const coreG = ctx.createLinearGradient(0, cy - coreH, 0, cy + coreH);
+          coreG.addColorStop(0, 'rgba(254,240,138,0)'); coreG.addColorStop(0.3, 'rgba(254,240,138,' + (0.92 * beamEnv).toFixed(3) + ')');
+          coreG.addColorStop(0.5, 'rgba(255,255,255,' + beamEnv.toFixed(3) + ')'); coreG.addColorStop(0.7, 'rgba(254,240,138,' + (0.92 * beamEnv).toFixed(3) + ')');
+          coreG.addColorStop(1, 'rgba(254,240,138,0)');
+          ctx.fillStyle = coreG; ctx.fillRect(muzzleX - 10, cy - coreH, beamFront - muzzleX + 24, coreH * 2);
+          for (let hIdx = 0; hIdx < 2; hIdx++) {
+            const phase = hIdx * Math.PI;
+            ctx.save(); ctx.globalAlpha = 0.88 * beamEnv; ctx.strokeStyle = hIdx === 0 ? '#2dd4bf' : '#fde68a'; ctx.shadowColor = hIdx === 0 ? '#38bdf8' : '#f59e0b'; ctx.shadowBlur = 18; ctx.lineWidth = (4.5 + (1 - hIdx) * 1.2) * beamSqueeze;
+            ctx.beginPath();
+            for (let x = muzzleX; x <= Math.min(W + 30, beamFront); x += 18) {
+              const y = cy + Math.sin(x * 0.014 - elapsed * 0.022 + phase) * (64 * beamSqueeze);
+              if (x === muzzleX) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke(); ctx.restore();
+          }
+          const ringAnchors = [0.16, 0.38, 0.62, 0.84];
+          for (let ri = 0; ri < ringAnchors.length; ri++) {
+            const rx = W * ringAnchors[ri]; if (beamFront < rx) continue;
+            const rp = Math.max(0, Math.min(1, (elapsed - (400 + ri * 85)) / 620));
+            const rAlpha = Math.sin(rp * Math.PI) * 0.85 * beamEnv; if (rAlpha <= 0.02) continue;
+            ctx.save(); ctx.globalAlpha = rAlpha; ctx.strokeStyle = ri % 2 === 0 ? '#fde68a' : '#38bdf8'; ctx.shadowColor = ri % 2 === 0 ? '#f59e0b' : '#2dd4bf'; ctx.shadowBlur = 18; ctx.lineWidth = 3.2 * (1 - rp * 0.5);
+            ctx.beginPath(); ctx.ellipse(rx, cy, 16 + rp * 40, 64 + rp * (H * 0.42), 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          }
+          if (beamFront < W + 140) drawPolarisStar(beamFront - 28, cy, 82 * beamSqueeze, elapsed * 0.008, '#ffffff', 0.95 * beamEnv);
+          ctx.restore();
+        }
+        const sealScale = elapsed < 400 ? 0.35 + chargeP * 0.72 : 1.07 + Math.min(0.28, (elapsed - 400) / 900);
+        const sealAlpha = elapsed < 120 ? elapsed / 120 : fadeOut;
+        drawWinterblessedRoseSeal(muzzleX, cy, 96 * sealScale, elapsed * 0.0024, chargeP, sealAlpha * 0.95);
+        for (const p of items) {
+          if (elapsed < p.delay) continue;
+          p.x += p.vx * (elapsed > 1340 ? 0.32 : 1); p.y += p.vy + (elapsed > 1340 ? 0.9 : 0); p.rot += p.vrot;
+          if (p.x > W + 60 && elapsed < 1260) { p.x = -40; p.y = cy + (Math.random() - 0.5) * H * 0.88; }
+          const twinkle = 0.65 + 0.35 * Math.sin(elapsed * 0.015 + p.twinkle);
+          const pAlpha = fadeOut * twinkle * 0.92; if (pAlpha <= 0.02) continue;
+          if (p.isStar) drawPolarisStar(p.x, p.y, p.size, p.rot, p.col, pAlpha);
+          else drawSnowflakeCrystal(p.x, p.y, p.size, p.rot, p.col, pAlpha);
+        }
+        if (elapsed >= 700 && elapsed <= 1120) {
+          const flashP = Math.sin(((elapsed - 700) / 420) * Math.PI);
+          if (flashP > 0.01) {
+            const fG = ctx.createRadialGradient(W * 0.5, cy, 16, W * 0.5, cy, W * 0.72);
+            fG.addColorStop(0, 'rgba(255,255,255,' + (0.82 * flashP).toFixed(3) + ')');
+            fG.addColorStop(0.45, 'rgba(253,230,138,' + (0.48 * flashP).toFixed(3) + ')');
+            fG.addColorStop(0.78, 'rgba(56,189,248,' + (0.28 * flashP).toFixed(3) + ')');
+            fG.addColorStop(1, 'rgba(45,212,191,0)');
+            ctx.fillStyle = fG; ctx.fillRect(0, 0, W, H);
+          }
+        }
+      } else if (fx === 'pandemonium-kindred') {
+        let veil = elapsed < 340 ? (elapsed / 340) * 0.52 : elapsed < 740 ? 0.52 + ((elapsed - 340) / 400) * 0.48 : elapsed < 1040 ? 1 : Math.max(0, 1 - (elapsed - 1040) / 860);
+        if (veil > 0.005) {
+          const bgG = ctx.createRadialGradient(cx, cy, 30, cx, cy, W * 0.72);
+          bgG.addColorStop(0, 'rgba(34,8,42,' + veil.toFixed(3) + ')'); bgG.addColorStop(0.55, 'rgba(14,6,26,' + veil.toFixed(3) + ')'); bgG.addColorStop(1, 'rgba(6,3,14,' + veil.toFixed(3) + ')');
+          ctx.fillStyle = bgG; ctx.fillRect(0, 0, W, H);
+        }
+        const env = elapsed < 220 ? elapsed / 220 : elapsed > 1280 ? Math.max(0, 1 - (elapsed - 1280) / 820) : 1;
+        const ringP = Math.max(0, Math.min(1, elapsed / 720));
+        ctx.save(); ctx.globalAlpha = env * 0.88; ctx.strokeStyle = '#e2e8f0'; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 22; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(cx, cy, 56 + ringP * (H * 0.42), 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#ff1e6b'; ctx.lineWidth = 2.2; ctx.setLineDash([16, 11]);
+        ctx.beginPath(); ctx.arc(cx, cy, 40 + ringP * (H * 0.34), elapsed * 0.003, elapsed * 0.003 + Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+        const lungeP = Math.max(0, Math.min(1, (elapsed - 180) / 1180));
+        const wx = -180 + Math.pow(lungeP, 0.85) * (W + 380);
+        const wy = cy + Math.sin(lungeP * Math.PI * 2.1) * (H * 0.12);
+        akaliTrail.push({ x: wx - 60, y: wy }); if (akaliTrail.length > 22) akaliTrail.shift();
+        for (let i = 1; i < akaliTrail.length; i++) {
+          const r = i / akaliTrail.length; ctx.save(); ctx.globalAlpha = r * 0.85 * env; ctx.strokeStyle = i % 2 === 0 ? '#ff1e6b' : '#a855f7'; ctx.shadowColor = '#ff1e6b'; ctx.shadowBlur = 22; ctx.lineWidth = 14 + r * 52; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(akaliTrail[i - 1].x, akaliTrail[i - 1].y); ctx.lineTo(akaliTrail[i].x, akaliTrail[i].y); ctx.stroke(); ctx.restore();
+        }
+        for (const em of items) {
+          if (elapsed < em.delay) continue; em.x += em.vx; em.y += em.vy;
+          ctx.save(); ctx.globalAlpha = 0.85 * env; ctx.fillStyle = em.col; ctx.shadowColor = em.col; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+        if (kindredWolfImg.complete && kindredWolfImg.naturalWidth > 0 && elapsed >= 160) {
+          ctx.save(); ctx.globalAlpha = env; ctx.translate(wx, wy); ctx.rotate(Math.cos(lungeP * Math.PI * 2.1) * 0.14);
+          const sc = 0.85 + Math.sin(lungeP * Math.PI) * 0.35; ctx.scale(sc, sc); ctx.shadowColor = '#ff1e6b'; ctx.shadowBlur = 28;
+          const sz = Math.min(W, H) * 0.56; ctx.drawImage(kindredWolfImg, -sz * 0.5, -sz * 0.5, sz, sz); ctx.restore();
+        }
+      } else if (fx === 'pool-party-gangplank') {
+        const riseP = Math.max(0, Math.min(1, elapsed / 760));
+        const dropP = elapsed > 1060 ? Math.max(0, Math.min(1, (elapsed - 1060) / 860)) : 0;
+        const waterY = elapsed <= 1060 ? H - riseP * (H + 120) : -120 + dropP * (H + 200);
+        ctx.save(); ctx.beginPath(); ctx.moveTo(0, H);
+        for (let x = 0; x <= W + 32; x += 32) ctx.lineTo(x, waterY + Math.sin(x * 0.01 + elapsed * 0.012) * 26);
+        ctx.lineTo(W, H); ctx.closePath();
+        const wG = ctx.createLinearGradient(0, waterY - 30, 0, H);
+        wG.addColorStop(0, 'rgba(34,211,238,0.96)'); wG.addColorStop(0.3, 'rgba(6,182,212,0.98)'); wG.addColorStop(0.75, 'rgba(8,51,68,0.99)'); wG.addColorStop(1, 'rgba(6,26,38,1)');
+        ctx.fillStyle = wG; ctx.fill(); ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 4.5; ctx.shadowColor = '#f97316'; ctx.shadowBlur = 18; ctx.stroke(); ctx.restore();
+        const env = elapsed < 200 ? elapsed / 200 : elapsed > 1250 ? Math.max(0, 1 - (elapsed - 1250) / 680) : 1;
+        for (const b of items) {
+          b.y -= b.vy; b.x += b.vx;
+          ctx.save(); ctx.globalAlpha = 0.78 * env; ctx.strokeStyle = b.col; ctx.fillStyle = b.col; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 0.22 * env; ctx.fill(); ctx.restore();
+        }
+      } else if (fx === 'coven-mel') {
+        let veil = elapsed < 360 ? (elapsed / 360) * 0.5 : elapsed < 760 ? 0.5 + ((elapsed - 360) / 400) * 0.5 : elapsed < 1040 ? 1 : Math.max(0, 1 - (elapsed - 1040) / 860);
+        if (veil > 0.005) {
+          const bgG = ctx.createRadialGradient(cx, cy, 24, cx, cy, W * 0.72);
+          bgG.addColorStop(0, 'rgba(42,10,48,' + veil.toFixed(3) + ')'); bgG.addColorStop(0.55, 'rgba(16,6,22,' + veil.toFixed(3) + ')'); bgG.addColorStop(1, 'rgba(8,3,12,' + veil.toFixed(3) + ')');
+          ctx.fillStyle = bgG; ctx.fillRect(0, 0, W, H);
+        }
+        const env = elapsed < 220 ? elapsed / 220 : elapsed > 1280 ? Math.max(0, 1 - (elapsed - 1280) / 820) : 1;
+        const r = 64 + Math.max(0, Math.min(1, elapsed / 780)) * (H * 0.42);
+        ctx.save(); ctx.globalAlpha = env * 0.94; ctx.translate(cx, cy); ctx.rotate(elapsed * 0.0018);
+        ctx.strokeStyle = '#d4af37'; ctx.shadowColor = '#c026d3'; ctx.shadowBlur = 22; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#c026d3'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2); ctx.stroke();
+        for (let k = 0; k < 8; k++) {
+          ctx.save(); ctx.rotate((k * Math.PI) / 4); ctx.strokeStyle = k % 2 === 0 ? '#d4af37' : '#f43f5e'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(r * 0.25, 0); ctx.lineTo(r * 0.98, 0); ctx.stroke(); ctx.restore();
+        }
+        ctx.restore();
+        for (const sp of items) {
+          if (elapsed < sp.delay) continue; sp.radius += sp.speed;
+          drawPolarisStar(cx + Math.cos(sp.angle + elapsed * 0.0015) * sp.radius, cy + Math.sin(sp.angle + elapsed * 0.0015) * sp.radius, sp.size, elapsed * 0.004, sp.col, env * 0.9);
+        }
       } else {
         for (const b of items) {
           b.y -= b.vy; b.x += b.vx;
@@ -527,9 +865,10 @@
     animId = requestAnimationFrame(frame);
     endTimer = setTimeout(() => {
       stage.classList.remove('playing');
+      stage.classList.remove('canvas-only');
       stopAnim();
       ctx.clearRect(0, 0, W, H);
-    }, 1850);
+    }, (fx === 'winterblessed-senna' || fx === 'pandemonium-kindred' || fx === 'pool-party-gangplank' || fx === 'coven-mel') ? 2150 : 1850);
   }
 
   window.openOmniTransitionPreview = function openOmniTransitionPreview(pack) {

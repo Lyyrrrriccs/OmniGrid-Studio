@@ -1,0 +1,25 @@
+{
+  "id": "gangplank-pool-party",
+  "name": "Gangplank — Pool Party (Tiki Grill & Surf)",
+  "icon": "🍍",
+  "version": "1.0.0",
+  "author": "OmniGrid Studio",
+  "description": "Tropical Pool Party HUD (#061A26 / #06B6D4 / #F97316 / #FACC15) with sunlit turquoise water-caustic borders, warm Tiki BBQ sunset highlights, 60fps shimmering lagoon wave rims & floating tropical bubbles.",
+  "championMatch": ["gangplank", "gp"],
+  "skinArt": {
+    "championId": "Gangplank",
+    "skinQuery": "Pool Party",
+    "skinNum": 14
+  },
+  "colors": {
+    "primary": "#06b6d4",
+    "secondary": "#f97316",
+    "tertiary": "#facc15",
+    "bgStart": "rgba(6, 26, 38, 0.96)",
+    "bgEnd": "rgba(22, 16, 12, 0.96)",
+    "text": "#f0fdfa",
+    "muted": "#a5f3fc"
+  },
+  "effect": "pool-party-gangplank",
+  "mapCoverBadge": "POOL PARTY // BARREL BBQ! 🍍"
+}
