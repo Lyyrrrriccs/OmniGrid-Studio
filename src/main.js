@@ -1424,6 +1424,12 @@ function openTeleprompterWindow() {
   }
 
   teleprompterWindow.loadFile(path.join(__dirname, 'renderer', 'teleprompter.html'));
+  teleprompterWindow.webContents.session.setPermissionRequestHandler((_wc, permission, callback) => {
+    if (permission === 'media' || permission === 'camera' || permission === 'microphone') {
+      return callback(true);
+    }
+    callback(false);
+  });
 
   teleprompterWindow.webContents.on('did-finish-load', () => {
     const cfg = loadConfig();
@@ -4900,6 +4906,70 @@ app.whenReady().then(async () => {
       persistWindowBounds('teleprompterBounds', teleprompterWindow);
     }
     return { ok: true };
+  });
+
+  ipcMain.handle('teleprompter-request-media', async () => {
+    try {
+      const { systemPreferences } = require('electron');
+      if (process.platform === 'darwin' && systemPreferences?.askForMediaAccess) {
+        const camOk = await systemPreferences.askForMediaAccess('camera');
+        const micOk = await systemPreferences.askForMediaAccess('microphone');
+        return { ok: true, camera: camOk, microphone: micOk };
+      }
+      return { ok: true, camera: true, microphone: true };
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
+  });
+
+  ipcMain.handle('teleprompter-save-video', async (_ev, payload = {}) => {
+    try {
+      const { dialog, shell } = require('electron');
+      const { execFile } = require('child_process');
+      const buf = Buffer.from(payload.buffer || []);
+      if (!buf.length) return { ok: false, error: 'Leere Aufnahme' };
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+      const aspectTag = payload.aspect === '9:16' ? '9x16_Short' : '16x9';
+      const rawTitle = String(payload.title || 'Produktvideo').replace(/[^a-z0-9äöüß_-]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 36) || 'Produktvideo';
+      const defaultDir = app.getPath('videos') || app.getPath('desktop');
+      const res = await dialog.showSaveDialog(teleprompterWindow || mainWindow, {
+        title: 'Produktvideo speichern',
+        defaultPath: path.join(defaultDir, `${rawTitle}_${aspectTag}_${stamp}.mp4`),
+        filters: [
+          { name: 'MP4 Video (Universal)', extensions: ['mp4'] },
+          { name: 'WebM Video (Direkt)', extensions: ['webm'] }
+        ]
+      });
+      if (res.canceled || !res.filePath) return { ok: false, canceled: true };
+      const destPath = res.filePath;
+      if (destPath.toLowerCase().endsWith('.mp4')) {
+        const tmpWebm = path.join(app.getPath('temp'), `omnigrid_tp_${Date.now()}.webm`);
+        fs.writeFileSync(tmpWebm, buf);
+        const ffmpegBin = fs.existsSync('/opt/homebrew/bin/ffmpeg') ? '/opt/homebrew/bin/ffmpeg'
+          : (fs.existsSync('/usr/local/bin/ffmpeg') ? '/usr/local/bin/ffmpeg' : 'ffmpeg');
+        const converted = await new Promise((resolve) => {
+          execFile(ffmpegBin, ['-y', '-i', tmpWebm, '-c:v', 'libx264', '-preset', 'fast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', destPath], { timeout: 120000 }, (err) => {
+            try { fs.unlinkSync(tmpWebm); } catch (_e) {}
+            resolve(!err);
+          });
+        });
+        if (!converted) {
+          const fallbackPath = destPath.replace(/\.mp4$/i, '.webm');
+          fs.writeFileSync(fallbackPath, buf);
+          shell.showItemInFolder(fallbackPath);
+          return { ok: true, filePath: fallbackPath, format: 'webm' };
+        }
+        shell.showItemInFolder(destPath);
+        return { ok: true, filePath: destPath, format: 'mp4' };
+      }
+      fs.writeFileSync(destPath, buf);
+      shell.showItemInFolder(destPath);
+      return { ok: true, filePath: destPath, format: 'webm' };
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
   });
 
   ipcMain.handle('toggle-slim-dock', (_ev, makeSlim) => {

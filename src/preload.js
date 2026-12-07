@@ -193,6 +193,8 @@ contextBridge.exposeInMainWorld('omnichat', {
   teleprompterGet: () => ipcRenderer.invoke('teleprompter-get'),
   teleprompterSave: (payload) => ipcRenderer.invoke('teleprompter-save', payload),
   teleprompterSetWindow: (opts) => ipcRenderer.invoke('teleprompter-set-window', opts),
+  teleprompterRequestMedia: () => ipcRenderer.invoke('teleprompter-request-media'),
+  teleprompterSaveVideo: (payload) => ipcRenderer.invoke('teleprompter-save-video', payload),
   onTeleprompterState: (cb) => ipcRenderer.on('teleprompter-state', (_ev, st) => cb(st)),
   onTeleprompterInit: (cb) => ipcRenderer.on('teleprompter-init', (_ev, data) => cb(data))
 });
