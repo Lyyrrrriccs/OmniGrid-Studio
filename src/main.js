@@ -1486,7 +1486,7 @@ function buildAvatarObsPayload(av = {}) {
   }
   return {
     cfg: {
-      preset: (av.preset === 'custom' || av.preset === 'mcp') ? av.preset : 'ghostface',
+      preset: (av.preset === 'custom' || av.preset === 'mcp' || av.preset === 'kda-akali') ? av.preset : 'ghostface',
       threshold: Number.isFinite(Number(av.threshold)) ? Math.max(0.01, Math.min(0.8, Number(av.threshold))) : 0.08,
       shoutThreshold: Number.isFinite(Number(av.shoutThreshold)) ? Math.max(0.1, Math.min(0.95, Number(av.shoutThreshold))) : 0.42,
       bounceStrength: Number.isFinite(Number(av.bounceStrength)) ? Math.max(0, Math.min(2.5, Number(av.bounceStrength))) : 1.0,
@@ -5126,7 +5126,7 @@ app.whenReady().then(async () => {
     if (!payload || typeof payload !== 'object') return { ok: false };
     const cfg = loadConfig();
     cfg.avatar = {
-      preset: (payload.preset === 'custom' || payload.preset === 'mcp') ? payload.preset : 'ghostface',
+      preset: (payload.preset === 'custom' || payload.preset === 'mcp' || payload.preset === 'kda-akali') ? payload.preset : 'ghostface',
       threshold: Number.isFinite(Number(payload.threshold)) ? Math.max(0.01, Math.min(0.8, Number(payload.threshold))) : 0.08,
       shoutThreshold: Number.isFinite(Number(payload.shoutThreshold)) ? Math.max(0.1, Math.min(0.95, Number(payload.shoutThreshold))) : 0.42,
       bounceStrength: Number.isFinite(Number(payload.bounceStrength)) ? Math.max(0, Math.min(2.5, Number(payload.bounceStrength))) : 1.0,

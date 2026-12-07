@@ -52,6 +52,35 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
       height: 100%;
       overflow: visible;
     }
+    .av-kda-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      transform-origin: bottom center;
+      will-change: transform, filter, opacity;
+    }
+    .av-kda-fx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 1;
+    }
+    .av-kda-img {
+      position: relative;
+      z-index: 2;
+      width: 96%;
+      height: 96%;
+      object-fit: contain;
+      object-position: bottom center;
+      transform-origin: bottom center;
+      will-change: transform, filter;
+    }
   </style>
 </head>
 <body>
@@ -244,6 +273,38 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
         </g>
       </svg>
     </div>
+
+    <!-- K/DA FIRESTARTER IGNITION Akali Cel-Shaded Reactive Avatar -->
+    <div class="av-kda-wrap" id="avKdaWrap" style="display:none;">
+      <svg class="av-kda-fx" viewBox="0 0 420 440" xmlns="http://www.w3.org/2000/svg" id="kdaFxSvg">
+        <defs>
+          <radialGradient id="kdaAura" cx="50%" cy="54%" r="50%">
+            <stop offset="0%" stop-color="#ff2e97" stop-opacity="0.72" id="kdaAuraC1" />
+            <stop offset="52%" stop-color="#ff7a00" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="210" cy="240" rx="188" ry="188" fill="url(#kdaAura)" id="kdaAuraEl" opacity="0.35" />
+        <g id="kdaSpeedGroup" transform="translate(210, 232)" opacity="0.25">
+          <polygon id="kdaRay0" points="-16,-92 16,-92 0,-212" fill="#ff2e97" stroke="#09040e" stroke-width="2.5" />
+          <polygon id="kdaRay1" points="-12,-92 12,-92 0,-198" fill="#ff7a00" stroke="#09040e" stroke-width="2" transform="rotate(36)" />
+          <polygon id="kdaRay2" points="-14,-92 14,-92 0,-208" fill="#fde047" stroke="#09040e" stroke-width="2.2" transform="rotate(72)" />
+          <polygon id="kdaRay3" points="-12,-92 12,-92 0,-195" fill="#ff1e56" stroke="#09040e" stroke-width="2" transform="rotate(108)" />
+          <polygon id="kdaRay4" points="-14,-92 14,-92 0,-206" fill="#ff2e97" stroke="#09040e" stroke-width="2.2" transform="rotate(144)" />
+          <polygon id="kdaRay5" points="-12,-92 12,-92 0,-198" fill="#ff7a00" stroke="#09040e" stroke-width="2" transform="rotate(216)" />
+          <polygon id="kdaRay6" points="-14,-92 14,-92 0,-208" fill="#fde047" stroke="#09040e" stroke-width="2.2" transform="rotate(252)" />
+          <polygon id="kdaRay7" points="-12,-92 12,-92 0,-195" fill="#ff1e56" stroke="#09040e" stroke-width="2" transform="rotate(288)" />
+          <polygon id="kdaRay8" points="-14,-92 14,-92 0,-206" fill="#ff2e97" stroke="#09040e" stroke-width="2.2" transform="rotate(324)" />
+        </g>
+        <g id="kdaSparks" opacity="0.45">
+          <polygon id="kdaSp0" points="0,-14 7,0 0,14 -7,0" fill="#fde047" stroke="#09040e" stroke-width="2" transform="translate(56, 130)" />
+          <polygon id="kdaSp1" points="0,-16 8,0 0,16 -8,0" fill="#ff2e97" stroke="#09040e" stroke-width="2" transform="translate(364, 148)" />
+          <polygon id="kdaSp2" points="0,-12 6,0 0,12 -6,0" fill="#ff7a00" stroke="#09040e" stroke-width="2" transform="translate(72, 290)" />
+          <polygon id="kdaSp3" points="0,-15 7.5,0 0,15 -7.5,0" fill="#fde047" stroke="#09040e" stroke-width="2" transform="translate(348, 286)" />
+        </g>
+      </svg>
+      <img class="av-kda-img" id="avKdaImg" alt="K/DA Firestarter Akali" />
+    </div>
     <img class="av-custom-img" id="avCustomImg" alt="Reactive Avatar" />
   </div>
 
@@ -273,6 +334,26 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
       const mcpRingBot = document.getElementById('mcpRingBot');
       const mcpRibs = [0, 1, 2, 3, 4, 5].map((i) => document.getElementById('mcpRib' + i));
       const mcpEqs = [0, 1, 2, 3, 4].map((i) => document.getElementById('mcpEq' + i));
+      const kdaWrap = document.getElementById('avKdaWrap');
+      const kdaImg = document.getElementById('avKdaImg');
+      const kdaAuraEl = document.getElementById('kdaAuraEl');
+      const kdaAuraC1 = document.getElementById('kdaAuraC1');
+      const kdaSpeedGroup = document.getElementById('kdaSpeedGroup');
+      const kdaSparksGroup = document.getElementById('kdaSparks');
+      const kdaSparkEls = [0, 1, 2, 3].map((i) => document.getElementById('kdaSp' + i));
+
+      const KDA_FRAMES = {
+        idle: '/api/theme-asset/akali-avatar-idle.png',
+        talking: '/api/theme-asset/akali-avatar-talking.png',
+        blink: '/api/theme-asset/akali-avatar-blink.png',
+        shout: '/api/theme-asset/akali-avatar-shout.png'
+      };
+      // Preload all 4 Akali expression frames for zero-flicker switching
+      Object.values(KDA_FRAMES).forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+      let lastKdaFrame = '';
 
       let cfg = {
         preset: 'ghostface',
@@ -306,12 +387,16 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
         stage.classList.toggle('mirrored', Boolean(cfg.mirror));
         if (gfAuraC1 && cfg.glowColor) gfAuraC1.setAttribute('stop-color', cfg.glowColor);
         if (mcpAuraC1 && cfg.glowColor) mcpAuraC1.setAttribute('stop-color', cfg.glowColor);
+        if (kdaAuraC1 && cfg.glowColor) kdaAuraC1.setAttribute('stop-color', cfg.glowColor);
         const useCustom = cfg.preset === 'custom' && Boolean(cfg.customAssets.idle || cfg.customAssets.talking);
         const useMcp = !useCustom && cfg.preset === 'mcp';
-        gfWrap.style.display = (!useCustom && !useMcp) ? 'flex' : 'none';
+        const useKda = !useCustom && cfg.preset === 'kda-akali';
+        gfWrap.style.display = (!useCustom && !useMcp && !useKda) ? 'flex' : 'none';
         mcpWrap.style.display = useMcp ? 'flex' : 'none';
+        kdaWrap.style.display = useKda ? 'flex' : 'none';
         customImg.style.display = useCustom ? 'block' : 'none';
         lastShownSrc = '';
+        lastKdaFrame = '';
       }
 
       function onLevelFrame(payload) {
@@ -366,6 +451,7 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
 
         const useCustom = cfg.preset === 'custom' && Boolean(cfg.customAssets.idle || cfg.customAssets.talking);
         const useMcp = !useCustom && cfg.preset === 'mcp';
+        const useKda = !useCustom && cfg.preset === 'kda-akali';
         if (useCustom) {
           let wanted = cfg.customAssets.idle || cfg.customAssets.talking;
           if (shouting && cfg.customAssets.shout) wanted = cfg.customAssets.shout;
@@ -378,6 +464,46 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
           customImg.style.transform = 'translate(' + shoutShakeX.toFixed(1) + 'px, ' + (bounceY + idleBreath).toFixed(1) + 'px) rotate(' + tilt.toFixed(2) + 'deg) scale(' + squashX.toFixed(3) + ', ' + stretchY.toFixed(3) + ')';
           customImg.style.filter = 'drop-shadow(0 0 ' + glowPx + 'px ' + glowCol + ')';
           customImg.style.opacity = String(dimOpacity);
+        } else if (useKda) {
+          // K/DA FIRESTARTER IGNITION Akali Cel-Shaded Reactive Expression Avatar
+          let frameKey = 'idle';
+          if (shouting) frameKey = 'shout';
+          else if (talking) frameKey = 'talking';
+          else if (isBlinking) frameKey = 'blink';
+          const targetSrc = KDA_FRAMES[frameKey];
+          if (targetSrc && targetSrc !== lastKdaFrame) {
+            lastKdaFrame = targetSrc;
+            kdaImg.src = targetSrc;
+          }
+          kdaImg.style.transform = 'translate(' + shoutShakeX.toFixed(1) + 'px, ' + (bounceY + idleBreath).toFixed(1) + 'px) rotate(' + tilt.toFixed(2) + 'deg) scale(' + squashX.toFixed(3) + ', ' + stretchY.toFixed(3) + ')';
+          kdaImg.style.filter = 'drop-shadow(4px 4px 0 #09040e) drop-shadow(0 0 ' + glowPx + 'px ' + glowCol + ')';
+          kdaWrap.style.opacity = String(dimOpacity);
+
+          if (kdaAuraEl) kdaAuraEl.setAttribute('opacity', (0.28 + smoothLevel * 0.72).toFixed(2));
+          if (kdaSpeedGroup) {
+            const rayScale = shouting ? (1.14 + Math.sin(now * 0.05) * 0.06) : (talking ? (0.94 + smoothLevel * 0.22) : 0.76);
+            const rayRot = now * (shouting ? 0.045 : (talking ? 0.018 : 0.004));
+            kdaSpeedGroup.setAttribute('transform', 'translate(210, 232) rotate(' + (rayRot % 360).toFixed(1) + ') scale(' + rayScale.toFixed(3) + ')');
+            kdaSpeedGroup.setAttribute('opacity', (shouting ? 0.92 : (talking ? (0.35 + smoothLevel * 0.5) : 0.14)).toFixed(2));
+          }
+          if (kdaSparksGroup) {
+            kdaSparksGroup.setAttribute('opacity', (shouting ? 1 : (talking ? (0.55 + smoothLevel * 0.4) : 0.3)).toFixed(2));
+          }
+          const sparkPos = [
+            [56, 130, 1],
+            [364, 148, -1],
+            [72, 290, 1],
+            [348, 286, -1]
+          ];
+          for (let s = 0; s < kdaSparkEls.length; s++) {
+            const sp = kdaSparkEls[s];
+            if (!sp) continue;
+            const [bx, by, dir] = sparkPos[s];
+            const dy = Math.sin(now * 0.005 + s * 1.6) * (talking ? 12 : 6) - smoothLevel * 18;
+            const dx = dir * smoothLevel * 14;
+            const sc = (shouting ? 1.35 : (talking ? 1.08 : 0.8)) + Math.sin(now * 0.012 + s) * 0.15;
+            sp.setAttribute('transform', 'translate(' + (bx + dx).toFixed(1) + ', ' + (by + dy).toFixed(1) + ') scale(' + sc.toFixed(2) + ')');
+          }
         } else if (useMcp) {
           // TRON Master Control Program (MCP) 60fps Hologram Animation
           const hoverY = Math.sin(now * 0.0034) * 6 + bounceY * 0.65;

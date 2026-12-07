@@ -218,7 +218,8 @@
         <div class="av-row">
           <button class="av-btn preset active" id="btnPresetGhostface" style="flex:1;">👻 Ghostface</button>
           <button class="av-btn preset" id="btnPresetMcp" style="flex:1;">🔴 MCP (Tron)</button>
-          <button class="av-btn preset" id="btnPresetCustom" style="flex:1;">🖼️ Eigene Bilder</button>
+          <button class="av-btn preset" id="btnPresetKda" style="flex:1;">🔥 K/DA Akali</button>
+          <button class="av-btn preset" id="btnPresetCustom" style="flex:1;">🖼️ Eigene</button>
         </div>
         <div id="customUploadSection" style="display:none;flex-direction:column;gap:8px;margin-top:4px;">
           <div class="av-upload-grid">
@@ -330,6 +331,7 @@
       const btnTestTalk = document.getElementById('btnTestTalk');
       const btnPresetGhostface = document.getElementById('btnPresetGhostface');
       const btnPresetMcp = document.getElementById('btnPresetMcp');
+      const btnPresetKda = document.getElementById('btnPresetKda');
       const btnPresetCustom = document.getElementById('btnPresetCustom');
       const customUploadSection = document.getElementById('customUploadSection');
       const selMic = document.getElementById('selMic');
@@ -356,8 +358,9 @@
       }
 
       function renderUi() {
-        btnPresetGhostface.classList.toggle('active', state.preset !== 'custom' && state.preset !== 'mcp');
+        btnPresetGhostface.classList.toggle('active', state.preset !== 'custom' && state.preset !== 'mcp' && state.preset !== 'kda-akali');
         btnPresetMcp.classList.toggle('active', state.preset === 'mcp');
+        btnPresetKda.classList.toggle('active', state.preset === 'kda-akali');
         btnPresetCustom.classList.toggle('active', state.preset === 'custom');
         customUploadSection.style.display = state.preset === 'custom' ? 'flex' : 'none';
         const thPct = Math.round((Number(state.threshold) || 0.08) * 100);
@@ -448,6 +451,7 @@
 
       btnPresetGhostface.addEventListener('click', () => { state.preset = 'ghostface'; renderUi(); scheduleSave(); });
       btnPresetMcp.addEventListener('click', () => { state.preset = 'mcp'; state.glowColor = '#ff2e1f'; renderUi(); scheduleSave(); });
+      btnPresetKda.addEventListener('click', () => { state.preset = 'kda-akali'; state.glowColor = '#ff2e97'; renderUi(); scheduleSave(); });
       btnPresetCustom.addEventListener('click', () => { state.preset = 'custom'; renderUi(); scheduleSave(); });
 
       customUploadSection.addEventListener('click', async (e) => {
