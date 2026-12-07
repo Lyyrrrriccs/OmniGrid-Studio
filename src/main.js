@@ -894,6 +894,8 @@ const platformStatus = {
 
 let chatDockWindow = null;
 let teleprompterWindow = null;
+let avatarWindow = null;
+let avatarMicState = { running: false, error: '' };
 let helpWindow = null;
 let preHelpMainBounds = null;
 let isAppShuttingDown = false;
@@ -1250,6 +1252,12 @@ function createMainWindow() {
   });
 
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  mainWindow.webContents.session.setPermissionRequestHandler((_wc, permission, callback) => {
+    if (permission === 'media' || permission === 'camera' || permission === 'microphone') {
+      return callback(true);
+    }
+    callback(false);
+  });
 
   mainWindow.on('resize', () => persistWindowBounds('mainWindowBounds', mainWindow));
   mainWindow.on('move', () => persistWindowBounds('mainWindowBounds', mainWindow));
@@ -1273,6 +1281,7 @@ function createMainWindow() {
     helpWindow = null;
     chatDockWindow = null;
     teleprompterWindow = null;
+    avatarWindow = null;
   });
 
   mainWindow.on('closed', () => {
@@ -1465,6 +1474,94 @@ function closeTeleprompterWindow() {
   saved.teleprompterOpen = false;
   saveConfig(saved);
   notifyTeleprompterState();
+  return { ok: true, open: false };
+}
+
+function buildAvatarObsPayload(av = {}) {
+  const paths = (av.customPaths && typeof av.customPaths === 'object') ? av.customPaths : {};
+  const ts = Date.now();
+  const customAssets = {};
+  for (const slot of ['idle', 'talking', 'blink', 'shout']) {
+    customAssets[slot] = paths[slot] && fs.existsSync(paths[slot]) ? `/api/avatar-asset/${slot}?t=${ts}` : '';
+  }
+  return {
+    cfg: {
+      preset: (av.preset === 'custom' || av.preset === 'mcp') ? av.preset : 'ghostface',
+      threshold: Number.isFinite(Number(av.threshold)) ? Math.max(0.01, Math.min(0.8, Number(av.threshold))) : 0.08,
+      shoutThreshold: Number.isFinite(Number(av.shoutThreshold)) ? Math.max(0.1, Math.min(0.95, Number(av.shoutThreshold))) : 0.42,
+      bounceStrength: Number.isFinite(Number(av.bounceStrength)) ? Math.max(0, Math.min(2.5, Number(av.bounceStrength))) : 1.0,
+      glowColor: typeof av.glowColor === 'string' ? av.glowColor.slice(0, 24) : '#ef4444',
+      dimWhenSilent: Boolean(av.dimWhenSilent),
+      mirror: Boolean(av.mirror),
+      customAssets
+    },
+    paths
+  };
+}
+
+function syncAvatarToObs(cfgObj) {
+  const cfg = cfgObj || loadConfig();
+  const av = (cfg.avatar && typeof cfg.avatar === 'object') ? cfg.avatar : {};
+  const built = buildAvatarObsPayload(av);
+  obsServer.updateAvatarConfig(built.cfg, built.paths);
+}
+
+function notifyAvatarState() {
+  const isOpen = Boolean(avatarWindow && !avatarWindow.isDestroyed());
+  broadcastToWindows('avatar-state', { open: isOpen });
+}
+
+function openAvatarStudioWindow() {
+  if (avatarWindow && !avatarWindow.isDestroyed()) {
+    avatarWindow.show();
+    avatarWindow.focus();
+    notifyAvatarState();
+    return { ok: true, open: true };
+  }
+  syncAvatarToObs();
+  avatarWindow = new BrowserWindow({
+    width: 820,
+    height: 560,
+    minWidth: 720,
+    minHeight: 480,
+    backgroundColor: '#070b14',
+    icon: getAppIconPath(),
+    title: '👻 Reaktiver Avatar Studio — OmniGrid Studio',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+  avatarWindow.loadFile(path.join(__dirname, 'renderer', 'avatar_studio.html'));
+  avatarWindow.webContents.session.setPermissionRequestHandler((_wc, permission, callback) => {
+    if (permission === 'media' || permission === 'microphone') return callback(true);
+    callback(false);
+  });
+  avatarWindow.webContents.on('did-finish-load', () => {
+    const cfg = loadConfig();
+    if (avatarWindow && !avatarWindow.isDestroyed()) {
+      avatarWindow.webContents.send('avatar-init', {
+        obsUrl: `http://127.0.0.1:${obsServer.port}`,
+        avatar: cfg.avatar || null,
+        micState: avatarMicState
+      });
+    }
+  });
+  avatarWindow.on('closed', () => {
+    avatarWindow = null;
+    notifyAvatarState();
+  });
+  notifyAvatarState();
+  return { ok: true, open: true };
+}
+
+function closeAvatarStudioWindow() {
+  if (avatarWindow && !avatarWindow.isDestroyed()) {
+    avatarWindow.close();
+    avatarWindow = null;
+  }
+  notifyAvatarState();
   return { ok: true, open: false };
 }
 
@@ -3944,6 +4041,7 @@ app.whenReady().then(async () => {
     if (saved.teleprompterOpen) {
       openTeleprompterWindow();
     }
+    syncAvatarToObs(saved);
 
     if (demoActive) {
       startDemoSimulation();
@@ -4969,6 +5067,105 @@ app.whenReady().then(async () => {
       return { ok: true, filePath: destPath, format: 'webm' };
     } catch (e) {
       return { ok: false, error: e.message };
+    }
+  });
+
+  ipcMain.handle('avatar-toggle', (_ev, forceOpen) => {
+    const isOpen = Boolean(avatarWindow && !avatarWindow.isDestroyed());
+    const wantOpen = typeof forceOpen === 'boolean' ? forceOpen : !isOpen;
+    return wantOpen ? openAvatarStudioWindow() : closeAvatarStudioWindow();
+  });
+
+  ipcMain.handle('avatar-get', () => {
+    const cfg = loadConfig();
+    return {
+      ok: true,
+      open: Boolean(avatarWindow && !avatarWindow.isDestroyed()),
+      obsUrl: `http://127.0.0.1:${obsServer.port}`,
+      avatar: cfg.avatar || null,
+      micState: avatarMicState
+    };
+  });
+
+  ipcMain.handle('avatar-mic-control', async (_ev, payload = {}) => {
+    const action = payload.action === 'stop' ? 'stop' : 'start';
+    const cfg = loadConfig();
+    const prev = (cfg.avatar && typeof cfg.avatar === 'object') ? cfg.avatar : {};
+    const deviceId = typeof payload.deviceId === 'string' ? payload.deviceId : (prev.micDeviceId || '');
+    cfg.avatar = { ...prev, micDeviceId: deviceId, micEnabled: action === 'start' };
+    saveConfig(cfg);
+    if (action === 'start') {
+      try {
+        const { systemPreferences } = require('electron');
+        if (process.platform === 'darwin' && systemPreferences?.askForMediaAccess) {
+          await systemPreferences.askForMediaAccess('microphone');
+        }
+      } catch (_e) {}
+    }
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('avatar-mic-command', { action, deviceId });
+    }
+    if (action === 'stop') {
+      avatarMicState = { running: false, error: '' };
+      obsServer.broadcastAvatarLevel({ level: 0 });
+      if (avatarWindow && !avatarWindow.isDestroyed()) {
+        avatarWindow.webContents.send('avatar-mic-state', avatarMicState);
+      }
+    }
+    return { ok: true, action };
+  });
+
+  ipcMain.on('avatar-mic-state', (_ev, st = {}) => {
+    avatarMicState = { running: Boolean(st.running), error: String(st.error || '') };
+    if (avatarWindow && !avatarWindow.isDestroyed()) {
+      avatarWindow.webContents.send('avatar-mic-state', avatarMicState);
+    }
+  });
+
+  ipcMain.handle('avatar-save', (_ev, payload) => {
+    if (!payload || typeof payload !== 'object') return { ok: false };
+    const cfg = loadConfig();
+    cfg.avatar = {
+      preset: (payload.preset === 'custom' || payload.preset === 'mcp') ? payload.preset : 'ghostface',
+      threshold: Number.isFinite(Number(payload.threshold)) ? Math.max(0.01, Math.min(0.8, Number(payload.threshold))) : 0.08,
+      shoutThreshold: Number.isFinite(Number(payload.shoutThreshold)) ? Math.max(0.1, Math.min(0.95, Number(payload.shoutThreshold))) : 0.42,
+      bounceStrength: Number.isFinite(Number(payload.bounceStrength)) ? Math.max(0, Math.min(2.5, Number(payload.bounceStrength))) : 1.0,
+      glowColor: typeof payload.glowColor === 'string' ? payload.glowColor.slice(0, 24) : '#ef4444',
+      dimWhenSilent: Boolean(payload.dimWhenSilent),
+      mirror: Boolean(payload.mirror),
+      micDeviceId: typeof payload.micDeviceId === 'string' ? payload.micDeviceId.slice(0, 128) : '',
+      customPaths: {
+        idle: String(payload.customPaths?.idle || ''),
+        talking: String(payload.customPaths?.talking || ''),
+        blink: String(payload.customPaths?.blink || ''),
+        shout: String(payload.customPaths?.shout || '')
+      }
+    };
+    saveConfig(cfg);
+    syncAvatarToObs(cfg);
+    return { ok: true };
+  });
+
+  ipcMain.handle('avatar-pick-image', async (_ev, slot) => {
+    try {
+      const { dialog } = require('electron');
+      const res = await dialog.showOpenDialog(avatarWindow || mainWindow, {
+        title: `Avatar-Bild für "${slot}" auswählen`,
+        properties: ['openFile'],
+        filters: [{ name: 'Bilder (PNG, GIF, WebP, JPG, SVG)', extensions: ['png', 'gif', 'webp', 'jpg', 'jpeg', 'svg'] }]
+      });
+      if (res.canceled || !res.filePaths || !res.filePaths[0]) return { ok: false, canceled: true };
+      return { ok: true, filePath: res.filePaths[0] };
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
+  });
+
+  ipcMain.on('avatar-level', (_ev, payload) => {
+    const data = payload || { level: 0 };
+    obsServer.broadcastAvatarLevel(data);
+    if (avatarWindow && !avatarWindow.isDestroyed()) {
+      avatarWindow.webContents.send('avatar-level', data);
     }
   });
 

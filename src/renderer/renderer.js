@@ -1046,6 +1046,91 @@ window.omnichat?.teleprompterGet?.().then((res) => {
   if (res) syncTeleprompterBtn(Boolean(res.open));
 }).catch(() => {});
 
+const btnToggleAvatar = document.getElementById('btnToggleAvatar');
+function syncAvatarBtn(isOpen) {
+  if (!btnToggleAvatar) return;
+  btnToggleAvatar.classList.toggle('active', Boolean(isOpen));
+}
+btnToggleAvatar?.addEventListener('click', async () => {
+  try {
+    const res = await window.omnichat.avatarToggle?.();
+    if (res) syncAvatarBtn(Boolean(res.open));
+  } catch (e) {}
+});
+window.omnichat?.onAvatarState?.((st) => {
+  syncAvatarBtn(Boolean(st && st.open));
+});
+window.omnichat?.avatarGet?.().then((res) => {
+  if (res) {
+    syncAvatarBtn(Boolean(res.open));
+    if (res.avatar && res.avatar.micEnabled) {
+      startBackgroundAvatarMic(res.avatar.micDeviceId || '');
+    }
+  }
+}).catch(() => {});
+
+// Persistent Background Microphone Engine for Reactive OBS Avatar (/avatar)
+// Runs inside mainWindow so the avatar keeps reacting even when the Avatar Studio window is closed!
+let bgAvStream = null;
+let bgAvCtx = null;
+let bgAvAnalyser = null;
+let bgAvRaf = 0;
+let bgAvRunning = false;
+
+function stopBackgroundAvatarMic() {
+  bgAvRunning = false;
+  cancelAnimationFrame(bgAvRaf);
+  if (bgAvCtx) { try { bgAvCtx.close(); } catch (_e) {} bgAvCtx = null; bgAvAnalyser = null; }
+  if (bgAvStream) { bgAvStream.getTracks().forEach((t) => t.stop()); bgAvStream = null; }
+  window.omnichat?.avatarSendLevel?.({ level: 0 });
+  window.omnichat?.avatarMicReportState?.({ running: false, error: '' });
+}
+
+async function startBackgroundAvatarMic(deviceId) {
+  stopBackgroundAvatarMic();
+  try {
+    const aConstraints = deviceId
+      ? { deviceId: { exact: deviceId }, echoCancellation: false, noiseSuppression: true, autoGainControl: true }
+      : { echoCancellation: false, noiseSuppression: true, autoGainControl: true };
+    bgAvStream = await navigator.mediaDevices.getUserMedia({ audio: aConstraints, video: false });
+    bgAvCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = bgAvCtx.createMediaStreamSource(bgAvStream);
+    bgAvAnalyser = bgAvCtx.createAnalyser();
+    bgAvAnalyser.fftSize = 256;
+    src.connect(bgAvAnalyser);
+    const buf = new Uint8Array(bgAvAnalyser.frequencyBinCount);
+    bgAvRunning = true;
+    window.omnichat?.avatarMicReportState?.({ running: true, error: '' });
+    let lastSend = 0;
+    const pump = (ts) => {
+      if (!bgAvRunning || !bgAvAnalyser) return;
+      bgAvAnalyser.getByteTimeDomainData(buf);
+      let sumSq = 0;
+      for (let i = 0; i < buf.length; i++) {
+        const v = (buf[i] - 128) / 128;
+        sumSq += v * v;
+      }
+      const rms = Math.sqrt(sumSq / buf.length);
+      const level = Math.min(1, rms * 3.8);
+      if (ts - lastSend >= 28) {
+        lastSend = ts;
+        window.omnichat?.avatarSendLevel?.({ level });
+      }
+      bgAvRaf = requestAnimationFrame(pump);
+    };
+    bgAvRaf = requestAnimationFrame(pump);
+  } catch (err) {
+    bgAvRunning = false;
+    window.omnichat?.avatarMicReportState?.({ running: false, error: err?.message || 'Kein Mikrofon-Zugriff' });
+  }
+}
+
+window.omnichat?.onAvatarMicCommand?.((cmd) => {
+  if (!cmd) return;
+  if (cmd.action === 'stop') stopBackgroundAvatarMic();
+  else startBackgroundAvatarMic(cmd.deviceId || '');
+});
+
 btnOpenStandaloneFull?.addEventListener('click', () => {
   window.omnichat.openStandaloneChat(true);
 });

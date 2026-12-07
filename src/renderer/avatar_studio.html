@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>👻 Reaktiver Avatar Studio — OmniGrid Studio</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(15, 23, 42, 0.94);
+      --border: rgba(148, 163, 184, 0.24);
+      --accent: #ef4444;
+      --cyan: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      overflow: hidden;
+    }
+    .av-shell {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      height: 100%;
+    }
+    .av-preview-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(239, 68, 68, 0.14), transparent 62%),
+        linear-gradient(180deg, #050811, #0b1120);
+      border-right: 1px solid var(--border);
+    }
+    .av-preview-box {
+      width: 280px;
+      height: 290px;
+      border-radius: 16px;
+      border: 1.5px dashed rgba(148, 163, 184, 0.32);
+      background: repeating-conic-gradient(rgba(148,163,184,0.06) 0% 25%, transparent 0% 50%) 50% / 20px 20px;
+      overflow: hidden;
+      position: relative;
+    }
+    .av-preview-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+    }
+    .av-meter-card {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .av-meter-track {
+      position: relative;
+      height: 14px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+    .av-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #facc15 62%, #ef4444);
+      transition: width 0.04s linear;
+    }
+    .av-meter-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #38bdf8;
+      box-shadow: 0 0 6px #38bdf8;
+    }
+    .av-meter-line.shout {
+      background: #ef4444;
+      box-shadow: 0 0 6px #ef4444;
+    }
+    .av-controls {
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .av-section {
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .av-section h3 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .av-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .av-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.92);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .av-btn:hover { background: rgba(51, 65, 85, 0.95); }
+    .av-btn.primary { background: #dc2626; border-color: #f87171; color: #fff; }
+    .av-btn.primary.active { background: #16a34a; border-color: #4ade80; }
+    .av-btn.preset.active { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; color: #fecaca; }
+    .av-select, .av-input {
+      flex: 1;
+      min-width: 140px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(10, 15, 28, 0.95);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .av-slider-row {
+      display: grid;
+      grid-template-columns: 135px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .av-slider-row input[type="range"] { width: 100%; accent-color: #ef4444; }
+    .av-slider-row strong { text-align: right; color: #f8fafc; font-variant-numeric: tabular-nums; }
+    .av-upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .av-slot {
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: rgba(10, 15, 28, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .av-slot-name {
+      color: #7dd3fc;
+      font-size: 10.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .av-hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="av-shell">
+    <div class="av-preview-col">
+      <div style="width:100%;display:flex;align-items:center;justify-content:space-between;">
+        <strong style="font-size:14px;">👻 Live-Vorschau</strong>
+        <span id="lblMicBadge" style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(148,163,184,0.18);color:#cbd5e1;">🎙️ Aus</span>
+      </div>
+
+      <div class="av-preview-box">
+        <iframe id="avPreviewFrame" title="Avatar Vorschau"></iframe>
+      </div>
+
+      <div class="av-meter-card">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;">
+          <span>🎙️ Mikrofon-Pegel</span>
+          <span id="lblLevelPct">0%</span>
+        </div>
+        <div class="av-meter-track">
+          <div class="av-meter-fill" id="avMeterFill"></div>
+          <div class="av-meter-line" id="avThLine" style="left:8%;" title="Sprach-Schwellwert (Noise Gate)"></div>
+          <div class="av-meter-line shout" id="avShoutLine" style="left:42%;" title="Laut/Hype-Schwellwert"></div>
+        </div>
+        <div class="av-row" style="margin-top:4px;">
+          <button class="av-btn primary" id="btnToggleMic" style="flex:1;">🎙️ Mikrofon starten</button>
+          <button class="av-btn" id="btnTestTalk" title="Avatar kurz ohne Mikro testen">⚡ Test</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="av-controls">
+      <div class="av-section">
+        <h3>🎭 Avatar auswählen</h3>
+        <div class="av-row">
+          <button class="av-btn preset active" id="btnPresetGhostface" style="flex:1;">👻 Ghostface</button>
+          <button class="av-btn preset" id="btnPresetMcp" style="flex:1;">🔴 MCP (Tron)</button>
+          <button class="av-btn preset" id="btnPresetCustom" style="flex:1;">🖼️ Eigene Bilder</button>
+        </div>
+        <div id="customUploadSection" style="display:none;flex-direction:column;gap:8px;margin-top:4px;">
+          <div class="av-upload-grid">
+            <div class="av-slot">
+              <strong>😌 Ruhig (Idle)</strong>
+              <span class="av-slot-name" id="lblSlot_idle">Nicht gesetzt</span>
+              <div class="av-row">
+                <button class="av-btn" data-pick="idle" style="flex:1;padding:5px 8px;">📂 Bild wählen</button>
+                <button class="av-btn" data-clear="idle" style="padding:5px 8px;">✕</button>
+              </div>
+            </div>
+            <div class="av-slot">
+              <strong>🗣️ Sprechen (Talking)</strong>
+              <span class="av-slot-name" id="lblSlot_talking">Nicht gesetzt</span>
+              <div class="av-row">
+                <button class="av-btn" data-pick="talking" style="flex:1;padding:5px 8px;">📂 Bild wählen</button>
+                <button class="av-btn" data-clear="talking" style="padding:5px 8px;">✕</button>
+              </div>
+            </div>
+            <div class="av-slot">
+              <strong>😉 Blinzeln (Optional)</strong>
+              <span class="av-slot-name" id="lblSlot_blink">Optional</span>
+              <div class="av-row">
+                <button class="av-btn" data-pick="blink" style="flex:1;padding:5px 8px;">📂 Bild wählen</button>
+                <button class="av-btn" data-clear="blink" style="padding:5px 8px;">✕</button>
+              </div>
+            </div>
+            <div class="av-slot">
+              <strong>🔥 Laut / Hype (Optional)</strong>
+              <span class="av-slot-name" id="lblSlot_shout">Optional</span>
+              <div class="av-row">
+                <button class="av-btn" data-pick="shout" style="flex:1;padding:5px 8px;">📂 Bild wählen</button>
+                <button class="av-btn" data-clear="shout" style="padding:5px 8px;">✕</button>
+              </div>
+            </div>
+          </div>
+          <p class="av-hint">💡 Tipp: Transparente PNGs oder animierte GIFs funktionieren direkt. Mindestens <strong>Ruhig</strong> + <strong>Sprechen</strong> setzen.</p>
+        </div>
+      </div>
+
+      <div class="av-section">
+        <h3>🎙️ Mikrofon &amp; Empfindlichkeit</h3>
+        <div class="av-row">
+          <select class="av-select" id="selMic"><option value="">🎙️ Standard-Mikrofon</option></select>
+        </div>
+        <div class="av-slider-row">
+          <span>🔇 Noise Gate</span>
+          <input type="range" id="rngThreshold" min="2" max="45" step="1" value="8" />
+          <strong id="valThreshold">8%</strong>
+        </div>
+        <div class="av-slider-row">
+          <span>🔥 Laut / Hype</span>
+          <input type="range" id="rngShout" min="15" max="85" step="1" value="42" />
+          <strong id="valShout">42%</strong>
+        </div>
+        <div class="av-slider-row">
+          <span>🏀 Hüpf-Physik</span>
+          <input type="range" id="rngBounce" min="0" max="200" step="10" value="100" />
+          <strong id="valBounce">100%</strong>
+        </div>
+        <div class="av-row" style="justify-content:space-between;margin-top:2px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+            <span>✨ Aura-Farbe:</span>
+            <input type="color" id="clrGlow" value="#ef4444" style="width:32px;height:24px;border:0;background:transparent;cursor:pointer;" />
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" id="chkDimSilent" />
+            <span>Leise abdunkeln</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" id="chkMirror" />
+            <span>Spiegeln</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="av-section">
+        <h3>📺 OBS Browser-Quelle</h3>
+        <div class="av-row">
+          <input type="text" class="av-input" id="inpObsUrl" readonly value="http://127.0.0.1:4588/avatar" />
+          <button class="av-btn" id="btnCopyUrl">📋 Kopieren</button>
+        </div>
+        <p class="av-hint">In OBS als <strong>Browser-Quelle (500×500)</strong> einfügen. Das Mikrofon läuft im <strong>Hintergrund von OmniGrid Studio</strong> weiter — du kannst dieses Fenster nach dem Einrichten einfach schließen!</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initAvatarStudio() {
+      let state = {
+        preset: 'ghostface',
+        threshold: 0.08,
+        shoutThreshold: 0.42,
+        bounceStrength: 1.0,
+        glowColor: '#ef4444',
+        dimWhenSilent: false,
+        mirror: false,
+        micDeviceId: '',
+        customPaths: { idle: '', talking: '', blink: '', shout: '' }
+      };
+
+      const previewFrame = document.getElementById('avPreviewFrame');
+      const lblMicBadge = document.getElementById('lblMicBadge');
+      const lblLevelPct = document.getElementById('lblLevelPct');
+      const avMeterFill = document.getElementById('avMeterFill');
+      const avThLine = document.getElementById('avThLine');
+      const avShoutLine = document.getElementById('avShoutLine');
+      const btnToggleMic = document.getElementById('btnToggleMic');
+      const btnTestTalk = document.getElementById('btnTestTalk');
+      const btnPresetGhostface = document.getElementById('btnPresetGhostface');
+      const btnPresetMcp = document.getElementById('btnPresetMcp');
+      const btnPresetCustom = document.getElementById('btnPresetCustom');
+      const customUploadSection = document.getElementById('customUploadSection');
+      const selMic = document.getElementById('selMic');
+      const rngThreshold = document.getElementById('rngThreshold');
+      const valThreshold = document.getElementById('valThreshold');
+      const rngShout = document.getElementById('rngShout');
+      const valShout = document.getElementById('valShout');
+      const rngBounce = document.getElementById('rngBounce');
+      const valBounce = document.getElementById('valBounce');
+      const clrGlow = document.getElementById('clrGlow');
+      const chkDimSilent = document.getElementById('chkDimSilent');
+      const chkMirror = document.getElementById('chkMirror');
+      const inpObsUrl = document.getElementById('inpObsUrl');
+      const btnCopyUrl = document.getElementById('btnCopyUrl');
+
+      let micRunning = false;
+      let saveTimer = null;
+
+      function scheduleSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          window.omnichat?.avatarSave?.(state).catch?.(() => {});
+        }, 120);
+      }
+
+      function renderUi() {
+        btnPresetGhostface.classList.toggle('active', state.preset !== 'custom' && state.preset !== 'mcp');
+        btnPresetMcp.classList.toggle('active', state.preset === 'mcp');
+        btnPresetCustom.classList.toggle('active', state.preset === 'custom');
+        customUploadSection.style.display = state.preset === 'custom' ? 'flex' : 'none';
+        const thPct = Math.round((Number(state.threshold) || 0.08) * 100);
+        const shPct = Math.round((Number(state.shoutThreshold) || 0.42) * 100);
+        const bPct = Math.round((Number(state.bounceStrength) ?? 1) * 100);
+        rngThreshold.value = String(thPct);
+        valThreshold.textContent = thPct + '%';
+        avThLine.style.left = thPct + '%';
+        rngShout.value = String(shPct);
+        valShout.textContent = shPct + '%';
+        avShoutLine.style.left = shPct + '%';
+        rngBounce.value = String(bPct);
+        valBounce.textContent = bPct + '%';
+        clrGlow.value = state.glowColor || '#ef4444';
+        chkDimSilent.checked = Boolean(state.dimWhenSilent);
+        chkMirror.checked = Boolean(state.mirror);
+        for (const slot of ['idle', 'talking', 'blink', 'shout']) {
+          const el = document.getElementById('lblSlot_' + slot);
+          if (!el) continue;
+          const p = state.customPaths && state.customPaths[slot] ? String(state.customPaths[slot]) : '';
+          el.textContent = p ? p.split(/[\\/]/).pop() : (slot === 'idle' || slot === 'talking' ? 'Nicht gesetzt' : 'Optional');
+        }
+      }
+
+      async function populateMics() {
+        try {
+          const devs = await navigator.mediaDevices.enumerateDevices();
+          selMic.innerHTML = '<option value="">🎙️ Standard-Mikrofon</option>';
+          let idx = 1;
+          for (const d of devs) {
+            if (d.kind === 'audioinput') {
+              const o = document.createElement('option');
+              o.value = d.deviceId;
+              o.textContent = '🎙️ ' + (d.label || ('Mikrofon ' + idx++));
+              if (d.deviceId === state.micDeviceId) o.selected = true;
+              selMic.appendChild(o);
+            }
+          }
+        } catch (e) {}
+      }
+
+      function applyMicState(st) {
+        micRunning = Boolean(st && st.running);
+        btnToggleMic.classList.toggle('active', micRunning);
+        btnToggleMic.textContent = micRunning ? '⏹ Mikrofon stoppen' : '🎙️ Mikrofon starten';
+        if (st && st.error) {
+          lblMicBadge.textContent = '⚠️ Kein Zugriff';
+          lblMicBadge.style.background = 'rgba(239,68,68,0.25)';
+          lblMicBadge.style.color = '#fecaca';
+        } else if (micRunning) {
+          lblMicBadge.textContent = '🎙️ LIVE (Hintergrund)';
+          lblMicBadge.style.background = 'rgba(34,197,94,0.22)';
+          lblMicBadge.style.color = '#86efac';
+        } else {
+          lblMicBadge.textContent = '🎙️ Aus';
+          lblMicBadge.style.background = 'rgba(148,163,184,0.18)';
+          lblMicBadge.style.color = '#cbd5e1';
+          avMeterFill.style.width = '0%';
+          lblLevelPct.textContent = '0%';
+        }
+      }
+
+      btnToggleMic.addEventListener('click', async () => {
+        const nextAction = micRunning ? 'stop' : 'start';
+        await window.omnichat?.avatarMicControl?.({ action: nextAction, deviceId: state.micDeviceId || '' }).catch?.(() => {});
+        if (nextAction === 'start') populateMics();
+      });
+
+      window.omnichat?.onAvatarMicState?.((st) => applyMicState(st));
+      window.omnichat?.onAvatarLevel?.((payload) => {
+        const lv = Math.max(0, Math.min(1, Number(payload && payload.level) || 0));
+        const pct = Math.round(lv * 100);
+        avMeterFill.style.width = pct + '%';
+        lblLevelPct.textContent = pct + '%';
+      });
+
+      btnTestTalk.addEventListener('click', () => {
+        let step = 0;
+        const iv = setInterval(() => {
+          step++;
+          const lv = step < 12 ? (0.18 + Math.sin(step * 0.8) * 0.14) : (step < 18 ? 0.65 : 0);
+          avMeterFill.style.width = Math.round(lv * 100) + '%';
+          lblLevelPct.textContent = Math.round(lv * 100) + '%';
+          window.omnichat?.avatarSendLevel?.({ level: lv });
+          if (step >= 20) clearInterval(iv);
+        }, 70);
+      });
+
+      btnPresetGhostface.addEventListener('click', () => { state.preset = 'ghostface'; renderUi(); scheduleSave(); });
+      btnPresetMcp.addEventListener('click', () => { state.preset = 'mcp'; state.glowColor = '#ff2e1f'; renderUi(); scheduleSave(); });
+      btnPresetCustom.addEventListener('click', () => { state.preset = 'custom'; renderUi(); scheduleSave(); });
+
+      customUploadSection.addEventListener('click', async (e) => {
+        const pickBtn = e.target.closest('[data-pick]');
+        const clearBtn = e.target.closest('[data-clear]');
+        if (pickBtn) {
+          const slot = pickBtn.dataset.pick;
+          const res = await window.omnichat?.avatarPickImage?.(slot);
+          if (res && res.ok && res.filePath) {
+            state.customPaths[slot] = res.filePath;
+            state.preset = 'custom';
+            renderUi();
+            scheduleSave();
+          }
+        } else if (clearBtn) {
+          const slot = clearBtn.dataset.clear;
+          state.customPaths[slot] = '';
+          renderUi();
+          scheduleSave();
+        }
+      });
+
+      selMic.addEventListener('change', () => {
+        state.micDeviceId = selMic.value;
+        scheduleSave();
+        if (micRunning) {
+          window.omnichat?.avatarMicControl?.({ action: 'start', deviceId: state.micDeviceId || '' }).catch?.(() => {});
+        }
+      });
+      rngThreshold.addEventListener('input', () => { state.threshold = Number(rngThreshold.value) / 100; renderUi(); scheduleSave(); });
+      rngShout.addEventListener('input', () => { state.shoutThreshold = Number(rngShout.value) / 100; renderUi(); scheduleSave(); });
+      rngBounce.addEventListener('input', () => { state.bounceStrength = Number(rngBounce.value) / 100; renderUi(); scheduleSave(); });
+      clrGlow.addEventListener('input', () => { state.glowColor = clrGlow.value; scheduleSave(); });
+      chkDimSilent.addEventListener('change', () => { state.dimWhenSilent = chkDimSilent.checked; scheduleSave(); });
+      chkMirror.addEventListener('change', () => { state.mirror = chkMirror.checked; scheduleSave(); });
+
+      btnCopyUrl.addEventListener('click', () => {
+        navigator.clipboard.writeText(inpObsUrl.value);
+        btnCopyUrl.textContent = 'Kopiert ✓';
+        setTimeout(() => { btnCopyUrl.textContent = '📋 Kopieren'; }, 1400);
+      });
+
+      function hydrate(data) {
+        if (data && data.obsUrl) {
+          const url = data.obsUrl + '/avatar';
+          inpObsUrl.value = url;
+          if (previewFrame.src !== url) previewFrame.src = url;
+        }
+        if (data && data.avatar && typeof data.avatar === 'object') {
+          state = {
+            ...state,
+            ...data.avatar,
+            customPaths: { ...state.customPaths, ...(data.avatar.customPaths || {}) }
+          };
+        }
+        if (data && data.micState) applyMicState(data.micState);
+        renderUi();
+        populateMics();
+      }
+
+      window.omnichat?.onAvatarInit?.((data) => hydrate(data));
+      window.omnichat?.avatarGet?.().then((data) => hydrate(data)).catch(() => renderUi());
+    })();
+  </script>
+</body>
+</html>
