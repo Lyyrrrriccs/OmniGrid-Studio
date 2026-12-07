@@ -188,5 +188,11 @@ contextBridge.exposeInMainWorld('omnichat', {
   themesOpenDir: () => ipcRenderer.invoke('themes-open-dir'),
   themesCheckUpdates: () => ipcRenderer.invoke('themes-check-updates'),
   sendAudioEqFrame: (payload) => ipcRenderer.send('audio-eq-frame', payload),
-  onAudioEqStatus: (cb) => ipcRenderer.on('audio-eq-status', (_ev, st) => cb(st))
+  onAudioEqStatus: (cb) => ipcRenderer.on('audio-eq-status', (_ev, st) => cb(st)),
+  teleprompterToggle: (forceOpen) => ipcRenderer.invoke('teleprompter-toggle', forceOpen),
+  teleprompterGet: () => ipcRenderer.invoke('teleprompter-get'),
+  teleprompterSave: (payload) => ipcRenderer.invoke('teleprompter-save', payload),
+  teleprompterSetWindow: (opts) => ipcRenderer.invoke('teleprompter-set-window', opts),
+  onTeleprompterState: (cb) => ipcRenderer.on('teleprompter-state', (_ev, st) => cb(st)),
+  onTeleprompterInit: (cb) => ipcRenderer.on('teleprompter-init', (_ev, data) => cb(data))
 });

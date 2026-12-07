@@ -893,6 +893,7 @@ const platformStatus = {
 };
 
 let chatDockWindow = null;
+let teleprompterWindow = null;
 let helpWindow = null;
 let preHelpMainBounds = null;
 let isAppShuttingDown = false;
@@ -1271,6 +1272,7 @@ function createMainWindow() {
     }
     helpWindow = null;
     chatDockWindow = null;
+    teleprompterWindow = null;
   });
 
   mainWindow.on('closed', () => {
@@ -1364,6 +1366,100 @@ function openStandaloneChatWindow(snapLeftFullHeight = false) {
     saved.chatDockBounds = defaultBounds;
   }
   saveConfig(saved);
+}
+
+function getTeleprompterTopCenterBounds() {
+  const { screen } = require('electron');
+  const workArea = screen.getPrimaryDisplay().workArea;
+  const w = Math.min(820, Math.max(520, Math.round(workArea.width * 0.44)));
+  const h = Math.min(380, Math.max(260, Math.round(workArea.height * 0.34)));
+  return {
+    x: workArea.x + Math.round((workArea.width - w) * 0.5),
+    y: workArea.y + 10,
+    width: w,
+    height: h
+  };
+}
+
+function notifyTeleprompterState() {
+  const isOpen = Boolean(teleprompterWindow && !teleprompterWindow.isDestroyed());
+  broadcastToWindows('teleprompter-state', { open: isOpen });
+}
+
+function openTeleprompterWindow() {
+  if (teleprompterWindow && !teleprompterWindow.isDestroyed()) {
+    teleprompterWindow.show();
+    teleprompterWindow.focus();
+    notifyTeleprompterState();
+    return { ok: true, open: true };
+  }
+  const saved = loadConfig();
+  const tpCfg = (saved.teleprompter && typeof saved.teleprompter === 'object') ? saved.teleprompter : {};
+  const defaultBounds = getTeleprompterTopCenterBounds();
+  const b = (saved.teleprompterBounds && typeof saved.teleprompterBounds === 'object') ? saved.teleprompterBounds : defaultBounds;
+  const aot = tpCfg.alwaysOnTop !== false;
+  const opacity = Number.isFinite(Number(tpCfg.opacity)) ? Math.max(0.35, Math.min(1, Number(tpCfg.opacity) / 100)) : 0.94;
+
+  teleprompterWindow = new BrowserWindow({
+    x: Number.isFinite(Number(b.x)) ? Number(b.x) : defaultBounds.x,
+    y: Number.isFinite(Number(b.y)) ? Number(b.y) : defaultBounds.y,
+    width: Math.max(420, Number(b.width) || defaultBounds.width),
+    height: Math.max(220, Number(b.height) || defaultBounds.height),
+    minWidth: 420,
+    minHeight: 220,
+    backgroundColor: '#070b14',
+    icon: getAppIconPath(),
+    title: '📜 Teleprompter — OmniGrid Studio',
+    alwaysOnTop: aot,
+    opacity,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  if (aot) {
+    teleprompterWindow.setAlwaysOnTop(true, 'floating');
+  }
+
+  teleprompterWindow.loadFile(path.join(__dirname, 'renderer', 'teleprompter.html'));
+
+  teleprompterWindow.webContents.on('did-finish-load', () => {
+    const cfg = loadConfig();
+    if (teleprompterWindow && !teleprompterWindow.isDestroyed()) {
+      teleprompterWindow.webContents.send('teleprompter-init', cfg.teleprompter || null);
+    }
+  });
+
+  teleprompterWindow.on('resize', () => persistWindowBounds('teleprompterBounds', teleprompterWindow));
+  teleprompterWindow.on('move', () => persistWindowBounds('teleprompterBounds', teleprompterWindow));
+  teleprompterWindow.on('closed', () => {
+    teleprompterWindow = null;
+    if (!isAppShuttingDown) {
+      const cfg = loadConfig();
+      cfg.teleprompterOpen = false;
+      saveConfig(cfg);
+      notifyTeleprompterState();
+    }
+  });
+
+  saved.teleprompterOpen = true;
+  saveConfig(saved);
+  notifyTeleprompterState();
+  return { ok: true, open: true };
+}
+
+function closeTeleprompterWindow() {
+  if (teleprompterWindow && !teleprompterWindow.isDestroyed()) {
+    teleprompterWindow.close();
+    teleprompterWindow = null;
+  }
+  const saved = loadConfig();
+  saved.teleprompterOpen = false;
+  saveConfig(saved);
+  notifyTeleprompterState();
+  return { ok: true, open: false };
 }
 
 function isMentionForStreamer(text, cfg) {
@@ -3839,6 +3935,9 @@ app.whenReady().then(async () => {
     if (saved.chatDockOpen) {
       openStandaloneChatWindow(false);
     }
+    if (saved.teleprompterOpen) {
+      openTeleprompterWindow();
+    }
 
     if (demoActive) {
       startDemoSimulation();
@@ -4750,6 +4849,56 @@ app.whenReady().then(async () => {
 
   ipcMain.handle('open-standalone-chat', (_ev, snapLeftFullHeight) => {
     openStandaloneChatWindow(Boolean(snapLeftFullHeight));
+    return { ok: true };
+  });
+
+  ipcMain.handle('teleprompter-toggle', (_ev, forceOpen) => {
+    const isOpen = Boolean(teleprompterWindow && !teleprompterWindow.isDestroyed());
+    const wantOpen = typeof forceOpen === 'boolean' ? forceOpen : !isOpen;
+    return wantOpen ? openTeleprompterWindow() : closeTeleprompterWindow();
+  });
+
+  ipcMain.handle('teleprompter-get', () => {
+    const cfg = loadConfig();
+    return {
+      ok: true,
+      open: Boolean(teleprompterWindow && !teleprompterWindow.isDestroyed()),
+      teleprompter: cfg.teleprompter || null
+    };
+  });
+
+  ipcMain.handle('teleprompter-save', (_ev, payload) => {
+    if (!payload || typeof payload !== 'object') return { ok: false };
+    const cfg = loadConfig();
+    const prev = (cfg.teleprompter && typeof cfg.teleprompter === 'object') ? cfg.teleprompter : {};
+    cfg.teleprompter = {
+      ...prev,
+      ...(Array.isArray(payload.scripts) ? { scripts: payload.scripts.slice(0, 24).map((s) => ({ id: String(s.id || Date.now()).slice(0, 48), title: String(s.title || 'Skript').slice(0, 80), text: String(s.text || '').slice(0, 50000) })) } : {}),
+      ...(payload.activeScriptId ? { activeScriptId: String(payload.activeScriptId).slice(0, 48) } : {}),
+      ...(Number.isFinite(Number(payload.speed)) ? { speed: Math.max(10, Math.min(220, Number(payload.speed))) } : {}),
+      ...(Number.isFinite(Number(payload.fontSize)) ? { fontSize: Math.max(20, Math.min(72, Number(payload.fontSize))) } : {}),
+      ...(Number.isFinite(Number(payload.opacity)) ? { opacity: Math.max(35, Math.min(100, Number(payload.opacity))) } : {}),
+      ...(typeof payload.mirrored === 'boolean' ? { mirrored: payload.mirrored } : {}),
+      ...(typeof payload.alwaysOnTop === 'boolean' ? { alwaysOnTop: payload.alwaysOnTop } : {}),
+      ...(typeof payload.focusMode === 'boolean' ? { focusMode: payload.focusMode } : {})
+    };
+    saveConfig(cfg);
+    return { ok: true };
+  });
+
+  ipcMain.handle('teleprompter-set-window', (_ev, opts = {}) => {
+    if (!teleprompterWindow || teleprompterWindow.isDestroyed()) return { ok: false };
+    if (typeof opts.alwaysOnTop === 'boolean') {
+      teleprompterWindow.setAlwaysOnTop(opts.alwaysOnTop, 'floating');
+    }
+    if (Number.isFinite(Number(opts.opacity))) {
+      teleprompterWindow.setOpacity(Math.max(0.35, Math.min(1, Number(opts.opacity))));
+    }
+    if (opts.snapTopCenter) {
+      const tb = getTeleprompterTopCenterBounds();
+      teleprompterWindow.setBounds(tb);
+      persistWindowBounds('teleprompterBounds', teleprompterWindow);
+    }
     return { ok: true };
   });
 

@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📜 Teleprompter — OmniGrid Studio</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(15, 23, 42, 0.92);
+      --border: rgba(148, 163, 184, 0.24);
+      --accent: #38bdf8;
+      --gold: #facc15;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --font-size: 36px;
+      --line-height: 1.52;
+      --pad-x: 42px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      user-select: none;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP CONTROL BAR */
+    .tp-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      z-index: 30;
+      -webkit-app-region: drag;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .tp-toolbar * { -webkit-app-region: no-drag; }
+    body.focus-mode .tp-toolbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      opacity: 0.04;
+    }
+    body.focus-mode .tp-toolbar:hover,
+    body.focus-mode .tp-toolbar:focus-within {
+      opacity: 1;
+    }
+
+    .tp-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .tp-btn:hover { background: rgba(51, 65, 85, 0.95); border-color: rgba(148, 163, 184, 0.45); }
+    .tp-btn:active { transform: scale(0.97); }
+    .tp-btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .tp-btn.primary.playing { background: #dc2626; border-color: #f87171; }
+    .tp-btn.active { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #7dd3fc; }
+
+    .tp-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(148, 163, 184, 0.22);
+      margin: 0 2px;
+    }
+    .tp-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 7px;
+      padding: 4px 8px;
+    }
+    .tp-ctrl input[type="range"] {
+      width: 68px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+    .tp-ctrl strong {
+      color: #e2e8f0;
+      min-width: 28px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .tp-select {
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 155px;
+    }
+
+    /* MAIN STAGE */
+    .tp-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.08), transparent 55%),
+        linear-gradient(180deg, #050811 0%, #070b14 100%);
+    }
+
+    /* WEBCAM EYE-LINE READING GUIDE */
+    .tp-guide {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 26%;
+      height: calc(var(--font-size) * var(--line-height) + 18px);
+      border-top: 1.5px solid rgba(56, 189, 248, 0.48);
+      border-bottom: 1.5px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.12), rgba(56, 189, 248, 0.04) 22%, rgba(56, 189, 248, 0.04) 78%, rgba(56, 189, 248, 0.12));
+      pointer-events: none;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+    .tp-guide-arrow {
+      font-size: 16px;
+      color: #38bdf8;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      opacity: 0.9;
+    }
+
+    /* TOP/BOTTOM SOFT FADE MASK */
+    .tp-fade-top, .tp-fade-bot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .tp-fade-top {
+      top: 0;
+      height: 22%;
+      background: linear-gradient(180deg, rgba(5, 8, 17, 0.94) 0%, rgba(5, 8, 17, 0) 100%);
+    }
+    .tp-fade-bot {
+      bottom: 0;
+      height: 26%;
+      background: linear-gradient(0deg, rgba(5, 8, 17, 0.94) 0%, rgba(5, 8, 17, 0) 100%);
+    }
+
+    /* SCROLLING PROMPTER VIEWPORT */
+    .tp-viewport {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      padding: 28vh var(--pad-x) 65vh var(--pad-x);
+      scroll-behavior: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+    }
+    .tp-viewport::-webkit-scrollbar { width: 6px; }
+    .tp-viewport::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 6px; }
+
+    .tp-content {
+      max-width: 980px;
+      margin: 0 auto;
+      font-size: var(--font-size);
+      line-height: var(--line-height);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #f8fafc;
+      text-align: center;
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+      transition: transform 0.16s ease;
+    }
+    body.mirrored .tp-content {
+      transform: scaleX(-1);
+    }
+    .tp-cue {
+      display: inline-block;
+      padding: 0 0.28em;
+      border-radius: 6px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fde047;
+      font-size: 0.78em;
+      font-weight: 800;
+      vertical-align: middle;
+      letter-spacing: 0.05em;
+    }
+    .tp-heading {
+      display: block;
+      color: #38bdf8;
+      font-size: 0.72em;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin: 0.55em 0 0.18em 0;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+    }
+
+    /* EDITOR OVERLAY */
+    .tp-editor-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 16px;
+      background: rgba(7, 11, 20, 0.98);
+    }
+    body.edit-mode .tp-editor-wrap { display: flex; }
+    .tp-editor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tp-editor-title {
+      flex: 1;
+      min-width: 180px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .tp-textarea {
+      flex: 1;
+      width: 100%;
+      resize: none;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14.5px;
+      line-height: 1.65;
+      user-select: text;
+      outline: none;
+    }
+    .tp-textarea:focus { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22); }
+    .tp-editor-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* BOTTOM STATUS / PROGRESS BAR */
+    .tp-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 12px;
+      background: rgba(10, 15, 28, 0.92);
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 11px;
+      color: var(--muted);
+      z-index: 25;
+    }
+    body.focus-mode .tp-footer { opacity: 0.15; transition: opacity 0.2s; }
+    body.focus-mode .tp-footer:hover { opacity: 1; }
+    .tp-prog-track {
+      flex: 1;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 99px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .tp-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body>
+  <div class="tp-toolbar" id="tpToolbar">
+    <button class="tp-btn primary" id="btnPlay" title="Auto-Scroll starten / pausieren (Leertaste)">▶ Start</button>
+    <button class="tp-btn" id="btnReset" title="Zurück an den Anfang (R)">⏮</button>
+    <div class="tp-sep"></div>
+
+    <select class="tp-select" id="selScript" title="Skript-Slot wechseln"></select>
+    <button class="tp-btn" id="btnEditMode" title="Skript bearbeiten (E)">✍️ Bearbeiten</button>
+    <div class="tp-sep"></div>
+
+    <label class="tp-ctrl" title="Scroll-Geschwindigkeit (Pfeiltasten ↑ / ↓)">
+      <span>⚡ Tempo</span>
+      <input type="range" id="rngSpeed" min="10" max="220" step="2" value="52" />
+      <strong id="valSpeed">52</strong>
+    </label>
+
+    <label class="tp-ctrl" title="Schriftgröße (+ / -)">
+      <span>🔤 Größe</span>
+      <input type="range" id="rngFont" min="20" max="72" step="2" value="36" />
+      <strong id="valFont">36</strong>
+    </label>
+
+    <label class="tp-ctrl" title="Fenster-Deckkraft">
+      <span>👁️</span>
+      <input type="range" id="rngOpacity" min="35" max="100" step="5" value="94" />
+      <strong id="valOpacity">94%</strong>
+    </label>
+
+    <div class="tp-sep"></div>
+    <button class="tp-btn" id="btnMirror" title="Horizontal spiegeln für Beam-Splitter-Teleprompter (M)">🪞 Spiegeln</button>
+    <button class="tp-btn" id="btnSnapTop" title="Perfekt oben mittig unter der Webcam positionieren">🎯 Webcam</button>
+    <button class="tp-btn active" id="btnPin" title="Immer im Vordergrund halten (Always-On-Top)">📌 Pin</button>
+    <button class="tp-btn" id="btnFocus" title="Fokus-Modus: Steuerung ausblenden (F)">✨ Fokus</button>
+  </div>
+
+  <div class="tp-stage">
+    <div class="tp-fade-top"></div>
+    <div class="tp-guide">
+      <span class="tp-guide-arrow">▶</span>
+      <span class="tp-guide-arrow">◀</span>
+    </div>
+    <div class="tp-viewport" id="tpViewport">
+      <div class="tp-content" id="tpContent"></div>
+    </div>
+    <div class="tp-fade-bot"></div>
+
+    <div class="tp-editor-wrap" id="tpEditorWrap">
+      <div class="tp-editor-head">
+        <input type="text" class="tp-editor-title" id="inpScriptTitle" placeholder="Skript-Titel (z.B. Stream Intro)" />
+        <button class="tp-btn" id="btnAddScript" title="Neues Skript anlegen">➕ Neu</button>
+        <button class="tp-btn" id="btnDeleteScript" title="Aktuelles Skript löschen">🗑️</button>
+        <button class="tp-btn primary" id="btnDoneEdit">✅ Fertig &amp; Prompter starten</button>
+      </div>
+      <textarea class="tp-textarea" id="txtScript" placeholder="Schreibe hier deinen Stream-Text...&#10;&#10;Tipp:&#10;# Überschriften mit # werden blau hervorgehoben&#10;[PAUSE] oder [LÄCHELN] in eckigen Klammern werden als goldene Regie-Cues markiert!"></textarea>
+      <div class="tp-editor-hint">
+        <span>💡 <strong># Überschrift</strong> = Cyan-Marker &nbsp;•&nbsp; <strong>[PAUSE] / [CUE]</strong> = Goldener Hinweis</span>
+        <span>Hotkeys im Prompter: <strong>Space</strong> Play/Pause • <strong>R</strong> Reset • <strong>↑/↓</strong> Tempo • <strong>+/-</strong> Größe • <strong>M</strong> Spiegeln • <strong>F</strong> Fokus</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp-footer">
+    <span id="lblStatus">⏸ Bereit</span>
+    <div class="tp-prog-track" id="progTrack" title="Klicken zum Springen">
+      <div class="tp-prog-fill" id="progFill"></div>
+    </div>
+    <span id="lblTime">0:00</span>
+  </div>
+
+  <script>
+    (function initTeleprompter() {
+      const DEFAULT_SCRIPTS = [
+        {
+          id: 'intro',
+          title: '🎬 Stream Intro',
+          text: '# STREAM START\nHey zusammen und herzlich willkommen im Stream!\n[LÄCHELN + IN DIE KAMERA SCHAUEN]\n\nSchön, dass ihr heute wieder am Start seid.\nHaut gerne mal ein kurzes Hallo in den Chat, damit ich sehe, wer schon wach ist!\n\n[PAUSE]\n\n# HEUTIGER PLAN\nWir starten erst entspannt mit ein bisschen Just Chatting und danach geht es direkt rein in die Games.\n\nVergesst nicht: Mit !discord und !socials findet ihr alle Links im Chat.\nLos geht’s!'
+        },
+        {
+          id: 'sponsor',
+          title: '🏷️ Sponsor / Callout',
+          text: '# PARTNER-HINWEIS\nKurzer Shoutout an unseren heutigen Partner!\n[LINK IM CHAT POSTEN]\n\nÜber den Link im Chat bekommt ihr den aktuellen Community-Rabatt und unterstützt gleichzeitig direkt diesen Kanal.\n\n[PAUSE]\n\nVielen Dank für euren krassen Support — jetzt weiter im Programm!'
+        },
+        {
+          id: 'outro',
+          title: '🌙 Stream Outro',
+          text: '# STREAM ENDE\nLeute, das war ein richtig starker Stream heute — danke an jeden Einzelnen im Chat, jeden Follow, Sub und Raid!\n[HERZ ZEIGEN]\n\nWir schicken jetzt noch einen Raid rüber — bleibt gerne kurz drin und lasst Liebe da.\n\nDer nächste Stream startet wie immer nach Plan. Kommt gut durch den Tag und bis ganz bald!'
+        }
+      ];
+
+      let state = {
+        scripts: DEFAULT_SCRIPTS.map((s) => ({ ...s })),
+        activeScriptId: 'intro',
+        speed: 52,
+        fontSize: 36,
+        opacity: 94,
+        mirrored: false,
+        alwaysOnTop: true,
+        focusMode: false
+      };
+
+      let playing = false;
+      let editMode = false;
+      let scrollPos = 0;
+      let lastTs = 0;
+      let rafId = 0;
+      let saveTimer = null;
+
+      const btnPlay = document.getElementById('btnPlay');
+      const btnReset = document.getElementById('btnReset');
+      const selScript = document.getElementById('selScript');
+      const btnEditMode = document.getElementById('btnEditMode');
+      const rngSpeed = document.getElementById('rngSpeed');
+      const valSpeed = document.getElementById('valSpeed');
+      const rngFont = document.getElementById('rngFont');
+      const valFont = document.getElementById('valFont');
+      const rngOpacity = document.getElementById('rngOpacity');
+      const valOpacity = document.getElementById('valOpacity');
+      const btnMirror = document.getElementById('btnMirror');
+      const btnSnapTop = document.getElementById('btnSnapTop');
+      const btnPin = document.getElementById('btnPin');
+      const btnFocus = document.getElementById('btnFocus');
+      const viewport = document.getElementById('tpViewport');
+      const content = document.getElementById('tpContent');
+      const inpScriptTitle = document.getElementById('inpScriptTitle');
+      const txtScript = document.getElementById('txtScript');
+      const btnAddScript = document.getElementById('btnAddScript');
+      const btnDeleteScript = document.getElementById('btnDeleteScript');
+      const btnDoneEdit = document.getElementById('btnDoneEdit');
+      const lblStatus = document.getElementById('lblStatus');
+      const lblTime = document.getElementById('lblTime');
+      const progTrack = document.getElementById('progTrack');
+      const progFill = document.getElementById('progFill');
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function formatScriptHtml(raw) {
+        const lines = String(raw || '').split(/\r?\n/);
+        return lines.map((line) => {
+          const trimmed = line.trim();
+          if (trimmed.startsWith('#')) {
+            return '<span class="tp-heading">' + escapeHtml(trimmed.replace(/^#+\s*/, '')) + '</span>';
+          }
+          return escapeHtml(line).replace(/\[([^\]]+)\]/g, '<span class="tp-cue">[$1]</span>');
+        }).join('\n');
+      }
+
+      function getActiveScript() {
+        return state.scripts.find((s) => s.id === state.activeScriptId) || state.scripts[0];
+      }
+
+      function scheduleSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          window.omnichat?.teleprompterSave?.({
+            scripts: state.scripts,
+            activeScriptId: state.activeScriptId,
+            speed: state.speed,
+            fontSize: state.fontSize,
+            opacity: state.opacity,
+            mirrored: state.mirrored,
+            alwaysOnTop: state.alwaysOnTop,
+            focusMode: state.focusMode
+          }).catch?.(() => {});
+        }, 250);
+      }
+
+      function renderScriptSelector() {
+        selScript.innerHTML = '';
+        for (const s of state.scripts) {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = s.title || 'Unbenanntes Skript';
+          if (s.id === state.activeScriptId) opt.selected = true;
+          selScript.appendChild(opt);
+        }
+      }
+
+      function renderActiveScript() {
+        const cur = getActiveScript();
+        if (!cur) return;
+        content.innerHTML = formatScriptHtml(cur.text);
+        inpScriptTitle.value = cur.title || '';
+        txtScript.value = cur.text || '';
+        updateProgress();
+      }
+
+      function applyVisualPrefs() {
+        document.documentElement.style.setProperty('--font-size', state.fontSize + 'px');
+        rngSpeed.value = String(state.speed);
+        valSpeed.textContent = String(state.speed);
+        rngFont.value = String(state.fontSize);
+        valFont.textContent = String(state.fontSize);
+        rngOpacity.value = String(state.opacity);
+        valOpacity.textContent = state.opacity + '%';
+        document.body.classList.toggle('mirrored', Boolean(state.mirrored));
+        btnMirror.classList.toggle('active', Boolean(state.mirrored));
+        btnPin.classList.toggle('active', Boolean(state.alwaysOnTop));
+        document.body.classList.toggle('focus-mode', Boolean(state.focusMode));
+        btnFocus.classList.toggle('active', Boolean(state.focusMode));
+        window.omnichat?.teleprompterSetWindow?.({
+          opacity: state.opacity / 100,
+          alwaysOnTop: Boolean(state.alwaysOnTop)
+        }).catch?.(() => {});
+      }
+
+      function updateProgress() {
+        const maxScroll = Math.max(1, viewport.scrollHeight - viewport.clientHeight);
+        const pct = Math.max(0, Math.min(100, (viewport.scrollTop / maxScroll) * 100));
+        progFill.style.width = pct.toFixed(1) + '%';
+        const remPx = Math.max(0, maxScroll - viewport.scrollTop);
+        const remSec = Math.round(remPx / Math.max(10, state.speed));
+        const m = Math.floor(remSec / 60);
+        const s = String(remSec % 60).padStart(2, '0');
+        lblTime.textContent = 'Rest ' + m + ':' + s;
+      }
+
+      function setPlaying(next) {
+        if (editMode && next) setEditMode(false);
+        playing = Boolean(next);
+        btnPlay.classList.toggle('playing', playing);
+        btnPlay.textContent = playing ? '⏸ Pause' : '▶ Start';
+        lblStatus.textContent = playing ? '▶ Läuft (' + state.speed + ' px/s)' : '⏸ Pausiert';
+        if (playing) {
+          scrollPos = viewport.scrollTop;
+          lastTs = performance.now();
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(tick);
+        } else {
+          cancelAnimationFrame(rafId);
+        }
+      }
+
+      function setEditMode(next) {
+        editMode = Boolean(next);
+        if (editMode) setPlaying(false);
+        document.body.classList.toggle('edit-mode', editMode);
+        btnEditMode.classList.toggle('active', editMode);
+        if (editMode) {
+          txtScript.focus();
+        } else {
+          renderActiveScript();
+          scheduleSave();
+        }
+      }
+
+      function tick(ts) {
+        if (!playing) return;
+        const dt = Math.min(0.1, (ts - lastTs) / 1000);
+        lastTs = ts;
+        const maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+        scrollPos += state.speed * dt;
+        if (scrollPos >= maxScroll) {
+          scrollPos = maxScroll;
+          viewport.scrollTop = scrollPos;
+          updateProgress();
+          setPlaying(false);
+          lblStatus.textContent = '✅ Ende erreicht';
+          return;
+        }
+        viewport.scrollTop = scrollPos;
+        updateProgress();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      // Controls
+      btnPlay.addEventListener('click', () => setPlaying(!playing));
+      btnReset.addEventListener('click', () => {
+        scrollPos = 0;
+        viewport.scrollTop = 0;
+        updateProgress();
+        lblStatus.textContent = playing ? '▶ Läuft (' + state.speed + ' px/s)' : '⏮ Anfang';
+      });
+      selScript.addEventListener('change', () => {
+        state.activeScriptId = selScript.value;
+        scrollPos = 0;
+        viewport.scrollTop = 0;
+        renderActiveScript();
+        scheduleSave();
+      });
+      btnEditMode.addEventListener('click', () => setEditMode(!editMode));
+      btnDoneEdit.addEventListener('click', () => setEditMode(false));
+
+      inpScriptTitle.addEventListener('input', () => {
+        const cur = getActiveScript();
+        if (!cur) return;
+        cur.title = inpScriptTitle.value.trim() || 'Unbenanntes Skript';
+        renderScriptSelector();
+        scheduleSave();
+      });
+      txtScript.addEventListener('input', () => {
+        const cur = getActiveScript();
+        if (!cur) return;
+        cur.text = txtScript.value;
+        scheduleSave();
+      });
+      btnAddScript.addEventListener('click', () => {
+        const id = 'script_' + Date.now();
+        state.scripts.push({
+          id,
+          title: '📝 Neues Skript ' + (state.scripts.length + 1),
+          text: '# NEUES SKRIPT\nSchreibe hier deinen Text...\n[PAUSE]\n'
+        });
+        state.activeScriptId = id;
+        renderScriptSelector();
+        renderActiveScript();
+        scheduleSave();
+        txtScript.focus();
+      });
+      btnDeleteScript.addEventListener('click', () => {
+        if (state.scripts.length <= 1) return;
+        state.scripts = state.scripts.filter((s) => s.id !== state.activeScriptId);
+        state.activeScriptId = state.scripts[0].id;
+        renderScriptSelector();
+        renderActiveScript();
+        scheduleSave();
+      });
+
+      rngSpeed.addEventListener('input', () => {
+        state.speed = Number(rngSpeed.value) || 52;
+        valSpeed.textContent = String(state.speed);
+        if (playing) lblStatus.textContent = '▶ Läuft (' + state.speed + ' px/s)';
+        updateProgress();
+        scheduleSave();
+      });
+      rngFont.addEventListener('input', () => {
+        state.fontSize = Number(rngFont.value) || 36;
+        applyVisualPrefs();
+        updateProgress();
+        scheduleSave();
+      });
+      rngOpacity.addEventListener('input', () => {
+        state.opacity = Number(rngOpacity.value) || 94;
+        applyVisualPrefs();
+        scheduleSave();
+      });
+      btnMirror.addEventListener('click', () => {
+        state.mirrored = !state.mirrored;
+        applyVisualPrefs();
+        scheduleSave();
+      });
+      btnPin.addEventListener('click', () => {
+        state.alwaysOnTop = !state.alwaysOnTop;
+        applyVisualPrefs();
+        scheduleSave();
+      });
+      btnFocus.addEventListener('click', () => {
+        state.focusMode = !state.focusMode;
+        applyVisualPrefs();
+        scheduleSave();
+      });
+      btnSnapTop.addEventListener('click', () => {
+        window.omnichat?.teleprompterSetWindow?.({ snapTopCenter: true }).catch?.(() => {});
+      });
+
+      viewport.addEventListener('scroll', () => {
+        if (!playing) scrollPos = viewport.scrollTop;
+        updateProgress();
+      });
+      viewport.addEventListener('wheel', () => {
+        scrollPos = viewport.scrollTop;
+      }, { passive: true });
+      progTrack.addEventListener('click', (e) => {
+        const rect = progTrack.getBoundingClientRect();
+        const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+        scrollPos = frac * maxScroll;
+        viewport.scrollTop = scrollPos;
+        updateProgress();
+      });
+
+      // Keyboard shortcuts (when not typing in editor)
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'textarea' || tag === 'input' || tag === 'select') {
+          if (e.key === 'Escape' && editMode) setEditMode(false);
+          return;
+        }
+        if (e.code === 'Space') {
+          e.preventDefault();
+          setPlaying(!playing);
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          scrollPos = 0;
+          viewport.scrollTop = 0;
+          updateProgress();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          state.speed = Math.min(220, state.speed + 6);
+          applyVisualPrefs();
+          if (playing) lblStatus.textContent = '▶ Läuft (' + state.speed + ' px/s)';
+          scheduleSave();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          state.speed = Math.max(10, state.speed - 6);
+          applyVisualPrefs();
+          if (playing) lblStatus.textContent = '▶ Läuft (' + state.speed + ' px/s)';
+          scheduleSave();
+        } else if (e.key === '+' || e.key === '=') {
+          e.preventDefault();
+          state.fontSize = Math.min(72, state.fontSize + 2);
+          applyVisualPrefs();
+          scheduleSave();
+        } else if (e.key === '-') {
+          e.preventDefault();
+          state.fontSize = Math.max(20, state.fontSize - 2);
+          applyVisualPrefs();
+          scheduleSave();
+        } else if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          state.mirrored = !state.mirrored;
+          applyVisualPrefs();
+          scheduleSave();
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          state.focusMode = !state.focusMode;
+          applyVisualPrefs();
+          scheduleSave();
+        } else if (e.key === 'e' || e.key === 'E') {
+          e.preventDefault();
+          setEditMode(!editMode);
+        }
+      });
+
+      function hydrate(saved) {
+        if (saved && typeof saved === 'object') {
+          if (Array.isArray(saved.scripts) && saved.scripts.length > 0) state.scripts = saved.scripts;
+          if (saved.activeScriptId) state.activeScriptId = saved.activeScriptId;
+          if (Number.isFinite(Number(saved.speed))) state.speed = Math.max(10, Math.min(220, Number(saved.speed)));
+          if (Number.isFinite(Number(saved.fontSize))) state.fontSize = Math.max(20, Math.min(72, Number(saved.fontSize)));
+          if (Number.isFinite(Number(saved.opacity))) state.opacity = Math.max(35, Math.min(100, Number(saved.opacity)));
+          if (typeof saved.mirrored === 'boolean') state.mirrored = saved.mirrored;
+          if (typeof saved.alwaysOnTop === 'boolean') state.alwaysOnTop = saved.alwaysOnTop;
+          if (typeof saved.focusMode === 'boolean') state.focusMode = saved.focusMode;
+        }
+        renderScriptSelector();
+        renderActiveScript();
+        applyVisualPrefs();
+      }
+
+      window.omnichat?.onTeleprompterInit?.((data) => hydrate(data));
+      window.omnichat?.teleprompterGet?.().then((data) => {
+        if (data && data.teleprompter) hydrate(data.teleprompter);
+        else hydrate(null);
+      }).catch(() => hydrate(null));
+    })();
+  </script>
+</body>
+</html>

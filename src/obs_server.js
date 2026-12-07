@@ -3691,6 +3691,8 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
       akaliSkateImg.src = '/api/theme-asset/akali-ignition-art.png';
       const kindredWolfImg = new Image();
       kindredWolfImg.src = '/api/theme-asset/kindred-pandemonium-wolf.png';
+      const sennaUltImg = new Image();
+      sennaUltImg.src = '/api/theme-asset/senna-winterblessed-splash.jpg';
 
       function spawnAkaliSkate() {
         akaliStart = performance.now();
@@ -4574,310 +4576,603 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
         const W = canvas.width;
         const H = canvas.height;
         const cols = ['#2dd4bf', '#38bdf8', '#c084fc', '#fde68a', '#ffffff'];
-        wbChargeStreaks = Array.from({ length: 34 }, (_, i) => ({
-          angle: (i / 34) * Math.PI * 2 + (Math.random() - 0.5) * 0.2,
-          dist: 120 + Math.random() * 280,
-          len: 36 + Math.random() * 80,
+        wbChargeStreaks = Array.from({ length: 44 }, (_, i) => ({
+          angle: (i / 44) * Math.PI * 2 + (Math.random() - 0.5) * 0.22,
+          dist: 130 + Math.random() * 340,
+          len: 42 + Math.random() * 96,
           col: cols[i % cols.length],
-          speed: 0.7 + Math.random() * 0.7
+          speed: 0.65 + Math.random() * 0.75
         }));
-        wbParticles = Array.from({ length: 92 }, (_, i) => {
+        wbParticles = Array.from({ length: 110 }, (_, i) => {
           const isStar = i % 3 === 0;
           return {
             isStar,
-            delay: 380 + Math.random() * 520,
-            x: -80 + Math.random() * (W * 0.32),
-            y: H * 0.5 + (Math.random() - 0.5) * H * 0.86,
-            vx: 14 + Math.random() * 28,
-            vy: (Math.random() - 0.5) * 6.5,
-            size: isStar ? 8 + Math.random() * 18 : 10 + Math.random() * 20,
+            delay: 980 + Math.random() * 620,
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: 14 + Math.random() * 30,
+            vy: (Math.random() - 0.5) * 10,
+            size: isStar ? 8 + Math.random() * 20 : 10 + Math.random() * 22,
             rot: Math.random() * Math.PI * 2,
             vrot: (Math.random() - 0.5) * 0.14,
             col: cols[i % cols.length],
             twinkle: Math.random() * Math.PI * 2
           };
         });
-        wbPrisms = Array.from({ length: 28 }, (_, i) => ({
-          x: (i / 28) * W + (Math.random() - 0.5) * 90,
+        wbPrisms = Array.from({ length: 32 }, (_, i) => ({
+          t: i / 32,
           side: i % 2 === 0 ? -1 : 1,
-          offset: 70 + Math.random() * (H * 0.34),
+          offset: 65 + Math.random() * (H * 0.32),
           w: 22 + Math.random() * 44,
-          h: 46 + Math.random() * 88,
+          h: 48 + Math.random() * 88,
           col: cols[i % 4],
-          delay: 420 + (i / 28) * 340
+          delay: 1040 + (i / 32) * 320
         }));
+      }
+
+      function drawAnimatedWinterblessedSenna(sx, sy, scale, elapsed, aimAngle, chargeP, firePulse, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(sx, sy);
+        ctx.scale(scale, scale);
+
+        const wind = 0.016 + chargeP * 0.012 + firePulse * 0.022;
+        const t = elapsed * wind;
+
+        // 1. Billowing Royal Winterblessed Cloak (back layer with cloth wave physics)
+        ctx.save();
+        const cloakG = ctx.createLinearGradient(-220, -140, 40, 260);
+        cloakG.addColorStop(0, '#0f172a');
+        cloakG.addColorStop(0.45, '#3b0764');
+        cloakG.addColorStop(0.85, '#1e1b4b');
+        cloakG.addColorStop(1, '#0c4a6e');
+        ctx.fillStyle = cloakG;
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-26, -155);
+        ctx.bezierCurveTo(
+          -140 - firePulse * 55, -135 + Math.sin(t) * 18,
+          -235 - firePulse * 75, -20 + Math.cos(t * 1.1) * 26,
+          -275 - firePulse * 85, 195 + Math.sin(t * 1.3) * 24
+        );
+        ctx.quadraticCurveTo(-155 - firePulse * 40, 245 + Math.cos(t * 0.9) * 16, -42, 225);
+        ctx.lineTo(18, -125);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Glowing aurora inner lining
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-258 - firePulse * 80, 188 + Math.sin(t * 1.3) * 24);
+        ctx.quadraticCurveTo(-150 - firePulse * 40, 234 + Math.cos(t * 0.9) * 16, -44, 215);
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Heroic Braced Legs & Armored Boots
+        ctx.save();
+        // Back leg (planted left)
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-36, 48);
+        ctx.lineTo(-96, 245);
+        ctx.lineTo(-48, 250);
+        ctx.lineTo(-4, 58);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Front leg (braced right)
+        ctx.fillStyle = '#1e1b4b';
+        ctx.beginPath();
+        ctx.moveTo(4, 52);
+        ctx.lineTo(54, 248);
+        ctx.lineTo(104, 244);
+        ctx.lineTo(42, 42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Golden knee guards
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(44, 134); ctx.lineTo(62, 152); ctx.lineTo(48, 174); ctx.lineTo(30, 152); ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 3. Sculpted Winterblessed Torso, Plum-Gold Corset & Fur-Trimmed Mantle
+        ctx.save();
+        const torsoLean = -0.08 - firePulse * 0.14;
+        ctx.rotate(torsoLean);
+        // Waist sash & armored tunic
+        const tunicG = ctx.createLinearGradient(-45, -145, 55, 70);
+        tunicG.addColorStop(0, '#1e1b4b');
+        tunicG.addColorStop(0.45, '#701a75');
+        tunicG.addColorStop(1, '#0f172a');
+        ctx.fillStyle = tunicG;
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-42, -132);
+        ctx.lineTo(44, -126);
+        ctx.lineTo(34, 48);
+        ctx.lineTo(-34, 52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // White winter-fur royal collar mantle
+        ctx.fillStyle = '#e2e8f0';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.ellipse(2, -132, 54, 22, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        // Golden Polaris shoulder brooch
+        drawPolarisStar(36, -124, 18 + chargeP * 6, elapsed * 0.002, '#fde68a', 0.95);
+
+        // 4. Articulated Flowing Braids (6 independent wind-whipped strands!)
+        ctx.save();
+        for (let b = 0; b < 6; b++) {
+          const bY = -182 + b * 10;
+          const bLen = 140 + (b % 3) * 42 + firePulse * 35;
+          ctx.strokeStyle = b % 2 === 0 ? '#1e293b' : '#312e81';
+          ctx.lineWidth = 11 - b * 0.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-14, bY);
+          for (let seg = 1; seg <= 6; seg++) {
+            const frac = seg / 6;
+            const bx = -14 - frac * bLen;
+            const by = bY + frac * (32 + b * 8) + Math.sin(frac * 4.5 - t * 1.15 + b * 0.9) * (14 + firePulse * 14) * frac;
+            ctx.lineTo(bx, by);
+          }
+          ctx.stroke();
+          // Frost-cyan glowing braid tip highlight
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 5. Heroic Head Profile, Crown Halo & Glowing Icy-Cyan Eyes
+        ctx.save();
+        ctx.translate(8, -186);
+        // Golden Winterblessed Halo Crown behind head
+        ctx.strokeStyle = '#fde68a';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(-6, -12, 38, Math.PI * 0.85, Math.PI * 2.05);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        // Sculpted neck & face profile (warm rich bronze with icy-cyan rim light)
+        const skinG = ctx.createLinearGradient(-18, -28, 32, 22);
+        skinG.addColorStop(0, '#3b2016');
+        skinG.addColorStop(0.6, '#5c3324');
+        skinG.addColorStop(1, '#7dd3fc');
+        ctx.fillStyle = skinG;
+        ctx.beginPath();
+        ctx.arc(0, 0, 28, 0, Math.PI * 2);
+        ctx.fill();
+        // Determined profile nose/jaw contour facing right
+        ctx.beginPath();
+        ctx.moveTo(22, -10); ctx.lineTo(31, 0); ctx.lineTo(25, 16); ctx.lineTo(10, 26); ctx.closePath();
+        ctx.fill();
+        // Hairline / braided crown
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-4, -8, 28, Math.PI * 0.72, Math.PI * 1.92);
+        ctx.closePath();
+        ctx.fill();
+        // Glowing icy-cyan Senna eye + flare glint!
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.ellipse(16, -4, 6.5, 3.2, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        drawPolarisStar(17, -4, 12 + chargeP * 10 + firePulse * 8, elapsed * 0.004, '#38bdf8', 0.95);
+        ctx.restore();
+
+        // 6. MASSIVE ARTICULATED WINTERBLESSED RELIC CANNON (Rotates from carry angle -> horizontal firing line!)
+        ctx.save();
+        ctx.translate(14, -92);
+        ctx.rotate(aimAngle);
+        // Back shoulder-brace arm
+        ctx.strokeStyle = '#4c1d95';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-18, -8);
+        ctx.lineTo(-76, 18);
+        ctx.lineTo(-42, 4);
+        ctx.stroke();
+
+        // Main Cathedral-Gold & Obsidian Relic Cannon Chassis (-145..+245)
+        const gunG = ctx.createLinearGradient(-130, -48, 220, 48);
+        gunG.addColorStop(0, '#0f172a');
+        gunG.addColorStop(0.35, '#1e293b');
+        gunG.addColorStop(0.7, '#334155');
+        gunG.addColorStop(1, '#0c4a6e');
+        ctx.fillStyle = gunG;
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-145, -24);
+        ctx.lineTo(195, -42);
+        ctx.lineTo(248, -56);
+        ctx.lineTo(212, -16);
+        ctx.lineTo(212, 16);
+        ctx.lineTo(248, 56);
+        ctx.lineTo(195, 42);
+        ctx.lineTo(-145, 24);
+        ctx.lineTo(-165, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing Stained-Glass Energy Core Channel running the full length of the barrel
+        const coreGlow = 0.45 + chargeP * 0.55 + firePulse * 0.5;
+        const chanG = ctx.createLinearGradient(-110, 0, 210, 0);
+        chanG.addColorStop(0, '#c084fc');
+        chanG.addColorStop(0.45, '#38bdf8');
+        chanG.addColorStop(0.85, '#fde68a');
+        chanG.addColorStop(1, '#ffffff');
+        ctx.fillStyle = chanG;
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 22 * coreGlow;
+        ctx.beginPath();
+        ctx.roundRect(-115, -11, 310, 22, 10);
+        ctx.fill();
+
+        // Ornate Gothic Gold Filigree Ribs along the Relic Cannon
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 3;
+        for (const rx of [-75, -10, 58, 126]) {
+          ctx.beginPath();
+          ctx.moveTo(rx, -32);
+          ctx.lineTo(rx + 18, 0);
+          ctx.lineTo(rx, 32);
+          ctx.stroke();
+        }
+
+        // Levitating 4-point Polaris Crystal suspended right between the Crescent Barrel Jaws (+226, 0)
+        const crysPulse = 1 + chargeP * 0.55 + firePulse * 0.9;
+        ctx.save();
+        ctx.translate(226, 0);
+        ctx.scale(crysPulse, crysPulse);
+        ctx.fillStyle = firePulse > 0.1 ? '#ffffff' : '#38bdf8';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 28;
+        ctx.beginPath();
+        ctx.moveTo(0, -24); ctx.lineTo(12, 0); ctx.lineTo(0, 24); ctx.lineTo(-12, 0); ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Front gripping forearm & gloved hand bracing the cannon barrel
+        ctx.strokeStyle = '#5c3324';
+        ctx.lineWidth = 18;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(16, -24);
+        ctx.lineTo(54, 24);
+        ctx.lineTo(96, 12);
+        ctx.stroke();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(98, 12, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore(); // end cannon
+
+        ctx.restore(); // end torso
+        ctx.restore(); // end character
       }
 
       function drawWinterblessedUlt() {
         const elapsed = performance.now() - wbUltStart;
         const W = canvas.width;
         const H = canvas.height;
-        const cy = H * 0.5;
-        const muzzleX = W * 0.085;
         ctx.clearRect(0, 0, W, H);
 
-        // Phase timelines:
-        // 0..400ms   : Charge & Polaris Rose-Window Seal + Telegraph Corridor
-        // 400..1340ms: Dawning Shadow Aurora Beam Blast (peak full-screen cover 740..1040ms)
-        // 1340..2180ms: Frosted Cathedral Afterglow & Aurora Fade
-        const chargeP = Math.max(0, Math.min(1, elapsed / 400));
-        const fireP = Math.max(0, Math.min(1, (elapsed - 400) / 380));
-        const fadeOut = elapsed > 1340 ? Math.max(0, 1 - (elapsed - 1340) / 820) : 1;
+        // FULL ANIMATED WINTERBLESSED SENNA CATHEDRAL SCENE (2650ms total, seamless OBS cut 1180..1500ms):
+        // 0..380ms     : Snowy Aurora Cathedral Scene sweeps in + Senna steps into firing stance
+        // 380..960ms   : Senna raises & levels her Relic Cannon + Polaris Rose-Window Seal charges at barrel jaws
+        // 960..1760ms  : FIRE! Full-body articulated recoil + Screen Shake + 1920px Dawning Shadow Aurora Laser Blast!
+        // 1760..2620ms : Cannon lowers + Aurora & Snowflakes dissolve smoothly to transparent
+        const introP = Math.max(0, Math.min(1, elapsed / 320));
+        const aimP = Math.max(0, Math.min(1, (elapsed - 160) / 560));
+        const chargeP = Math.max(0, Math.min(1, (elapsed - 280) / 680));
+        const fireP = Math.max(0, Math.min(1, (elapsed - 960) / 340));
+        const outroP = elapsed > 1760 ? Math.max(0, Math.min(1, (elapsed - 1760) / 820)) : 0;
+        const sceneAlpha = elapsed < 260 ? introP : (1 - outroP);
 
-        // 1. Full-screen Northern Lights Midnight Veil (reaches 100% opaque cover across 740..1020ms for seamless OBS cut)
-        let veilAlpha = 0;
-        if (elapsed < 400) {
-          veilAlpha = chargeP * 0.42;
-        } else if (elapsed < 760) {
-          veilAlpha = 0.42 + ((elapsed - 400) / 360) * 0.58;
-        } else if (elapsed < 1040) {
-          veilAlpha = 1.0;
-        } else {
-          veilAlpha = Math.max(0, 1 - (elapsed - 1040) / 860);
-        }
-        if (veilAlpha > 0.005) {
-          const bgG = ctx.createLinearGradient(0, 0, W, H);
-          bgG.addColorStop(0, 'rgba(4, 12, 30, ' + veilAlpha.toFixed(3) + ')');
-          bgG.addColorStop(0.35, 'rgba(9, 28, 52, ' + veilAlpha.toFixed(3) + ')');
-          bgG.addColorStop(0.68, 'rgba(26, 16, 56, ' + veilAlpha.toFixed(3) + ')');
-          bgG.addColorStop(1, 'rgba(4, 14, 34, ' + veilAlpha.toFixed(3) + ')');
-          ctx.fillStyle = bgG;
-          ctx.fillRect(0, 0, W, H);
+        // Articulated Recoil + Camera Shake on FIRE (960ms)
+        let recoilX = 0;
+        let barrelKick = 0;
+        let firePulse = 0;
+        let shakeX = 0;
+        let shakeY = 0;
+        if (elapsed >= 960) {
+          const fAge = Math.min(1, (elapsed - 960) / 760);
+          const decay = Math.pow(1 - fAge, 2.0);
+          firePulse = decay;
+          recoilX = -56 * Math.sin(Math.min(1, fAge * 4.2) * Math.PI * 0.5) * decay;
+          barrelKick = -0.11 * Math.sin(Math.min(1, fAge * 4.8) * Math.PI * 0.5) * decay;
+          shakeX = Math.sin(elapsed * 0.18) * 14 * decay;
+          shakeY = Math.cos(elapsed * 0.24) * 10 * decay;
+        } else if (elapsed > 620) {
+          const vib = (elapsed - 620) / 340;
+          shakeX = Math.sin(elapsed * 0.28) * 3 * vib;
+          shakeY = Math.cos(elapsed * 0.34) * 2.2 * vib;
         }
 
-        // 2. Senna R Ground Telegraph Corridor (0..520ms)
-        if (elapsed < 560) {
-          const teleAlpha = elapsed < 360 ? chargeP * 0.85 : Math.max(0, 1 - (elapsed - 360) / 200) * 0.85;
-          const teleLen = W * Math.min(1, chargeP * 1.25);
-          const halfH = H * 0.165;
+        // Character position & articulated cannon angle (levels smoothly from +0.34 rad -> 0 rad horizontal!)
+        const stepSlide = 1 - Math.pow(1 - Math.min(1, elapsed / 380), 3);
+        const sennaX = -160 + stepSlide * (W * 0.24 + 160) + recoilX - outroP * 140;
+        const sennaY = H * 0.62;
+        const sennaScale = Math.min(W / 1920, H / 1080) * 1.18;
+        const aimAngle = (1 - (1 - Math.pow(1 - aimP, 3))) * 0.34 + barrelKick + outroP * 0.18;
+        // Exact muzzle coordinates in screen space (aligned with cannon jaws at local +226, -92)
+        const muzzleX = sennaX + (14 + Math.cos(aimAngle) * 238) * sennaScale;
+        const muzzleY = sennaY + (-92 + Math.sin(aimAngle) * 238) * sennaScale;
+
+        ctx.save();
+        ctx.translate(shakeX, shakeY);
+
+        // 1. ANIMATED SNOWY GOTHIC CATHEDRAL & AURORA SKY ENVIRONMENT
+        if (sceneAlpha > 0.005) {
           ctx.save();
-          ctx.globalAlpha = teleAlpha;
-          const tG = ctx.createLinearGradient(muzzleX, cy, muzzleX + teleLen, cy);
-          tG.addColorStop(0, 'rgba(253,230,138,0.28)');
-          tG.addColorStop(0.5, 'rgba(56,189,248,0.18)');
-          tG.addColorStop(1, 'rgba(45,212,191,0)');
-          ctx.fillStyle = tG;
-          ctx.fillRect(muzzleX, cy - halfH, teleLen, halfH * 2);
-          ctx.strokeStyle = '#fde68a';
-          ctx.shadowColor = '#38bdf8';
-          ctx.shadowBlur = 16;
-          ctx.lineWidth = 2.2;
+          ctx.globalAlpha = sceneAlpha;
+          // Deep twilight winter sky
+          const skyG = ctx.createLinearGradient(0, 0, 0, H);
+          skyG.addColorStop(0, '#030816');
+          skyG.addColorStop(0.45, '#0b1936');
+          skyG.addColorStop(0.82, '#1a1138');
+          skyG.addColorStop(1, '#061124');
+          ctx.fillStyle = skyG;
+          ctx.fillRect(-30, -30, W + 60, H + 60);
+
+          // Dancing Northern Lights Aurora Curtains in the cathedral sky
+          const skyAurora = [
+            { col: 'rgba(45, 212, 191, ', yBase: H * 0.22, amp: 48, freq: 0.0038, spd: 0.0045, h: H * 0.38 },
+            { col: 'rgba(56, 189, 248, ', yBase: H * 0.32, amp: 38, freq: 0.0048, spd: -0.0052, h: H * 0.34 },
+            { col: 'rgba(192, 132, 252, ', yBase: H * 0.18, amp: 44, freq: 0.0034, spd: 0.0036, h: H * 0.32 }
+          ];
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          for (const a of skyAurora) {
+            const aAlpha = 0.34 + chargeP * 0.22;
+            ctx.beginPath();
+            for (let x = -40; x <= W + 60; x += 60) {
+              const y = a.yBase + Math.sin(x * a.freq + elapsed * a.spd) * a.amp;
+              if (x === -40) ctx.moveTo(x, y - a.h * 0.5); else ctx.lineTo(x, y - a.h * 0.5);
+            }
+            for (let x = W + 60; x >= -40; x -= 60) {
+              const y = a.yBase + Math.sin(x * a.freq + elapsed * a.spd) * a.amp;
+              ctx.lineTo(x, y + a.h * 0.5);
+            }
+            ctx.closePath();
+            const gA = ctx.createLinearGradient(0, a.yBase - a.h * 0.6, 0, a.yBase + a.h * 0.6);
+            gA.addColorStop(0, a.col + '0)'); gA.addColorStop(0.5, a.col + aAlpha.toFixed(3) + ')'); gA.addColorStop(1, a.col + '0)');
+            ctx.fillStyle = gA; ctx.fill();
+          }
+          ctx.restore();
+
+          // Parallax Gothic Cathedral Arches & Glowing Stained-Glass Windows
+          const parX = -elapsed * 0.025 + recoilX * 0.25;
+          ctx.fillStyle = 'rgba(7, 13, 28, 0.88)';
+          ctx.strokeStyle = 'rgba(253, 230, 138, 0.28)';
+          ctx.lineWidth = 2;
+          for (let col = 0; col < 5; col++) {
+            const ax = col * (W * 0.28) + (parX % (W * 0.28));
+            ctx.fillRect(ax - 24, 0, 48, H * 0.82);
+            ctx.beginPath();
+            ctx.arc(ax + W * 0.14, H * 0.28, W * 0.12, Math.PI, 0);
+            ctx.stroke();
+          }
+          // Frozen Cathedral Terrace Floor + Glowing Horizon Mist
+          const floorY = H * 0.82;
+          const flG = ctx.createLinearGradient(0, floorY, 0, H);
+          flG.addColorStop(0, '#0f223d');
+          flG.addColorStop(0.35, '#071326');
+          flG.addColorStop(1, '#020612');
+          ctx.fillStyle = flG;
+          ctx.fillRect(-30, floorY, W + 60, H - floorY + 40);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.moveTo(muzzleX, cy - halfH);
-          ctx.lineTo(muzzleX + teleLen, cy - halfH);
-          ctx.moveTo(muzzleX, cy + halfH);
-          ctx.lineTo(muzzleX + teleLen, cy + halfH);
+          ctx.moveTo(-30, floorY);
+          ctx.lineTo(W + 30, floorY);
           ctx.stroke();
-          // Center laser sightline
-          ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-          ctx.setLineDash([18, 12]);
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(muzzleX, cy);
-          ctx.lineTo(muzzleX + teleLen, cy);
-          ctx.stroke();
-          ctx.setLineDash([]);
           ctx.restore();
         }
 
-        // 3. Converging frost-gold charge streaks into muzzle (0..440ms)
-        if (elapsed < 460) {
-          const sEnv = elapsed < 340 ? chargeP : Math.max(0, 1 - (elapsed - 340) / 120);
+        // 2. Senna R Targeting Corridor Telegraph (220..1040ms)
+        if (elapsed >= 200 && elapsed < 1060) {
+          const teleA = elapsed < 860 ? chargeP * 0.85 : Math.max(0, 1 - (elapsed - 860) / 200) * 0.85;
+          const teleLen = (W - muzzleX + 80) * Math.min(1, chargeP * 1.25);
+          const halfH = H * 0.155;
+          ctx.save();
+          ctx.globalAlpha = teleA;
+          const tG = ctx.createLinearGradient(muzzleX, muzzleY, muzzleX + teleLen, muzzleY);
+          tG.addColorStop(0, 'rgba(253,230,138,0.3)'); tG.addColorStop(0.5, 'rgba(56,189,248,0.18)'); tG.addColorStop(1, 'rgba(45,212,191,0)');
+          ctx.fillStyle = tG; ctx.fillRect(muzzleX, muzzleY - halfH, teleLen, halfH * 2);
+          ctx.strokeStyle = '#fde68a'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(muzzleX, muzzleY - halfH); ctx.lineTo(muzzleX + teleLen, muzzleY - halfH);
+          ctx.moveTo(muzzleX, muzzleY + halfH); ctx.lineTo(muzzleX + teleLen, muzzleY + halfH);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. DRAW ARTICULATED ANIMATED WINTERBLESSED SENNA CHARACTER!
+        drawAnimatedWinterblessedSenna(sennaX, sennaY, sennaScale, elapsed, aimAngle, chargeP, firePulse, sceneAlpha);
+
+        // 4. Converging Charge Streaks & Rotating Stained-Glass Polaris Seal at Cannon Muzzle
+        if (elapsed < 1040) {
+          const cEnv = elapsed < 880 ? chargeP : Math.max(0, 1 - (elapsed - 880) / 160);
           for (const st of wbChargeStreaks) {
-            const p = Math.max(0, 1 - chargeP * st.speed);
-            const rOuter = st.dist * p + 24;
-            const rInner = Math.max(8, rOuter - st.len * (0.4 + chargeP * 0.8));
+            const p = ((1 - chargeP * st.speed) % 1 + 1) % 1;
+            const rOuter = st.dist * p + 22;
+            const rInner = Math.max(8, rOuter - st.len * (0.4 + chargeP * 0.9));
             ctx.save();
-            ctx.globalAlpha = sEnv * 0.82;
-            ctx.strokeStyle = st.col;
-            ctx.shadowColor = st.col;
-            ctx.shadowBlur = 14;
-            ctx.lineWidth = 2.2 + chargeP * 2;
-            ctx.lineCap = 'round';
+            ctx.globalAlpha = cEnv * 0.86;
+            ctx.strokeStyle = st.col; ctx.shadowColor = st.col; ctx.shadowBlur = 14; ctx.lineWidth = 2.2 + chargeP * 2.2; ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(muzzleX + Math.cos(st.angle) * rOuter, cy + Math.sin(st.angle) * rOuter);
-            ctx.lineTo(muzzleX + Math.cos(st.angle) * rInner, cy + Math.sin(st.angle) * rInner);
+            ctx.moveTo(muzzleX + Math.cos(st.angle) * rOuter, muzzleY + Math.sin(st.angle) * rOuter);
+            ctx.lineTo(muzzleX + Math.cos(st.angle) * rInner, muzzleY + Math.sin(st.angle) * rInner);
             ctx.stroke();
             ctx.restore();
           }
         }
+        const sealScale = elapsed < 960 ? (0.25 + chargeP * 0.95) : (1.2 + Math.min(0.35, (elapsed - 960) / 600));
+        drawWinterblessedRoseSeal(muzzleX, muzzleY, 108 * sealScale, elapsed * 0.004, chargeP, sceneAlpha * 0.95);
 
-        // 4. Dawning Shadow Full-Width Aurora Beam & Curtain (400..2150ms)
-        if (elapsed >= 400) {
-          const beamFront = muzzleX + Math.pow(fireP, 0.72) * (W + 260);
-          const beamEnv = elapsed < 1260 ? 1 : Math.max(0, 1 - (elapsed - 1260) / 860);
-          const beamSqueeze = elapsed > 1280 ? Math.max(0.08, 1 - (elapsed - 1280) / 800) : 1;
-
-          // 4a. Flowing Northern Lights Aurora Ribbons across full height (Shield Zone)
-          const auroraCols = [
-            { col: 'rgba(45, 212, 191, ', yOff: -H * 0.28, amp: 58, freq: 0.0042, speed: 0.0055, thick: H * 0.34 },
-            { col: 'rgba(56, 189, 248, ', yOff: -H * 0.06, amp: 46, freq: 0.0054, speed: 0.0072, thick: H * 0.32 },
-            { col: 'rgba(192, 132, 252, ', yOff: H * 0.14, amp: 54, freq: 0.0048, speed: -0.0062, thick: H * 0.34 },
-            { col: 'rgba(245, 158, 11, ', yOff: H * 0.28, amp: 38, freq: 0.0061, speed: 0.005, thick: H * 0.22 }
-          ];
+        // 5. FULL-SCREEN DAWNING SHADOW AURORA ULTIMATE BEAM (960..2580ms)
+        if (elapsed >= 960) {
+          const beamFront = muzzleX + Math.pow(fireP, 0.68) * (W - muzzleX + 300);
+          const beamEnv = elapsed < 1760 ? 1 : Math.max(0, 1 - (elapsed - 1760) / 800);
+          const beamSqueeze = elapsed > 1780 ? Math.max(0.06, 1 - (elapsed - 1780) / 760) : 1;
           ctx.save();
           ctx.beginPath();
-          ctx.rect(0, 0, Math.min(W, beamFront), H);
+          ctx.rect(muzzleX - 30, 0, Math.min(W + 40, beamFront) - (muzzleX - 30), H);
           ctx.clip();
+
+          // Flowing Northern Lights Aurora Ribbons across full height
+          const auroraCols = [
+            { col: 'rgba(45, 212, 191, ', yOff: -H * 0.28, amp: 56, freq: 0.0042, speed: 0.006, thick: H * 0.36 },
+            { col: 'rgba(56, 189, 248, ', yOff: -H * 0.05, amp: 44, freq: 0.0054, speed: 0.0075, thick: H * 0.34 },
+            { col: 'rgba(192, 132, 252, ', yOff: H * 0.16, amp: 52, freq: 0.0048, speed: -0.0065, thick: H * 0.36 },
+            { col: 'rgba(245, 158, 11, ', yOff: H * 0.30, amp: 36, freq: 0.0061, speed: 0.0055, thick: H * 0.24 }
+          ];
           for (const rib of auroraCols) {
             ctx.save();
             ctx.globalCompositeOperation = 'screen';
-            const rAlpha = 0.42 * beamEnv;
+            const rAlpha = 0.48 * beamEnv;
             ctx.beginPath();
-            for (let x = 0; x <= W + 60; x += 60) {
-              const y = cy + rib.yOff * beamSqueeze + Math.sin(x * rib.freq + elapsed * rib.speed) * rib.amp;
-              if (x === 0) ctx.moveTo(x, y - rib.thick * 0.5 * beamSqueeze);
-              else ctx.lineTo(x, y - rib.thick * 0.5 * beamSqueeze);
+            for (let x = muzzleX - 30; x <= W + 60; x += 56) {
+              const y = muzzleY + rib.yOff * beamSqueeze + Math.sin(x * rib.freq + elapsed * rib.speed) * rib.amp;
+              if (x <= muzzleX - 20) ctx.moveTo(x, y - rib.thick * 0.5 * beamSqueeze); else ctx.lineTo(x, y - rib.thick * 0.5 * beamSqueeze);
             }
-            for (let x = W + 60; x >= 0; x -= 60) {
-              const y = cy + rib.yOff * beamSqueeze + Math.sin(x * rib.freq + elapsed * rib.speed) * rib.amp;
+            for (let x = W + 60; x >= muzzleX - 30; x -= 56) {
+              const y = muzzleY + rib.yOff * beamSqueeze + Math.sin(x * rib.freq + elapsed * rib.speed) * rib.amp;
               ctx.lineTo(x, y + rib.thick * 0.5 * beamSqueeze);
             }
             ctx.closePath();
-            const rG = ctx.createLinearGradient(0, cy + rib.yOff - rib.thick * 0.6, 0, cy + rib.yOff + rib.thick * 0.6);
-            rG.addColorStop(0, rib.col + '0)');
-            rG.addColorStop(0.5, rib.col + rAlpha.toFixed(3) + ')');
-            rG.addColorStop(1, rib.col + '0)');
-            ctx.fillStyle = rG;
-            ctx.fill();
+            const rG = ctx.createLinearGradient(0, muzzleY + rib.yOff - rib.thick * 0.6, 0, muzzleY + rib.yOff + rib.thick * 0.6);
+            rG.addColorStop(0, rib.col + '0)'); rG.addColorStop(0.5, rib.col + rAlpha.toFixed(3) + ')'); rG.addColorStop(1, rib.col + '0)');
+            ctx.fillStyle = rG; ctx.fill();
             ctx.restore();
           }
 
-          // 4b. Stained-glass diamond prisms refracting along shear edges
-          for (const pr of wbPrisms) {
-            if (elapsed < pr.delay) continue;
-            const pAge = elapsed - pr.delay;
-            const pA = Math.min(1, pAge / 160) * beamEnv * 0.58;
-            if (pA <= 0.02) continue;
-            const px = pr.x + pAge * 0.08;
-            const py = cy + pr.side * (pr.offset * beamSqueeze + Math.sin(elapsed * 0.008 + pr.x) * 14);
-            ctx.save();
-            ctx.globalAlpha = pA;
-            ctx.translate(px, py);
-            ctx.fillStyle = pr.col;
-            ctx.strokeStyle = '#fde68a';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(0, -pr.h * 0.5);
-            ctx.lineTo(pr.w * 0.5, 0);
-            ctx.lineTo(0, pr.h * 0.5);
-            ctx.lineTo(-pr.w * 0.5, 0);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          // 4c. Outer Golden-Cyan Aura Beam Halo
-          const outerH = (H * 0.34 + Math.sin(elapsed * 0.028) * 18) * beamSqueeze;
-          const haloG = ctx.createLinearGradient(0, cy - outerH, 0, cy + outerH);
+          // Outer Golden-Cyan Aura Beam Halo + Blinding White-Gold Relic Core
+          const outerH = (H * 0.38 + Math.sin(elapsed * 0.032) * 18) * beamSqueeze;
+          const haloG = ctx.createLinearGradient(0, muzzleY - outerH, 0, muzzleY + outerH);
           haloG.addColorStop(0, 'rgba(45, 212, 191, 0)');
-          haloG.addColorStop(0.22, 'rgba(56, 189, 248, ' + (0.55 * beamEnv).toFixed(3) + ')');
-          haloG.addColorStop(0.42, 'rgba(253, 230, 138, ' + (0.85 * beamEnv).toFixed(3) + ')');
-          haloG.addColorStop(0.5, 'rgba(255, 255, 255, ' + (0.98 * beamEnv).toFixed(3) + ')');
-          haloG.addColorStop(0.58, 'rgba(253, 230, 138, ' + (0.85 * beamEnv).toFixed(3) + ')');
-          haloG.addColorStop(0.78, 'rgba(192, 132, 252, ' + (0.55 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(0.2, 'rgba(56, 189, 248, ' + (0.62 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(0.42, 'rgba(253, 230, 138, ' + (0.9 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(0.5, 'rgba(255, 255, 255, ' + beamEnv.toFixed(3) + ')');
+          haloG.addColorStop(0.58, 'rgba(253, 230, 138, ' + (0.9 * beamEnv).toFixed(3) + ')');
+          haloG.addColorStop(0.8, 'rgba(192, 132, 252, ' + (0.62 * beamEnv).toFixed(3) + ')');
           haloG.addColorStop(1, 'rgba(192, 132, 252, 0)');
           ctx.fillStyle = haloG;
-          ctx.fillRect(muzzleX - 30, cy - outerH, beamFront - muzzleX + 60, outerH * 2);
+          ctx.fillRect(muzzleX - 20, muzzleY - outerH, beamFront - muzzleX + 50, outerH * 2);
 
-          // 4d. Piercing White-Gold Relic Laser Core
-          const coreH = (44 + Math.sin(elapsed * 0.045) * 9) * beamSqueeze;
-          const coreG = ctx.createLinearGradient(0, cy - coreH, 0, cy + coreH);
+          const coreH = (54 + Math.sin(elapsed * 0.048) * 10) * beamSqueeze;
+          const coreG = ctx.createLinearGradient(0, muzzleY - coreH, 0, muzzleY + coreH);
           coreG.addColorStop(0, 'rgba(254, 240, 138, 0)');
-          coreG.addColorStop(0.3, 'rgba(254, 240, 138, ' + (0.92 * beamEnv).toFixed(3) + ')');
+          coreG.addColorStop(0.28, 'rgba(254, 240, 138, ' + (0.95 * beamEnv).toFixed(3) + ')');
           coreG.addColorStop(0.5, 'rgba(255, 255, 255, ' + beamEnv.toFixed(3) + ')');
-          coreG.addColorStop(0.7, 'rgba(254, 240, 138, ' + (0.92 * beamEnv).toFixed(3) + ')');
+          coreG.addColorStop(0.72, 'rgba(254, 240, 138, ' + (0.95 * beamEnv).toFixed(3) + ')');
           coreG.addColorStop(1, 'rgba(254, 240, 138, 0)');
           ctx.fillStyle = coreG;
-          ctx.fillRect(muzzleX - 10, cy - coreH, beamFront - muzzleX + 30, coreH * 2);
+          ctx.fillRect(muzzleX - 10, muzzleY - coreH, beamFront - muzzleX + 30, coreH * 2);
 
-          // 4e. Twin Helical Aurora Energy Ribbons spiraling around the beam
+          // Twin Helical Aurora Energy Spirals
           for (let hIdx = 0; hIdx < 2; hIdx++) {
             const phase = hIdx * Math.PI;
             ctx.save();
-            ctx.globalAlpha = 0.88 * beamEnv;
+            ctx.globalAlpha = 0.92 * beamEnv;
             ctx.strokeStyle = hIdx === 0 ? '#2dd4bf' : '#fde68a';
             ctx.shadowColor = hIdx === 0 ? '#38bdf8' : '#f59e0b';
-            ctx.shadowBlur = 22;
-            ctx.lineWidth = (5.5 + (1 - hIdx) * 1.5) * beamSqueeze;
+            ctx.shadowBlur = 24;
+            ctx.lineWidth = (6 + (1 - hIdx) * 1.5) * beamSqueeze;
             ctx.beginPath();
             for (let x = muzzleX; x <= Math.min(W + 40, beamFront); x += 22) {
-              const y = cy + Math.sin(x * 0.011 - elapsed * 0.022 + phase) * (88 * beamSqueeze);
-              if (x === muzzleX) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
+              const y = muzzleY + Math.sin(x * 0.011 - elapsed * 0.025 + phase) * (90 * beamSqueeze);
+              if (x === muzzleX) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
             ctx.stroke();
             ctx.restore();
           }
 
-          // 4f. Elliptical golden-cyan shockwave rings along the beam
-          const ringAnchors = [0.16, 0.38, 0.62, 0.84];
+          // Elliptical Shockwave Rings erupting along the beam
+          const ringAnchors = [0.44, 0.60, 0.76, 0.91];
           for (let ri = 0; ri < ringAnchors.length; ri++) {
             const rx = W * ringAnchors[ri];
             if (beamFront < rx) continue;
-            const ringStart = 400 + ri * 85;
-            const rp = Math.max(0, Math.min(1, (elapsed - ringStart) / 620));
-            const rAlpha = Math.sin(rp * Math.PI) * 0.85 * beamEnv;
+            const rp = Math.max(0, Math.min(1, (elapsed - (960 + ri * 70)) / 620));
+            const rAlpha = Math.sin(rp * Math.PI) * 0.9 * beamEnv;
             if (rAlpha <= 0.02) continue;
             ctx.save();
             ctx.globalAlpha = rAlpha;
             ctx.strokeStyle = ri % 2 === 0 ? '#fde68a' : '#38bdf8';
             ctx.shadowColor = ri % 2 === 0 ? '#f59e0b' : '#2dd4bf';
-            ctx.shadowBlur = 22;
-            ctx.lineWidth = 4 * (1 - rp * 0.5);
+            ctx.shadowBlur = 24;
+            ctx.lineWidth = 4.5 * (1 - rp * 0.5);
             ctx.beginPath();
-            ctx.ellipse(rx, cy, 22 + rp * 54, 90 + rp * (H * 0.42), 0, 0, Math.PI * 2);
+            ctx.ellipse(rx, muzzleY, 24 + rp * 58, 92 + rp * (H * 0.44), 0, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
           }
-
-          // 4g. Leading Polaris Spearhead Flash at beamFront
-          if (beamFront < W + 180) {
-            drawPolarisStar(beamFront - 35, cy, 110 * beamSqueeze, elapsed * 0.008, '#ffffff', 0.95 * beamEnv);
-          }
           ctx.restore();
+
+          // Blinding Muzzle-Burst Polaris Star right at cannon discharge (960..1300ms)
+          if (elapsed < 1320) {
+            const mfP = Math.sin(((elapsed - 960) / 360) * Math.PI);
+            drawPolarisStar(muzzleX, muzzleY, 240 * mfP, elapsed * 0.012, '#ffffff', mfP);
+          }
         }
 
-        // 5. Rotating Winterblessed Rose-Window Seal on the left edge
-        const sealScale = elapsed < 400 ? 0.35 + chargeP * 0.72 : 1.07 + Math.min(0.28, (elapsed - 400) / 900);
-        const sealAlpha = elapsed < 120 ? elapsed / 120 : fadeOut;
-        drawWinterblessedRoseSeal(muzzleX, cy, 138 * sealScale, elapsed * 0.0024, chargeP, sealAlpha * 0.95);
-
-        // 6. High-detail 6-arm Snowflakes & 8-point Polaris Stars streaming across
+        // 6. 110 Drifting 6-arm Snowflakes & 8-point Polaris Stars
         for (const p of wbParticles) {
-          if (elapsed < p.delay) continue;
-          p.x += p.vx * (elapsed > 1340 ? 0.32 : 1);
-          p.y += p.vy + (elapsed > 1340 ? 1.15 : 0);
+          if (elapsed < p.delay - 760) continue;
+          const isBlast = elapsed >= 960;
+          p.x += isBlast ? p.vx * (elapsed > 1760 ? 0.34 : 1) : (2.2 + p.vx * 0.08);
+          p.y += isBlast ? (p.vy + (elapsed > 1760 ? 1.2 : 0)) : (1.8 + Math.sin(elapsed * 0.005 + p.twinkle));
           p.rot += p.vrot;
-          if (p.x > W + 80 && elapsed < 1260) {
-            p.x = -60;
-            p.y = cy + (Math.random() - 0.5) * H * 0.88;
+          if (p.x > W + 80 && elapsed < 1680) {
+            p.x = isBlast ? muzzleX - 20 : -40;
+            p.y = Math.random() * H;
           }
+          if (p.y > H + 60 && !isBlast) p.y = -40;
           const twinkle = 0.65 + 0.35 * Math.sin(elapsed * 0.015 + p.twinkle);
-          const pAlpha = fadeOut * twinkle * 0.92;
+          const pAlpha = sceneAlpha * twinkle * 0.92;
           if (pAlpha <= 0.02) continue;
-          if (p.isStar) {
-            drawPolarisStar(p.x, p.y, p.size, p.rot, p.col, pAlpha);
-          } else {
-            drawSnowflakeCrystal(p.x, p.y, p.size, p.rot, p.col, pAlpha);
-          }
+          if (p.isStar) drawPolarisStar(p.x, p.y, p.size, p.rot, p.col, pAlpha);
+          else drawSnowflakeCrystal(p.x, p.y, p.size, p.rot, p.col, pAlpha);
         }
 
-        // 7. Peak Polaris Cut-Point Flash (740..1040ms) — seamless scene swap mask
-        if (elapsed >= 700 && elapsed <= 1120) {
-          const flashP = Math.sin(((elapsed - 700) / 420) * Math.PI);
+        // 7. Peak Polaris Full-Screen Cut-Point Flash (1060..1520ms)
+        if (elapsed >= 1060 && elapsed <= 1520) {
+          const flashP = Math.sin(((elapsed - 1060) / 460) * Math.PI);
           if (flashP > 0.01) {
-            const fG = ctx.createRadialGradient(W * 0.5, cy, 20, W * 0.5, cy, W * 0.72);
-            fG.addColorStop(0, 'rgba(255, 255, 255, ' + (0.82 * flashP).toFixed(3) + ')');
-            fG.addColorStop(0.45, 'rgba(253, 230, 138, ' + (0.48 * flashP).toFixed(3) + ')');
-            fG.addColorStop(0.78, 'rgba(56, 189, 248, ' + (0.28 * flashP).toFixed(3) + ')');
+            const fG = ctx.createRadialGradient(W * 0.52, muzzleY, 24, W * 0.52, muzzleY, W * 0.85);
+            fG.addColorStop(0, 'rgba(255, 255, 255, ' + (0.94 * flashP).toFixed(3) + ')');
+            fG.addColorStop(0.45, 'rgba(253, 230, 138, ' + (0.58 * flashP).toFixed(3) + ')');
+            fG.addColorStop(0.78, 'rgba(56, 189, 248, ' + (0.34 * flashP).toFixed(3) + ')');
             fG.addColorStop(1, 'rgba(45, 212, 191, 0)');
             ctx.fillStyle = fG;
-            ctx.fillRect(0, 0, W, H);
+            ctx.fillRect(-30, -30, W + 60, H + 60);
           }
         }
 
+        ctx.restore();
         animId = requestAnimationFrame(drawWinterblessedUlt);
       }
 
@@ -5503,7 +5798,7 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
             if (animId) cancelAnimationFrame(animId);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             notifyTransitionDone();
-          }, 2200);
+          }, 2650);
           return;
         } else if (activeEffect === 'pandemonium-kindred') {
           stage.classList.add('canvas-only');
