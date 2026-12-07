@@ -1028,6 +1028,24 @@ btnPopoutChat?.addEventListener('click', () => {
   window.omnichat.openStandaloneChat(true);
 });
 
+const btnToggleTeleprompter = document.getElementById('btnToggleTeleprompter');
+function syncTeleprompterBtn(isOpen) {
+  if (!btnToggleTeleprompter) return;
+  btnToggleTeleprompter.classList.toggle('active', Boolean(isOpen));
+}
+btnToggleTeleprompter?.addEventListener('click', async () => {
+  try {
+    const res = await window.omnichat.teleprompterToggle?.();
+    if (res) syncTeleprompterBtn(Boolean(res.open));
+  } catch (e) {}
+});
+window.omnichat?.onTeleprompterState?.((st) => {
+  syncTeleprompterBtn(Boolean(st && st.open));
+});
+window.omnichat?.teleprompterGet?.().then((res) => {
+  if (res) syncTeleprompterBtn(Boolean(res.open));
+}).catch(() => {});
+
 btnOpenStandaloneFull?.addEventListener('click', () => {
   window.omnichat.openStandaloneChat(true);
 });
