@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const WebSocket = require('ws');
 const { OBS_SHOUTOUT_HTML, OBS_STREAM_SCREEN_HTML, OBS_CHRISTMAS_OVERLAY_HTML } = require('./stream_screens');
+const { OBS_AVATAR_HTML } = require('./avatar_overlay');
 const {
   OBS_LABELS_HTML,
   OBS_EMOTE_WALL_HTML,
@@ -14553,6 +14554,31 @@ class ObsServer {
           return;
         }
 
+        if (urlPath === '/api/avatar') {
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Access-Control-Allow-Origin': '*',
+            'Cache-Control': 'no-cache'
+          });
+          res.end(JSON.stringify(this.currentAvatarConfig || { preset: 'ghostface', threshold: 0.08, shoutThreshold: 0.42, bounceStrength: 1.0, glowColor: '#ef4444', dimWhenSilent: false, mirror: false, customAssets: {} }));
+          return;
+        }
+
+        if (urlPath.startsWith('/api/avatar-asset/')) {
+          const slot = decodeURIComponent(urlPath.replace('/api/avatar-asset/', '')).replace(/[^a-z]/gi, '');
+          const filePath = this.avatarAssetPaths && this.avatarAssetPaths[slot];
+          if (filePath && fs.existsSync(filePath)) {
+            const ext = path.extname(filePath).toLowerCase();
+            const mime = ext === '.png' ? 'image/png' : ext === '.gif' ? 'image/gif' : ext === '.webp' ? 'image/webp' : ext === '.svg' ? 'image/svg+xml' : 'image/jpeg';
+            res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'no-cache', 'Access-Control-Allow-Origin': '*' });
+            fs.createReadStream(filePath).pipe(res);
+            return;
+          }
+          res.writeHead(404);
+          res.end('Not found');
+          return;
+        }
+
         if (urlPath === '/api/transition/scene' || urlPath === '/api/transition/singed') {
           this.broadcastSceneTransition();
           res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-cache' });
@@ -14947,6 +14973,8 @@ class ObsServer {
           res.end(withTransitionAutoHide(OBS_VIEWERS_HTML));
         } else if (urlPath === '/socials') {
           res.end(withTransitionAutoHide(OBS_SOCIALS_HTML));
+        } else if (urlPath === '/avatar') {
+          res.end(withTransitionAutoHide(OBS_AVATAR_HTML));
         } else {
           res.end(withChampionTheme(OBS_OVERLAY_HTML));
         }
@@ -15057,6 +15085,18 @@ class ObsServer {
 
   broadcastAudioEq(payload) {
     this._broadcast({ type: 'audio-eq', data: payload });
+  }
+
+  updateAvatarConfig(cfg, assetPaths) {
+    this.currentAvatarConfig = cfg || null;
+    if (assetPaths && typeof assetPaths === 'object') {
+      this.avatarAssetPaths = { ...assetPaths };
+    }
+    this._broadcast({ type: 'avatar-config', data: this.currentAvatarConfig });
+  }
+
+  broadcastAvatarLevel(payload) {
+    this._broadcast({ type: 'avatar-level', data: payload });
   }
 
   broadcastAppearance(appearance) {

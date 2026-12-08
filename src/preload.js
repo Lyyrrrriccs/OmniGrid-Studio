@@ -193,6 +193,20 @@ contextBridge.exposeInMainWorld('omnichat', {
   teleprompterGet: () => ipcRenderer.invoke('teleprompter-get'),
   teleprompterSave: (payload) => ipcRenderer.invoke('teleprompter-save', payload),
   teleprompterSetWindow: (opts) => ipcRenderer.invoke('teleprompter-set-window', opts),
+  teleprompterRequestMedia: () => ipcRenderer.invoke('teleprompter-request-media'),
+  teleprompterSaveVideo: (payload) => ipcRenderer.invoke('teleprompter-save-video', payload),
   onTeleprompterState: (cb) => ipcRenderer.on('teleprompter-state', (_ev, st) => cb(st)),
-  onTeleprompterInit: (cb) => ipcRenderer.on('teleprompter-init', (_ev, data) => cb(data))
+  onTeleprompterInit: (cb) => ipcRenderer.on('teleprompter-init', (_ev, data) => cb(data)),
+  avatarToggle: (forceOpen) => ipcRenderer.invoke('avatar-toggle', forceOpen),
+  avatarGet: () => ipcRenderer.invoke('avatar-get'),
+  avatarSave: (payload) => ipcRenderer.invoke('avatar-save', payload),
+  avatarPickImage: (slot) => ipcRenderer.invoke('avatar-pick-image', slot),
+  avatarSendLevel: (payload) => ipcRenderer.send('avatar-level', payload),
+  avatarMicControl: (payload) => ipcRenderer.invoke('avatar-mic-control', payload),
+  avatarMicReportState: (st) => ipcRenderer.send('avatar-mic-state', st),
+  onAvatarMicCommand: (cb) => ipcRenderer.on('avatar-mic-command', (_ev, cmd) => cb(cmd)),
+  onAvatarMicState: (cb) => ipcRenderer.on('avatar-mic-state', (_ev, st) => cb(st)),
+  onAvatarLevel: (cb) => ipcRenderer.on('avatar-level', (_ev, payload) => cb(payload)),
+  onAvatarState: (cb) => ipcRenderer.on('avatar-state', (_ev, st) => cb(st)),
+  onAvatarInit: (cb) => ipcRenderer.on('avatar-init', (_ev, data) => cb(data))
 });
