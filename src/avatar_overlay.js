@@ -85,83 +85,32 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
 </head>
 <body>
   <div class="av-stage" id="avStage">
-    <div class="av-svg-wrap" id="avGhostfaceWrap">
-      <svg viewBox="0 0 420 440" xmlns="http://www.w3.org/2000/svg" id="gfSvg">
+    <!-- High-Quality Dark-Comic / Cel-Shaded Reactive Ghostface Avatar -->
+    <div class="av-kda-wrap" id="avGhostfaceWrap" style="display:flex;">
+      <svg class="av-kda-fx" viewBox="0 0 420 440" xmlns="http://www.w3.org/2000/svg" id="gfFxSvg">
         <defs>
-          <radialGradient id="gfAura" cx="50%" cy="48%" r="48%">
-            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.55" id="gfAuraC1" />
-            <stop offset="60%" stop-color="#7f1d1d" stop-opacity="0.18" id="gfAuraC2" />
+          <radialGradient id="gfAura" cx="50%" cy="54%" r="50%">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.72" id="gfAuraC1" />
+            <stop offset="52%" stop-color="#991b1b" stop-opacity="0.32" />
             <stop offset="100%" stop-color="#000000" stop-opacity="0" />
           </radialGradient>
-          <linearGradient id="gfHoodGrad" x1="15%" y1="5%" x2="85%" y2="95%">
-            <stop offset="0%" stop-color="#27272a" />
-            <stop offset="42%" stop-color="#111116" />
-            <stop offset="100%" stop-color="#050508" />
-          </linearGradient>
-          <linearGradient id="gfHoodRim" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#52525b" />
-            <stop offset="50%" stop-color="#18181b" />
-            <stop offset="100%" stop-color="#ef4444" stop-opacity="0.65" />
-          </linearGradient>
-          <linearGradient id="gfMaskGrad" x1="30%" y1="10%" x2="72%" y2="92%">
-            <stop offset="0%" stop-color="#ffffff" />
-            <stop offset="55%" stop-color="#f1f5f9" />
-            <stop offset="88%" stop-color="#cbd5e1" />
-            <stop offset="100%" stop-color="#94a3b8" />
-          </linearGradient>
-          <linearGradient id="gfBladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f8fafc" />
-            <stop offset="45%" stop-color="#94a3b8" />
-            <stop offset="100%" stop-color="#334155" />
-          </linearGradient>
         </defs>
-
-        <!-- Reactive Horror Rim Aura -->
-        <ellipse cx="210" cy="225" rx="178" ry="185" fill="url(#gfAura)" id="gfAuraEl" opacity="0.28" />
-
-        <!-- Floating Silver Knife Accent (sways & glints on talk/shout) -->
-        <g id="gfKnife" transform="translate(332, 265) rotate(14)">
-          <path d="M-8 -110 C12 -72 22 -24 14 26 L-12 26 C-16 -28 -16 -74 -8 -110 Z" fill="url(#gfBladeGrad)" stroke="#e2e8f0" stroke-width="2" />
-          <path d="M-4 -96 C4 -64 10 -24 5 18" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.7" />
-          <rect x="-18" y="24" width="38" height="10" rx="4" fill="#3f3f46" stroke="#71717a" stroke-width="1.5" />
-          <rect x="-10" y="34" width="22" height="58" rx="6" fill="#18181b" stroke="#52525b" stroke-width="1.8" />
+        <ellipse cx="210" cy="240" rx="188" ry="188" fill="url(#gfAura)" id="gfAuraEl" opacity="0.32" />
+        <g id="gfSlashGroup" transform="translate(210, 232)" opacity="0.22">
+          <path d="M-158 -124 C-62 -174 68 -172 162 -118 C64 -150 -58 -150 -158 -124 Z" fill="#ef4444" stroke="#050205" stroke-width="2.5" />
+          <path d="M-182 14 C-152 -84 -108 -148 -36 -184 C-92 -128 -134 -68 -182 14 Z" fill="#dc2626" stroke="#050205" stroke-width="2.2" />
+          <path d="M182 14 C152 -84 108 -148 36 -184 C92 -128 134 -68 182 14 Z" fill="#dc2626" stroke="#050205" stroke-width="2.2" />
+          <path d="M-168 128 C-188 46 -186 -42 -152 -112 C-166 -42 -166 42 -168 128 Z" fill="#f87171" stroke="#050205" stroke-width="2" />
+          <path d="M168 128 C188 46 186 -42 152 -112 C166 -42 166 42 168 128 Z" fill="#f87171" stroke="#050205" stroke-width="2" />
         </g>
-
-        <!-- Draped Black Cloak & Shoulders -->
-        <g id="gfBody">
-          <path d="M62 435 C72 325 112 276 210 272 C308 276 348 325 358 435 Z" fill="url(#gfHoodGrad)" stroke="#27272a" stroke-width="3" />
-          <path d="M108 435 C120 356 154 316 210 314 C266 316 300 356 312 435" fill="none" stroke="#3f3f46" stroke-width="2.5" opacity="0.5" />
-          <!-- Hood Outer Shell -->
-          <path d="M74 282 C54 172 94 46 210 36 C326 46 366 172 346 282 C332 332 290 362 210 366 C130 362 88 332 74 282 Z" fill="url(#gfHoodGrad)" stroke="url(#gfHoodRim)" stroke-width="4" />
-          <!-- Hood Inner Shadow Cavity -->
-          <path d="M106 274 C92 184 122 82 210 74 C298 82 328 184 314 274 C302 322 268 346 210 350 C152 346 118 322 106 274 Z" fill="#030306" />
-
-          <!-- Iconic Elongated White Ghostface Mask -->
-          <g id="gfHead" transform="translate(210, 214)">
-            <path d="M0 -122 C56 -122 88 -78 86 -20 C84 26 62 56 46 88 C34 112 20 132 0 134 C-20 132 -34 112 -46 88 C-62 56 -84 26 -86 -20 C-88 -78 -56 -122 0 -122 Z" fill="url(#gfMaskGrad)" stroke="#cbd5e1" stroke-width="2.5" />
-            <!-- Cheekbone Sculpting Shadows -->
-            <path d="M-64 8 C-56 38 -42 62 -30 82" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" opacity="0.45" />
-            <path d="M64 8 C56 38 42 62 30 82" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" opacity="0.45" />
-
-            <!-- Expressive Drooping Ghostface Eyes (blink + shout red glint!) -->
-            <g id="gfEyes">
-              <path id="gfEyeL" d="M-54 -28 C-46 -56 -18 -56 -14 -24 C-12 -8 -36 10 -52 2 C-62 -4 -58 -16 -54 -28 Z" fill="#050508" />
-              <path id="gfEyeR" d="M54 -28 C46 -56 18 -56 14 -24 C12 -8 36 10 52 2 C62 -4 58 -16 54 -28 Z" fill="#050508" />
-              <circle id="gfGlintL" cx="-34" cy="-24" r="5" fill="#ef4444" opacity="0" />
-              <circle id="gfGlintR" cx="34" cy="-24" r="5" fill="#ef4444" opacity="0" />
-            </g>
-
-            <!-- Nasal Cavity -->
-            <path d="M-10 18 L0 -2 L10 18 C5 22 -5 22 -10 18 Z" fill="#09090d" />
-
-            <!-- Reactive Elongated Scream Mouth (scales smoothly with mic level!) -->
-            <g id="gfMouthGroup" transform="translate(0, 68)">
-              <ellipse id="gfMouth" cx="0" cy="0" rx="22" ry="18" fill="#050508" stroke="#334155" stroke-width="2" />
-              <ellipse id="gfMouthInner" cx="0" cy="6" rx="12" ry="8" fill="#450a0a" opacity="0" />
-            </g>
-          </g>
+        <g id="gfSparks" opacity="0.4">
+          <polygon id="gfSp0" points="0,-14 7,0 0,14 -7,0" fill="#ef4444" stroke="#050205" stroke-width="2" transform="translate(56, 130)" />
+          <polygon id="gfSp1" points="0,-16 8,0 0,16 -8,0" fill="#f87171" stroke="#050205" stroke-width="2" transform="translate(364, 148)" />
+          <polygon id="gfSp2" points="0,-12 6,0 0,12 -6,0" fill="#dc2626" stroke="#050205" stroke-width="2" transform="translate(72, 290)" />
+          <polygon id="gfSp3" points="0,-15 7.5,0 0,15 -7.5,0" fill="#fecaca" stroke="#050205" stroke-width="2" transform="translate(348, 286)" />
         </g>
       </svg>
+      <img class="av-kda-img" id="avGfImg" src="/api/theme-asset/ghostface-avatar-idle.png" alt="Ghostface Avatar" />
     </div>
 
     <!-- TRON (1982) Master Control Program (MCP) Reactive Hologram Avatar -->
@@ -314,15 +263,25 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
       const gfWrap = document.getElementById('avGhostfaceWrap');
       const mcpWrap = document.getElementById('avMcpWrap');
       const customImg = document.getElementById('avCustomImg');
+      const gfImg = document.getElementById('avGfImg');
       const gfAuraEl = document.getElementById('gfAuraEl');
       const gfAuraC1 = document.getElementById('gfAuraC1');
-      const gfKnife = document.getElementById('gfKnife');
-      const gfHead = document.getElementById('gfHead');
-      const gfEyes = document.getElementById('gfEyes');
-      const gfGlintL = document.getElementById('gfGlintL');
-      const gfGlintR = document.getElementById('gfGlintR');
-      const gfMouth = document.getElementById('gfMouth');
-      const gfMouthInner = document.getElementById('gfMouthInner');
+      const gfSlashGroup = document.getElementById('gfSlashGroup');
+      const gfSparksGroup = document.getElementById('gfSparks');
+      const gfSparkEls = [0, 1, 2, 3].map((i) => document.getElementById('gfSp' + i));
+
+      const GF_FRAMES = {
+        idle: '/api/theme-asset/ghostface-avatar-idle.png',
+        talking: '/api/theme-asset/ghostface-avatar-talking.png',
+        blink: '/api/theme-asset/ghostface-avatar-blink.png',
+        shout: '/api/theme-asset/ghostface-avatar-shout.png'
+      };
+      // Preload all 4 Ghostface expression frames for zero-flicker switching
+      Object.values(GF_FRAMES).forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+      let lastGfFrame = '';
       const mcpAuraEl = document.getElementById('mcpAuraEl');
       const mcpAuraC1 = document.getElementById('mcpAuraC1');
       const mcpScanBeam = document.getElementById('mcpScanBeam');
@@ -397,6 +356,7 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
         customImg.style.display = useCustom ? 'block' : 'none';
         lastShownSrc = '';
         lastKdaFrame = '';
+        lastGfFrame = '';
       }
 
       function onLevelFrame(payload) {
@@ -553,32 +513,45 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
           if (mcpEyes) mcpEyes.setAttribute('transform', isBlinking ? 'translate(0,-14) scale(1, 0.16)' : 'translate(0,0) scale(1, 1)');
           if (mcpFace) mcpFace.setAttribute('transform', 'translate(210, ' + (212 - smoothLevel * 8).toFixed(1) + ')');
         } else {
-          // Reactive Ghostface vector animation
-          gfWrap.style.transform = 'translate(' + shoutShakeX.toFixed(1) + 'px, ' + (bounceY + idleBreath).toFixed(1) + 'px) rotate(' + tilt.toFixed(2) + 'deg) scale(' + squashX.toFixed(3) + ', ' + stretchY.toFixed(3) + ')';
-          gfWrap.style.filter = 'drop-shadow(0 0 ' + glowPx + 'px ' + glowCol + ')';
+          // High-Quality Dark-Comic / Cel-Shaded Ghostface Expression Avatar
+          let frameKey = 'idle';
+          if (shouting) frameKey = 'shout';
+          else if (talking) frameKey = 'talking';
+          else if (isBlinking) frameKey = 'blink';
+          const targetSrc = GF_FRAMES[frameKey];
+          if (targetSrc && targetSrc !== lastGfFrame) {
+            lastGfFrame = targetSrc;
+            gfImg.src = targetSrc;
+          }
+          gfImg.style.transform = 'translate(' + shoutShakeX.toFixed(1) + 'px, ' + (bounceY + idleBreath).toFixed(1) + 'px) rotate(' + tilt.toFixed(2) + 'deg) scale(' + squashX.toFixed(3) + ', ' + stretchY.toFixed(3) + ')';
+          gfImg.style.filter = 'drop-shadow(4px 4px 0 #050205) drop-shadow(0 0 ' + glowPx + 'px ' + glowCol + ')';
           gfWrap.style.opacity = String(dimOpacity);
 
-          // Continuous mouth opening proportional to voice level
-          const mouthOpen = talking ? Math.min(1, 0.28 + smoothLevel * 1.45) : 0.06;
-          const rx = 18 + mouthOpen * 12;
-          const ry = 10 + mouthOpen * 38;
-          gfMouth.setAttribute('rx', rx.toFixed(1));
-          gfMouth.setAttribute('ry', ry.toFixed(1));
-          gfMouthInner.setAttribute('opacity', shouting ? '0.9' : (talking ? (mouthOpen * 0.45).toFixed(2) : '0'));
-          gfMouthInner.setAttribute('ry', (ry * 0.45).toFixed(1));
-
-          // Eye blink + red shout glint
-          gfEyes.setAttribute('transform', isBlinking ? 'translate(0,-18) scale(1, 0.14)' : 'translate(0,0) scale(1, 1)');
-          const glintOp = shouting ? '0.95' : (talking && smoothLevel > 0.25 ? '0.45' : '0');
-          gfGlintL.setAttribute('opacity', glintOp);
-          gfGlintR.setAttribute('opacity', glintOp);
-
-          // Aura & knife sway
-          gfAuraEl.setAttribute('opacity', (0.22 + smoothLevel * 0.78).toFixed(2));
-          const knifeRot = 14 + Math.sin(now * 0.004) * 4 + (talking ? Math.sin(now * 0.025) * 8 : 0) + (shouting ? 10 : 0);
-          const knifeY = 265 + Math.sin(now * 0.0032) * 6 - (talking ? smoothLevel * 18 : 0);
-          gfKnife.setAttribute('transform', 'translate(332, ' + knifeY.toFixed(1) + ') rotate(' + knifeRot.toFixed(1) + ')');
-          gfHead.setAttribute('transform', 'translate(210, ' + (214 - smoothLevel * 6).toFixed(1) + ')');
+          if (gfAuraEl) gfAuraEl.setAttribute('opacity', (0.28 + smoothLevel * 0.72).toFixed(2));
+          if (gfSlashGroup) {
+            const slashScale = shouting ? (1.12 + Math.sin(now * 0.05) * 0.05) : (talking ? (0.94 + smoothLevel * 0.2) : 0.8);
+            const slashRot = shouting ? Math.sin(now * 0.03) * 8 : (talking ? Math.sin(now * 0.012) * 4 : Math.sin(now * 0.002) * 2);
+            gfSlashGroup.setAttribute('transform', 'translate(210, 232) rotate(' + slashRot.toFixed(1) + ') scale(' + slashScale.toFixed(3) + ')');
+            gfSlashGroup.setAttribute('opacity', (shouting ? 0.92 : (talking ? (0.35 + smoothLevel * 0.5) : 0.14)).toFixed(2));
+          }
+          if (gfSparksGroup) {
+            gfSparksGroup.setAttribute('opacity', (shouting ? 1 : (talking ? (0.52 + smoothLevel * 0.42) : 0.26)).toFixed(2));
+          }
+          const gfSparkPos = [
+            [56, 130, 1],
+            [364, 148, -1],
+            [72, 290, 1],
+            [348, 286, -1]
+          ];
+          for (let s = 0; s < gfSparkEls.length; s++) {
+            const sp = gfSparkEls[s];
+            if (!sp) continue;
+            const [bx, by, dir] = gfSparkPos[s];
+            const dy = Math.sin(now * 0.005 + s * 1.6) * (talking ? 12 : 6) - smoothLevel * 18;
+            const dx = dir * smoothLevel * 14;
+            const sc = (shouting ? 1.35 : (talking ? 1.08 : 0.8)) + Math.sin(now * 0.012 + s) * 0.15;
+            sp.setAttribute('transform', 'translate(' + (bx + dx).toFixed(1) + ', ' + (by + dy).toFixed(1) + ') scale(' + sc.toFixed(2) + ')');
+          }
         }
 
         requestAnimationFrame(tick);
