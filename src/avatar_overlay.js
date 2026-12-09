@@ -314,6 +314,34 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
       </svg>
       <img class="av-kda-img" id="avHopImg" alt="Chief Jim Hopper Avatar" />
     </div>
+
+    <!-- Perry Rhodan Sci-Fi Space-Opera Cel-Shaded Reactive Avatar -->
+    <div class="av-kda-wrap" id="avPerryWrap" style="display:none;">
+      <svg class="av-kda-fx" viewBox="0 0 420 440" xmlns="http://www.w3.org/2000/svg" id="perryFxSvg">
+        <defs>
+          <radialGradient id="perryAura" cx="50%" cy="52%" r="50%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72" id="perryAuraC1" />
+            <stop offset="52%" stop-color="#1d4ed8" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="210" cy="236" rx="188" ry="188" fill="url(#perryAura)" id="perryAuraEl" opacity="0.34" />
+        <g id="perryOrbitGroup" transform="translate(210, 212)" opacity="0.28">
+          <circle cx="0" cy="0" r="154" fill="none" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="4 10" opacity="0.75" />
+          <ellipse cx="0" cy="0" rx="172" ry="62" fill="none" stroke="#facc15" stroke-width="2.2" stroke-dasharray="18 8" transform="rotate(-18)" />
+          <ellipse cx="0" cy="0" rx="164" ry="56" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="12 10" transform="rotate(22)" />
+          <circle cx="-152" cy="-34" r="5.5" fill="#fde047" stroke="#040712" stroke-width="2" />
+          <circle cx="152" cy="34" r="5.5" fill="#38bdf8" stroke="#040712" stroke-width="2" />
+        </g>
+        <g id="perrySparks" opacity="0.42">
+          <polygon id="perrySp0" points="0,-14 7,0 0,14 -7,0" fill="#fde047" stroke="#040712" stroke-width="2" transform="translate(56, 128)" />
+          <polygon id="perrySp1" points="0,-16 8,0 0,16 -8,0" fill="#38bdf8" stroke="#040712" stroke-width="2" transform="translate(364, 144)" />
+          <polygon id="perrySp2" points="0,-12 6,0 0,12 -6,0" fill="#e0f2fe" stroke="#040712" stroke-width="2" transform="translate(72, 294)" />
+          <polygon id="perrySp3" points="0,-15 7.5,0 0,15 -7.5,0" fill="#f59e0b" stroke="#040712" stroke-width="2" transform="translate(348, 286)" />
+        </g>
+      </svg>
+      <img class="av-kda-img" id="avPerryImg" alt="Perry Rhodan Avatar" />
+    </div>
     <img class="av-custom-img" id="avCustomImg" alt="Reactive Avatar" />
   </div>
 
@@ -416,6 +444,26 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
         pre.src = src;
       });
       let lastHopFrame = '';
+      const perryWrap = document.getElementById('avPerryWrap');
+      const perryImg = document.getElementById('avPerryImg');
+      const perryAuraEl = document.getElementById('perryAuraEl');
+      const perryAuraC1 = document.getElementById('perryAuraC1');
+      const perryOrbitGroup = document.getElementById('perryOrbitGroup');
+      const perrySparksGroup = document.getElementById('perrySparks');
+      const perrySparkEls = [0, 1, 2, 3].map((i) => document.getElementById('perrySp' + i));
+
+      const PERRY_FRAMES = {
+        idle: '/api/theme-asset/perry-avatar-idle.png',
+        talking: '/api/theme-asset/perry-avatar-talking.png',
+        blink: '/api/theme-asset/perry-avatar-blink.png',
+        shout: '/api/theme-asset/perry-avatar-shout.png'
+      };
+      // Preload all 4 Perry Rhodan expression frames for zero-flicker switching
+      Object.values(PERRY_FRAMES).forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+      let lastPerryFrame = '';
 
       let cfg = {
         preset: 'ghostface',
@@ -452,21 +500,25 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
         if (kdaAuraC1 && cfg.glowColor) kdaAuraC1.setAttribute('stop-color', cfg.glowColor);
         if (sabAuraC1 && cfg.glowColor) sabAuraC1.setAttribute('stop-color', cfg.glowColor);
         if (hopAuraC1 && cfg.glowColor) hopAuraC1.setAttribute('stop-color', cfg.glowColor);
+        if (perryAuraC1 && cfg.glowColor) perryAuraC1.setAttribute('stop-color', cfg.glowColor);
         const useCustom = cfg.preset === 'custom' && Boolean(cfg.customAssets.idle || cfg.customAssets.talking);
         const useMcp = !useCustom && cfg.preset === 'mcp';
         const useKda = !useCustom && cfg.preset === 'kda-akali';
         const useSabrina = !useCustom && cfg.preset === 'sabrina';
         const useHopper = !useCustom && cfg.preset === 'hopper';
-        gfWrap.style.display = (!useCustom && !useMcp && !useKda && !useSabrina && !useHopper) ? 'flex' : 'none';
+        const usePerry = !useCustom && cfg.preset === 'perry-rhodan';
+        gfWrap.style.display = (!useCustom && !useMcp && !useKda && !useSabrina && !useHopper && !usePerry) ? 'flex' : 'none';
         mcpWrap.style.display = useMcp ? 'flex' : 'none';
         kdaWrap.style.display = useKda ? 'flex' : 'none';
         sabWrap.style.display = useSabrina ? 'flex' : 'none';
         hopWrap.style.display = useHopper ? 'flex' : 'none';
+        perryWrap.style.display = usePerry ? 'flex' : 'none';
         customImg.style.display = useCustom ? 'block' : 'none';
         lastShownSrc = '';
         lastKdaFrame = '';
         lastSabFrame = '';
         lastHopFrame = '';
+        lastPerryFrame = '';
         lastGfFrame = '';
         // Preload custom avatar frames (e.g. Selfie -> Avatar pack) for zero-flicker switching
         Object.values(cfg.customAssets || {}).forEach((src) => {
@@ -532,6 +584,7 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
         const useKda = !useCustom && cfg.preset === 'kda-akali';
         const useSabrina = !useCustom && cfg.preset === 'sabrina';
         const useHopper = !useCustom && cfg.preset === 'hopper';
+        const usePerry = !useCustom && cfg.preset === 'perry-rhodan';
         if (useCustom) {
           let wanted = cfg.customAssets.idle || cfg.customAssets.talking;
           if (shouting && cfg.customAssets.shout) wanted = cfg.customAssets.shout;
@@ -668,6 +721,46 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
             const sp = hopSparkEls[s];
             if (!sp) continue;
             const [bx, by, dir] = hopSparkPos[s];
+            const dy = Math.sin(now * 0.005 + s * 1.6) * (talking ? 12 : 6) - smoothLevel * 18;
+            const dx = dir * smoothLevel * 14;
+            const sc = (shouting ? 1.35 : (talking ? 1.08 : 0.8)) + Math.sin(now * 0.012 + s) * 0.15;
+            sp.setAttribute('transform', 'translate(' + (bx + dx).toFixed(1) + ', ' + (by + dy).toFixed(1) + ') scale(' + sc.toFixed(2) + ')');
+          }
+        } else if (usePerry) {
+          // Perry Rhodan Space-Opera Cel-Shaded Reactive Avatar
+          let frameKey = 'idle';
+          if (shouting) frameKey = 'shout';
+          else if (talking) frameKey = 'talking';
+          else if (isBlinking) frameKey = 'blink';
+          const targetSrc = PERRY_FRAMES[frameKey];
+          if (targetSrc && targetSrc !== lastPerryFrame) {
+            lastPerryFrame = targetSrc;
+            perryImg.src = targetSrc;
+          }
+          perryImg.style.transform = 'translate(' + shoutShakeX.toFixed(1) + 'px, ' + (bounceY + idleBreath).toFixed(1) + 'px) rotate(' + tilt.toFixed(2) + 'deg) scale(' + squashX.toFixed(3) + ', ' + stretchY.toFixed(3) + ')';
+          perryImg.style.filter = 'drop-shadow(4px 4px 0 #040712) drop-shadow(0 0 ' + glowPx + 'px ' + glowCol + ')';
+          perryWrap.style.opacity = String(dimOpacity);
+
+          if (perryAuraEl) perryAuraEl.setAttribute('opacity', (0.28 + smoothLevel * 0.72).toFixed(2));
+          if (perryOrbitGroup) {
+            const orbScale = shouting ? (1.12 + Math.sin(now * 0.045) * 0.04) : (talking ? (0.96 + smoothLevel * 0.16) : 0.88);
+            const orbRot = now * (shouting ? 0.036 : (talking ? 0.014 : 0.004));
+            perryOrbitGroup.setAttribute('transform', 'translate(210, 212) rotate(' + (orbRot % 360).toFixed(1) + ') scale(' + orbScale.toFixed(3) + ')');
+            perryOrbitGroup.setAttribute('opacity', (shouting ? 0.96 : (talking ? (0.42 + smoothLevel * 0.45) : 0.22)).toFixed(2));
+          }
+          if (perrySparksGroup) {
+            perrySparksGroup.setAttribute('opacity', (shouting ? 1 : (talking ? (0.55 + smoothLevel * 0.4) : 0.3)).toFixed(2));
+          }
+          const perrySparkPos = [
+            [56, 128, 1],
+            [364, 144, -1],
+            [72, 294, 1],
+            [348, 286, -1]
+          ];
+          for (let s = 0; s < perrySparkEls.length; s++) {
+            const sp = perrySparkEls[s];
+            if (!sp) continue;
+            const [bx, by, dir] = perrySparkPos[s];
             const dy = Math.sin(now * 0.005 + s * 1.6) * (talking ? 12 : 6) - smoothLevel * 18;
             const dx = dir * smoothLevel * 14;
             const sc = (shouting ? 1.35 : (talking ? 1.08 : 0.8)) + Math.sin(now * 0.012 + s) * 0.15;
