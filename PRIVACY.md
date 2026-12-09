@@ -22,7 +22,7 @@ OmniGrid Studio baut **nur dann** eine Verbindung auf, wenn du die jeweilige Fun
 
 | Dienst / Funktion | Ziel-Domain | Wann wird verbunden? |
 |---|---|---|
-| **OBS, Overlays, RTMP-Relay & LoL Client (LCU / Live API)** | `127.0.0.1` / `localhost` | Nur lokal auf deinem eigenen Computer (verlässt deinen PC nie) |
+| **OBS, Overlays, Avatar, Teleprompter & LoL Client** | `127.0.0.1` / `localhost` | Nur lokal auf deinem eigenen Computer (Mikrofon-Analyse für Reaktive Avatare & Video-Aufnahmen im Teleprompter verlassen deinen PC nie — keine Cloud-Uploads) |
 | **Elgato, Philips Hue & Nanoleaf Licht** | `192.168.x.x` (`:9123`, `:80/:443`, `:16021`) | **100 % lokal in deinem eigenen Heimnetzwerk (komplett ohne Cloud / ohne Account)** |
 | **Twitch Chat, EventSub, API & Ingest** | `irc-ws.chat.twitch.tv`, `eventsub.wss.twitch.tv`, `api.twitch.tv`, `id.twitch.tv`, `*.live-video.net` | Nur wenn Twitch aktiviert ist (EventSub läuft 100 % direkt lokal ohne Backend-Server) |
 | **YouTube Live & OAuth2** | `www.youtube.com`, `www.googleapis.com`, `oauth2.googleapis.com`, `a.rtmp.youtube.com` | Nur wenn YouTube aktiviert ist |

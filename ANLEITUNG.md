@@ -435,7 +435,7 @@ Alle 11 Nicht-League-Sets in interaktiver Live-Vorschau unter **[lyyrrrriccs.git
   - Mods & Broadcaster schreiben `!so @kanalname` im Chat (oder nutzen **`🎬 !so`** in der Sidebar / Stream Deck `/api/streamdeck/shoutout?user=...`).
   - Zeigt Profilbild, letztes Spiel, Kanal-URL und spielt automatisch einen zufälligen Top-Clip per Twitch Helix API ab — und löst bei eingehenden Twitch-Raids vollautomatisch aus!
 - **⏳ Starting Soon / ☕ BRB / 🌙 Stream-Ende Screens (`/stream-screen?mode=starting|brb|ending`):**
-  - `1920×1080` Broadcast-Screens mit Live-Countdown, Now-Playing-Musik, Live-Mini-Chat und Nächster-Stream-Vorschau — steuerbar über Sidebar (**`⏳ Start`**, **`☕ BRB`**, **`🌙 Ende`**, **`+1m`**) oder Stream Deck (`/api/streamdeck/stream-screen?mode=starting&minutes=5`).
+  - Hochwertig animierte `1920×1080` Broadcast-Screens mit dezenter transparenter Glas-Textkarte, Live-Countdown, Now-Playing-Musik **inkl. Album-Cover**, Live-Mini-Chat und Nächster-Stream-Vorschau — steuerbar über Sidebar (**`⏳ Start`**, **`☕ BRB`**, **`🌙 Ende`**, **`+1m`**) oder Stream Deck (`/api/streamdeck/stream-screen?mode=starting&minutes=5`).
 - **🎄 Universelles Weihnachts-Overlay (`/christmas-overlay`) & Design-Pack:**
   - `Weihnachten — Winter Wonderland (Alle Sets)` (`addonId: "all"`) steht im Szenen-Editor unter `🎨 Overlay-Design` für alle 12 Overlay-Sets bereit, ergänzt durch das transparente `1920×1080` 60fps Schnee- & Lichterketten-Overlay (`/christmas-overlay`).
 - **🫧 13 OBS Chat-Overlay- & Chat-Bubble-Designs:**
@@ -461,6 +461,44 @@ Alle 11 Nicht-League-Sets in interaktiver Live-Vorschau unter **[lyyrrrriccs.git
   - **Smart Fuzzy-Username-Matching:** Sagst du z. B. *„ban lyrrics“* oder *„timeout max 5 minuten“*, gleicht OmniGrid das automatisch mit den letzten 180 Chattern ab (z. B. `"lyrrics"` → **`Lyyrrrriccs`**) und führt die Aktion direkt über die offizielle Twitch Helix Mod-API aus.
   - **Optionaler 2-Stufen-Ban-Schutz (`🛡️ Bans vorab bestätigen`):** Standardmäßig aktiv — ein erkannter Ban wartet 10 Sekunden auf einen 2. Druck auf dieselbe Stream-Deck-Taste (oder Klick in der App), bevor er ausgeführt wird.
   - Unterstützt außerdem **`shoutout [Name]`**, **`clip`**, **`marker [Notiz]`**, **`hype`**, **`song`**, **`szene [Name]`** und deine eigenen **Custom `!commands`**.
+
+---
+
+## 29. Reaktiver Avatar Studio (`/avatar`)
+
+Mit dem **Reaktiven Avatar Studio** blendest du einen sprachgesteuerten Charakter in OBS ein, der in Echtzeit auf dein Mikrofon reagiert — wahlweise zusätzlich zur Webcam oder komplett ohne Kamera.
+
+1. **Studio öffnen:** Klicke in der Haupt-App (oder über das Menü) auf **`👻 Avatar`** (oder starte das Overlay direkt über **`http://127.0.0.1:4588/avatar`**).
+2. **5 hochwertige Presets sofort einsatzbereit:**
+   - **👻 Ghostface:** Dark-Comic / Cel-Shading mit 4 Expressions (*Ruhig, Sprechen, Blinzeln, Shout*) und reaktiven Crimson-Klingen-Effekten.
+   - **🔴 MCP (Tron):** Animiertes 1982er 3D-Hologramm-Kegelsystem mit rotierenden Polygon-Facetten & 5 Voice-Equalizer-Balken.
+   - **🔥 K/DA Akali:** Firestarter-Ignition Cel-Shading mit 4 animierten Mimik-Frames, Speedlines & Funken.
+   - **🕯️ Sabrina:** Dark-Comic *Chilling Adventures of Sabrina* Portrait mit 4 Expressions, Blutmond-Halo & rotierendem Okkult-Runenring.
+   - **🚔 Hopper:** 80er Retro-Comic *Stranger Things Chief Jim Hopper* mit Hawkins-Police-Strobes (blau/rot) & Upside-Down-Risslinien.
+3. **Eigene Avatare (`🖼️ Eigene`):** Lade bis zu 4 eigene Bilder (PNG/GIF/WebP/SVG mit Transparenz) für **`Ruhig (Idle)`**, **`Sprechen (Talking)`**, **`Blinzeln (Optional)`** und **`Laut / Hype (Optional)`** hoch — alle Frames werden flackerfrei vorab geladen.
+4. **Mikrofon-Engine im Hintergrund:**
+   - Wähle dein Mikrofon und klicke **`🎙️ Mikrofon starten`** (oder teste vorab ohne Mikro per **`⚡ Test`**).
+   - **Wichtig:** Nach dem Start läuft die Pegel-Analyse **dauerhaft im Hintergrund von OmniGrid Studio weiter** — du kannst das Avatar-Studio-Fenster einfach schließen, dein OBS-Avatar reagiert trotzdem weiter!
+   - Passe **`Noise Gate`** (Ruhe-Schwelle), **`Laut / Hype`**-Schwelle, **`Hüpf-Physik`**, **`Aura-Farbe`**, **`Leise abdunkeln`** und **`Spiegeln`** live an.
+5. **In OBS einfügen:** Füge eine **Browser-Quelle (`500 × 500`)** mit **`http://127.0.0.1:4588/avatar`** hinzu (oder per 1-Klick im **🎛️ Szenen-Editor**).
+
+---
+
+## 30. Teleprompter & Produktvideo-Studio (16:9 & 9:16)
+
+Der integrierte **Teleprompter** läuft als separates, transparentes Fenster direkt unter deiner Webcam — ideal für YouTube-Videos, Produkt-Reviews, Shorts/Reels, Sponsoren-Reads und geplante Intros.
+
+1. **Fenster & Steuerung:**
+   - Öffne den Teleprompter über **`📜 Teleprompter`** in der App. **`📌 Pin`** hält das Fenster über allen anderen Apps im Vordergrund, **`🎯 Webcam`** platziert es automatisch mittig direkt unter der Kamera für natürlichen Blickkontakt.
+   - **`🪞 Spiegeln` (`M`)** spiegelt den Text horizontal für klassische Glas-/Beam-Splitter-Teleprompter.
+   - **`✨ Fokus` (`F`)** blendet alle Buttons während des Ablesens aus (erscheinen beim Drüberfahren mit der Maus sofort wieder).
+2. **Skript-Toolbar & Shortcuts:**
+   - Wechsle zwischen Skript-Slots und klicke **`✍️ Bearbeiten` (`E`)**, um die Formatierungs-Toolbar (Betonungen, Cues, Pausenmarker) zu nutzen.
+   - Shortcuts im Lesemodus: **`Leertaste`** (Start/Pause), **`R`** (Zurück an den Anfang), **`↑` / `↓`** (Scroll-Tempo), **`+` / `-`** (Schriftgröße). Über den Deckkraft-Regler bleibt das Fenster dezent lesbar.
+3. **🎬 Produktvideo-Studio (100 % Lokale Kamera-Aufnahme):**
+   - Klicke in der Teleprompter-Toolbar auf **`🎬 Produktvideo`**, um direkt die Live-Kamera-Studioleiste zu aktivieren.
+   - Wähle **`🖥️ 16:9`** (YouTube / Review) oder **`📱 9:16`** (YouTube Shorts / TikTok / Reels), plus Kamera, Mikrofon und optionales Abdunkeln der Vorschau *(nur für dich sichtbar — wird **nicht** mit aufgenommen!)*.
+   - Klicke **`🔴 Aufnahme (3-2-1)`**: Nach dem Countdown starten Kamera-Aufnahme und Auto-Scroll synchron. Mit **`Auto-Stopp`** endet die Aufnahme automatisch 2 Sekunden nach Skript-Ende und speichert das Video **100 % lokal** auf deiner Festplatte.
 
 
 

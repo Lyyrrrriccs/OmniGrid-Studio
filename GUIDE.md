@@ -433,7 +433,7 @@ Preview all 11 non-League suites interactively at **[lyyrrrriccs.github.io/OmniG
   - Moderators & Broadcaster can type `!so @channel` in chat (or use the sidebar **`🎬 !so`** button / Stream Deck `/api/streamdeck/shoutout?user=...`).
   - Automatically displays the streamer's avatar, last game played, channel URL, and plays a random top clip via Twitch Helix API — and triggers automatically on incoming Twitch raids!
 - **⏳ Starting Soon / ☕ BRB / 🌙 Stream-Ending Screens (`/stream-screen?mode=starting|brb|ending`):**
-  - Full `1920×1080` broadcast screens with live countdown timer, Now-Playing music card, live mini-chat, and next-stream schedule preview — controlled via sidebar (**`⏳ Start`**, **`☕ BRB`**, **`🌙 Ende`**, **`+1m`**) or Stream Deck (`/api/streamdeck/stream-screen?mode=starting&minutes=5`).
+  - High-quality animated `1920×1080` broadcast screens with subtle transparent glass text panel, live countdown timer, Now-Playing music **with album artwork**, live mini-chat, and next-stream schedule preview — controlled via sidebar (**`⏳ Start`**, **`☕ BRB`**, **`🌙 Ende`**, **`+1m`**) or Stream Deck (`/api/streamdeck/stream-screen?mode=starting&minutes=5`).
 - **🎄 Universal Christmas Overlay (`/christmas-overlay`) & Design Pack:**
   - `Weihnachten — Winter Wonderland (Alle Sets)` (`addonId: "all"`) works across all 12 Overlay Sets in the Scene Editor's `🎨 Overlay-Design` selector, paired with the transparent `1920×1080` 60fps snowfall + fairy lights overlay (`/christmas-overlay`).
 - **🫧 13 OBS Chat Overlay & Chat-Bubble Designs:**
@@ -459,6 +459,44 @@ Preview all 11 non-League suites interactively at **[lyyrrrriccs.github.io/OmniG
   - **Smart Fuzzy Username Matching:** Saying *"ban lyrrics"* or *"timeout max 5 minutes"* automatically fuzzy-matches against the last 180 live chatters (e.g. resolving `"lyrrics"` → **`Lyyrrrriccs`**) and executes via Twitch's official Helix Moderation API.
   - **Optional 2-Step Ban Safety (`🛡️ Bans vorab bestätigen`):** When enabled (default), detected bans wait 10 seconds for a 2nd tap on the same Stream Deck key (or UI click) before executing.
   - Also supports **`shoutout [name]`**, **`clip`**, **`marker [note]`**, **`hype`**, **`song`**, **`scene [name]`**, and your **custom `!commands`**.
+
+---
+
+## 29. Reactive Avatar Studio (`/avatar`)
+
+Use the **Reactive Avatar Studio** to add a voice-reactive PNGTuber or hologram character in OBS — alongside your webcam or completely cam-free.
+
+1. **Opening the Studio:** Click **`👻 Avatar`** in OmniGrid Studio (or load **`http://127.0.0.1:4588/avatar`** directly in OBS).
+2. **5 High-Quality Built-In Presets:**
+   - **👻 Ghostface:** Dark-comic cel-shaded preset with 4 expressions (*Idle, Talking, Blink, Shout*) and reactive crimson blade FX.
+   - **🔴 MCP (Tron):** Animated 1982 3D conical hologram with rotating polygon facets & 5 voice equalizer bars.
+   - **🔥 K/DA Akali:** Firestarter Ignition cel-shaded preset with 4 animated facial frames, speedlines & sparks.
+   - **🕯️ Sabrina:** Dark-comic *Chilling Adventures of Sabrina* portrait with 4 expressions, blood-moon halo & rotating occult rune ring.
+   - **🚔 Hopper:** 1980s retro-comic *Stranger Things Chief Jim Hopper* with alternating Hawkins Police blue/red strobes & Upside Down rifts.
+3. **Custom Avatars (`🖼️ Eigene`):** Pick up to 4 transparent images (PNG/GIF/WebP/SVG) for **`Idle`**, **`Talking`**, **`Blink (Optional)`**, and **`Shout / Hype (Optional)`** — all custom frames are preloaded for zero-flicker switching.
+4. **Persistent Background Microphone Engine:**
+   - Pick your mic and click **`🎙️ Start Microphone`** (or preview without a mic using **`⚡ Test`**).
+   - **Keep in mind:** Once started, audio level detection runs **continuously in OmniGrid Studio's main background window** — you can close the Avatar Studio window anytime and your OBS avatar will keep reacting!
+   - Adjust **`Noise Gate`**, **`Laut / Hype` threshold**, **`Bounce Physics`**, **`Aura Color`**, **`Dim when silent`**, and **`Mirror`** live.
+5. **Adding to OBS:** Add a **Browser Source (`500 × 500`)** pointing to **`http://127.0.0.1:4588/avatar`** (or insert it in 1 click inside the **🎛️ Scene Editor**).
+
+---
+
+## 30. Teleprompter & Product Video Studio (16:9 & 9:16)
+
+The built-in **Teleprompter** runs as a standalone transparent Always-on-Top window positioned right under your webcam — ideal for YouTube videos, product reviews, Shorts/Reels, sponsor reads, and scripted intros.
+
+1. **Window & Positioning:**
+   - Open via **`📜 Teleprompter`** in the app. **`📌 Pin`** keeps it Always-on-Top over every window, while **`🎯 Webcam`** snaps it top-center right beneath your camera lens for natural eye contact.
+   - **`🪞 Mirror` (`M`)** flips text horizontally for physical glass beam-splitter teleprompters.
+   - **`✨ Focus` (`F`)** hides controls while reading (hover to reveal anytime).
+2. **Script Toolbar & Shortcuts:**
+   - Switch between script slots and click **`✍️ Edit` (`E`)** to access the script editing toolbar (cues, highlights, pause markers).
+   - Playback shortcuts: **`Space`** (Start/Pause), **`R`** (Reset to top), **`↑` / `↓`** (Scroll speed), **`+` / `-`** (Font size), plus a window opacity slider.
+3. **🎬 Product Video Studio (100% Local Camera Recording):**
+   - Click **`🎬 Product Video`** in the teleprompter toolbar to reveal the live studio recording bar.
+   - Choose **`🖥️ 16:9`** (YouTube / review) or **`📱 9:16`** (YouTube Shorts / TikTok / Reels), pick your camera and mic, and optionally dim the live background for crisp text contrast *(preview-only dimming — **never** recorded into your video!)*.
+   - Click **`🔴 Record (3-2-1)`**: Camera recording and auto-scroll launch together after the countdown. Enable **`Auto-Stop`** to finish recording 2 seconds after the script ends and save the file **100% locally** to your disk.
 
 
 
