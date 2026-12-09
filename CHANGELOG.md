@@ -4,6 +4,28 @@ Alle wichtigen Änderungen und neuen Features von **OmniGrid Studio** im Überbl
 
 ---
 
+## [2026.12.09] — 2026-12-09
+
+### ✨ Neue Features, Avatare & Overlays
+- **👻 Reaktiver Avatar Studio (`/avatar`, PNGTuber & 3D-Hologramm):**
+  - **5 High-Quality Presets:** **Ghostface** (Dark-Comic Cel-Shading mit 4 Mimik-Frames & reaktiven Klingen), **MCP aus Tron (1982)** (60fps 3D-Hologramm-Kegel mit Voice-Equalizer), **K/DA Firestarter Ignition Akali** (4 Cel-Shading Expressions & Funken), **Chilling Adventures of Sabrina** (4 Dark-Comic Frames, Blutmond-Halo & Okkult-Runen) sowie **Stranger Things Chief Jim Hopper** (80er Retro-Comic mit Hawkins-Police-Strobes & Upside-Down-Rissen).
+  - **Eigene 4-Slot-Avatare (`Idle`, `Talking`, `Blink`, `Shout`):** Unterstützung für PNG/GIF/WebP/SVG mit Zero-Flicker-Preloading, Hüpf-Physik, Noise Gate, Shout-Schwelle, Aura-Farbe & Spiegeln.
+  - **Persistente Hintergrund-Mikrofon-Engine:** Die Mikrofon-Analyse läuft im Hauptfenster weiter — das Avatar-Studio-Fenster kann geschlossen werden, während das OBS-Overlay weiterreagiert.
+- **📜 Teleprompter & 16:9 / 9:16 Produktvideo-Studio:**
+  - Separates, transparentes Always-on-Top Teleprompter-Fenster mit Skript-Slots, Formatierungs-Toolbar, Tastatur-Shortcuts (`Leertaste`, `R`, `↑`/`↓`, `+`/`-`), **`🪞 Spiegeln`** für Beam-Splitter-Rigs, **`🎯 Webcam`**-Snap und **`✨ Fokus`**-Modus.
+  - Integrierter **`🎬 Produktvideo`**-Rekorder (100 % lokal) mit `3-2-1` Countdown synchron zum Scroll, **`🖥️ 16:9`** & **`📱 9:16`**, Kamera-/Mikro-Auswahl, nicht mitaufgenommener Abdunklung und Auto-Stopp nach Skript-Ende.
+- **🎨 Neue Champion-Packs, Transitions & Screen-Upgrades (jetzt 46 Overlay-Packs):**
+  - Neue Sets: **Pool Party Gangplank**, **Pandemonium Kindred** (mit hochwertigem Wolf in UI-Elementen) & **Coven Mel**.
+  - **Winterblessed Senna:** Animierte 60fps Ultimate-Transition mit Senna beim Abfeuern der Ult.
+  - **K/DA Akali:** Aufgeräumter Stage-Hintergrund + animierter Hoverboard-Ride.
+  - **Animierte Starting Soon / BRB / Ending Screens:** Überarbeitetes Motion-Design mit dezenter, transparenter Glas-Textkarte.
+
+### 🛠️ Fixes
+- **Now-Playing Overlay:** Fehlende Song-Cover bei der Musik-Anzeige wiederhergestellt.
+- **Szenen-Editor UI:** Verschobene Steuerelemente in der Quellen-Konfigurationszeile sauber ausgerichtet.
+
+---
+
 ## [2026.12.04] — 2026-12-04
 
 ### ✨ Neue Features & Overlays

@@ -181,6 +181,128 @@
       text-overflow: ellipsis;
     }
     .av-hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
+    .sf-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(4, 7, 15, 0.88);
+      backdrop-filter: blur(8px);
+    }
+    .sf-modal.open { display: flex; }
+    .sf-dialog {
+      width: 100%;
+      max-width: 770px;
+      max-height: 100%;
+      background: #0b1120;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.95);
+    }
+    .sf-body {
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    .sf-stage {
+      width: 290px;
+      height: 290px;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(148, 163, 184, 0.35);
+      background: #050811;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sf-stage video, .sf-stage canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .sf-guide {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .sf-guide::before {
+      content: '';
+      width: 148px;
+      height: 196px;
+      border-radius: 50%;
+      border: 2px dashed rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 999px rgba(4, 7, 15, 0.25);
+    }
+    .sf-countdown {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 68px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 4px 22px rgba(239, 68, 68, 0.9);
+      background: rgba(5, 8, 17, 0.38);
+      pointer-events: none;
+    }
+    .sf-status {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+    }
+    .sf-preview-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .sf-thumb-card {
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: repeating-conic-gradient(rgba(148,163,184,0.08) 0% 25%, transparent 0% 50%) 50% / 14px 14px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .sf-thumb-card img {
+      width: 92px;
+      height: 92px;
+      object-fit: contain;
+      display: block;
+    }
+    .sf-thumb-card span {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
   </style>
 </head>
 <body>
@@ -214,11 +336,16 @@
 
     <div class="av-controls">
       <div class="av-section">
-        <h3>🎭 Avatar auswählen</h3>
+        <h3>
+          <span>🎭 Avatar auswählen</span>
+          <button class="av-btn" id="btnOpenSelfieMaker" hidden style="display:none;margin-left:auto;background:linear-gradient(135deg,#dc2626,#be123c);border-color:#fb7185;color:#fff;padding:5px 11px;">📸 Selfie → Avatar</button>
+        </h3>
         <div class="av-row">
           <button class="av-btn preset active" id="btnPresetGhostface" style="flex:1;">👻 Ghostface</button>
           <button class="av-btn preset" id="btnPresetMcp" style="flex:1;">🔴 MCP (Tron)</button>
           <button class="av-btn preset" id="btnPresetKda" style="flex:1;">🔥 K/DA Akali</button>
+          <button class="av-btn preset" id="btnPresetSabrina" style="flex:1;">🕯️ Sabrina</button>
+          <button class="av-btn preset" id="btnPresetHopper" style="flex:1;">🚔 Hopper</button>
           <button class="av-btn preset" id="btnPresetCustom" style="flex:1;">🖼️ Eigene</button>
         </div>
         <div id="customUploadSection" style="display:none;flex-direction:column;gap:8px;margin-top:4px;">
@@ -307,6 +434,67 @@
     </div>
   </div>
 
+  <!-- 100 % Local Selfie -> Comic Avatar Modal -->
+  <div class="sf-modal" id="selfieModal" role="dialog" aria-modal="true" aria-label="Selfie zu Comic-Avatar">
+    <div class="sf-dialog">
+      <div class="sf-head">
+        <strong style="font-size:13.5px;">📸 Selfie → Comic-Avatar <span style="color:#4ade80;font-size:11px;font-weight:700;margin-left:6px;">100 % Lokal • Ohne KI-Cloud</span></strong>
+        <button class="av-btn" id="btnSelfieClose" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="sf-body">
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div class="sf-stage">
+            <span id="selfieEmptyMsg" class="av-hint" style="text-align:center;padding:18px;">📷 Starte deine Webcam oder lade ein Selfie-Foto.<br/><br/>Alles bleibt auf deinem Gerät.</span>
+            <video id="selfieVideo" autoplay playsinline muted style="display:none;transform:scaleX(-1);"></video>
+            <canvas id="selfieSourcePreview" width="512" height="512" style="display:none;"></canvas>
+            <div class="sf-guide" id="selfieGuide"></div>
+            <div class="sf-countdown" id="selfieCountdown">3</div>
+          </div>
+          <div class="av-row">
+            <button class="av-btn" id="btnSelfieCamToggle" style="flex:1;">📷 Webcam an</button>
+            <button class="av-btn primary" id="btnSelfieSnap" style="flex:1;" disabled>📸 Foto</button>
+            <button class="av-btn" id="btnSelfieTimer" title="3 Sekunden Selbstauslöser" disabled>⏱️ 3s</button>
+          </div>
+          <div class="av-row">
+            <button class="av-btn" id="btnSelfiePickFile" style="flex:1;">📂 Selfie-Foto laden</button>
+            <input type="file" id="selfieFileInput" accept="image/*" style="display:none;" />
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="av-row">
+            <button class="av-btn preset active" data-sf-style="dark-comic" style="flex:1;">🎨 Dark Comic</button>
+            <button class="av-btn preset" data-sf-style="neon-anime" style="flex:1;">⚡ Neon Anime</button>
+            <button class="av-btn preset" data-sf-style="retro-80s" style="flex:1;">📼 80s Retro</button>
+            <button class="av-btn preset" data-sf-style="clean-cel" style="flex:1;">✏️ Clean Cel</button>
+          </div>
+          <div class="av-row" style="justify-content:space-between;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+              <input type="checkbox" id="chkSfRemoveBg" checked />
+              <span>✂️ Hintergrund entfernen</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+              <input type="checkbox" id="chkSfOutline" checked />
+              <span>🖊️ Comic-Outline</span>
+            </label>
+          </div>
+          <div class="sf-status" id="selfieStatusBadge">📸 Bereit — Foto aufnehmen oder laden für 4 Live-Expressions.</div>
+          <div class="sf-preview-2x2">
+            <div class="sf-thumb-card"><img id="sfPrev_idle" alt="Idle" /><span>😌 Ruhig (Idle)</span></div>
+            <div class="sf-thumb-card"><img id="sfPrev_talking" alt="Talking" /><span>🗣️ Sprechen</span></div>
+            <div class="sf-thumb-card"><img id="sfPrev_blink" alt="Blink" /><span>😉 Blinzeln</span></div>
+            <div class="sf-thumb-card"><img id="sfPrev_shout" alt="Shout" /><span>🔥 Laut / Hype</span></div>
+          </div>
+          <div class="av-row" style="margin-top:auto;">
+            <button class="av-btn" id="btnSelfieCancel">Abbrechen</button>
+            <button class="av-btn primary" id="btnSelfieApply" style="flex:1;" disabled>✨ Als Avatar übernehmen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./selfie_avatar_engine.js"></script>
   <script>
     (function initAvatarStudio() {
       let state = {
@@ -332,6 +520,8 @@
       const btnPresetGhostface = document.getElementById('btnPresetGhostface');
       const btnPresetMcp = document.getElementById('btnPresetMcp');
       const btnPresetKda = document.getElementById('btnPresetKda');
+      const btnPresetSabrina = document.getElementById('btnPresetSabrina');
+      const btnPresetHopper = document.getElementById('btnPresetHopper');
       const btnPresetCustom = document.getElementById('btnPresetCustom');
       const customUploadSection = document.getElementById('customUploadSection');
       const selMic = document.getElementById('selMic');
@@ -358,9 +548,11 @@
       }
 
       function renderUi() {
-        btnPresetGhostface.classList.toggle('active', state.preset !== 'custom' && state.preset !== 'mcp' && state.preset !== 'kda-akali');
+        btnPresetGhostface.classList.toggle('active', state.preset !== 'custom' && state.preset !== 'mcp' && state.preset !== 'kda-akali' && state.preset !== 'sabrina' && state.preset !== 'hopper');
         btnPresetMcp.classList.toggle('active', state.preset === 'mcp');
         btnPresetKda.classList.toggle('active', state.preset === 'kda-akali');
+        btnPresetSabrina.classList.toggle('active', state.preset === 'sabrina');
+        btnPresetHopper.classList.toggle('active', state.preset === 'hopper');
         btnPresetCustom.classList.toggle('active', state.preset === 'custom');
         customUploadSection.style.display = state.preset === 'custom' ? 'flex' : 'none';
         const thPct = Math.round((Number(state.threshold) || 0.08) * 100);
@@ -449,9 +641,11 @@
         }, 70);
       });
 
-      btnPresetGhostface.addEventListener('click', () => { state.preset = 'ghostface'; renderUi(); scheduleSave(); });
+      btnPresetGhostface.addEventListener('click', () => { state.preset = 'ghostface'; state.glowColor = '#ef4444'; renderUi(); scheduleSave(); });
       btnPresetMcp.addEventListener('click', () => { state.preset = 'mcp'; state.glowColor = '#ff2e1f'; renderUi(); scheduleSave(); });
       btnPresetKda.addEventListener('click', () => { state.preset = 'kda-akali'; state.glowColor = '#ff2e97'; renderUi(); scheduleSave(); });
+      btnPresetSabrina.addEventListener('click', () => { state.preset = 'sabrina'; state.glowColor = '#dc2626'; renderUi(); scheduleSave(); });
+      btnPresetHopper.addEventListener('click', () => { state.preset = 'hopper'; state.glowColor = '#e11d48'; renderUi(); scheduleSave(); });
       btnPresetCustom.addEventListener('click', () => { state.preset = 'custom'; renderUi(); scheduleSave(); });
 
       customUploadSection.addEventListener('click', async (e) => {
@@ -514,6 +708,247 @@
 
       window.omnichat?.onAvatarInit?.((data) => hydrate(data));
       window.omnichat?.avatarGet?.().then((data) => hydrate(data)).catch(() => renderUi());
+
+      // === 100 % Local Selfie -> Comic Avatar Controller ===
+      const ENABLE_SELFIE_AVATAR_MAKER = false;
+      const selfieModal = document.getElementById('selfieModal');
+      const btnOpenSelfieMaker = document.getElementById('btnOpenSelfieMaker');
+      const btnSelfieClose = document.getElementById('btnSelfieClose');
+      const btnSelfieCancel = document.getElementById('btnSelfieCancel');
+      const btnSelfieCamToggle = document.getElementById('btnSelfieCamToggle');
+      const btnSelfieSnap = document.getElementById('btnSelfieSnap');
+      const btnSelfieTimer = document.getElementById('btnSelfieTimer');
+      const btnSelfiePickFile = document.getElementById('btnSelfiePickFile');
+      const selfieFileInput = document.getElementById('selfieFileInput');
+      const selfieVideo = document.getElementById('selfieVideo');
+      const selfieSourcePreview = document.getElementById('selfieSourcePreview');
+      const selfieEmptyMsg = document.getElementById('selfieEmptyMsg');
+      const selfieGuide = document.getElementById('selfieGuide');
+      const selfieCountdown = document.getElementById('selfieCountdown');
+      const selfieStatusBadge = document.getElementById('selfieStatusBadge');
+      const chkSfRemoveBg = document.getElementById('chkSfRemoveBg');
+      const chkSfOutline = document.getElementById('chkSfOutline');
+      const btnSelfieApply = document.getElementById('btnSelfieApply');
+      const sfStyleBtns = Array.from(document.querySelectorAll('[data-sf-style]'));
+
+      let selfieStream = null;
+      let sfTimerIv = null;
+      let sfStyleId = 'dark-comic';
+      let sfSourceCanvas = null;
+      let sfAnalysis = null;
+      let sfLastPack = null;
+
+      function stopSelfieCam() {
+        if (sfTimerIv) {
+          clearInterval(sfTimerIv);
+          sfTimerIv = null;
+        }
+        selfieCountdown.style.display = 'none';
+        if (selfieStream) {
+          try {
+            selfieStream.getTracks().forEach((t) => t.stop());
+          } catch (_) {}
+          selfieStream = null;
+        }
+        selfieVideo.srcObject = null;
+        selfieVideo.style.display = 'none';
+        selfieGuide.style.display = 'none';
+        btnSelfieCamToggle.textContent = '📷 Webcam an';
+        btnSelfieSnap.disabled = true;
+        btnSelfieTimer.disabled = true;
+      }
+
+      function closeSelfieModal() {
+        stopSelfieCam();
+        selfieModal.classList.remove('open');
+      }
+
+      async function startSelfieCam() {
+        if (selfieStream) {
+          stopSelfieCam();
+          if (!sfSourceCanvas) selfieEmptyMsg.style.display = 'block';
+          else selfieSourcePreview.style.display = 'block';
+          return;
+        }
+        try {
+          selfieStatusBadge.textContent = '📷 Frage Webcam-Berechtigung an...';
+          const perm = await window.omnichat?.avatarRequestCamera?.();
+          if (perm && perm.camera === false) {
+            selfieStatusBadge.textContent = '⚠️ Kamera-Zugriff verweigert (Systemeinstellungen -> Datenschutz -> Kamera).';
+            return;
+          }
+          selfieStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 960 }, height: { ideal: 720 }, facingMode: 'user' },
+            audio: false
+          });
+          selfieVideo.srcObject = selfieStream;
+          await selfieVideo.play();
+          selfieEmptyMsg.style.display = 'none';
+          selfieSourcePreview.style.display = 'none';
+          selfieVideo.style.display = 'block';
+          selfieGuide.style.display = 'flex';
+          btnSelfieCamToggle.textContent = '📷 Webcam aus';
+          btnSelfieSnap.disabled = false;
+          btnSelfieTimer.disabled = false;
+          selfieStatusBadge.textContent = '📷 Webcam aktiv — Gesicht in den Rahmen halten & Foto aufnehmen.';
+        } catch (err) {
+          stopSelfieCam();
+          selfieStatusBadge.textContent = '⚠️ Webcam nicht verfügbar: ' + (err && err.message ? err.message : 'Fehler');
+        }
+      }
+
+      async function renderSelfiePack() {
+        if (!sfSourceCanvas || !window.SelfieAvatarEngine) return;
+        selfieStatusBadge.textContent = '✨ Erzeuge Comic-Stil & 4 Expressions...';
+        await new Promise((r) => requestAnimationFrame(r));
+        try {
+          const pack = await window.SelfieAvatarEngine.generateAvatarPack({
+            sourceCanvas: sfSourceCanvas,
+            analysis: sfAnalysis || {},
+            styleId: sfStyleId,
+            removeBg: chkSfRemoveBg.checked,
+            outline: chkSfOutline.checked
+          });
+          sfLastPack = pack;
+          for (const slot of ['idle', 'talking', 'blink', 'shout']) {
+            const imgEl = document.getElementById('sfPrev_' + slot);
+            if (imgEl && pack.frames[slot]) imgEl.src = pack.frames[slot];
+          }
+          btnSelfieApply.disabled = false;
+          const modeTxt = pack.hasVisionMask && pack.detectedFace
+            ? 'Apple Vision KI-Freistellung + Mimik'
+            : pack.detectedFace
+              ? 'Gesichtserkennung + Comic-Maske'
+              : 'Lokaler Comic-Bust-Modus';
+          selfieStatusBadge.textContent = '✅ ' + modeTxt + ' • ' + pack.elapsedMs + ' ms (100 % lokal)';
+        } catch (err) {
+          selfieStatusBadge.textContent = '❌ Fehler bei Erstellung: ' + (err && err.message ? err.message : 'Unbekannt');
+        }
+      }
+
+      async function processSourceCanvas(canvas) {
+        sfSourceCanvas = canvas;
+        const pCtx = selfieSourcePreview.getContext('2d');
+        pCtx.clearRect(0, 0, 512, 512);
+        const s = Math.min(canvas.width, canvas.height);
+        const sx = (canvas.width - s) * 0.5;
+        const sy = Math.max(0, (canvas.height - s) * 0.3);
+        pCtx.drawImage(canvas, sx, sy, s, s, 0, 0, 512, 512);
+        selfieEmptyMsg.style.display = 'none';
+        selfieVideo.style.display = 'none';
+        selfieSourcePreview.style.display = 'block';
+
+        selfieStatusBadge.textContent = '🔍 Analysiere Gesicht & Freistellung (100 % lokal)...';
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        try {
+          sfAnalysis = await window.omnichat?.avatarSelfieAnalyze?.({ dataUrl });
+        } catch (_) {
+          sfAnalysis = { ok: true, backend: 'fallback', hasMask: false, maskDataUrl: '', face: null };
+        }
+        await renderSelfiePack();
+      }
+
+      function captureWebcamSnapshot() {
+        if (!selfieStream || !selfieVideo.videoWidth) return;
+        const w = selfieVideo.videoWidth;
+        const h = selfieVideo.videoHeight;
+        const cap = document.createElement('canvas');
+        cap.width = w;
+        cap.height = h;
+        const ctx = cap.getContext('2d');
+        // Mirror horizontally to match preview
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(selfieVideo, 0, 0, w, h);
+        stopSelfieCam();
+        processSourceCanvas(cap);
+      }
+
+      btnOpenSelfieMaker.addEventListener('click', () => {
+        if (!ENABLE_SELFIE_AVATAR_MAKER) return;
+        selfieModal.classList.add('open');
+      });
+      btnSelfieClose.addEventListener('click', closeSelfieModal);
+      btnSelfieCancel.addEventListener('click', closeSelfieModal);
+      btnSelfieCamToggle.addEventListener('click', startSelfieCam);
+      btnSelfieSnap.addEventListener('click', captureWebcamSnapshot);
+      btnSelfieTimer.addEventListener('click', () => {
+        if (!selfieStream || sfTimerIv) return;
+        let rem = 3;
+        selfieCountdown.textContent = String(rem);
+        selfieCountdown.style.display = 'flex';
+        sfTimerIv = setInterval(() => {
+          rem--;
+          if (rem <= 0) {
+            clearInterval(sfTimerIv);
+            sfTimerIv = null;
+            selfieCountdown.style.display = 'none';
+            captureWebcamSnapshot();
+          } else {
+            selfieCountdown.textContent = String(rem);
+          }
+        }, 900);
+      });
+
+      btnSelfiePickFile.addEventListener('click', () => selfieFileInput.click());
+      selfieFileInput.addEventListener('change', (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        stopSelfieCam();
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxSide = 960;
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const cap = document.createElement('canvas');
+            cap.width = Math.max(128, Math.round(img.width * scale));
+            cap.height = Math.max(128, Math.round(img.height * scale));
+            cap.getContext('2d').drawImage(img, 0, 0, cap.width, cap.height);
+            processSourceCanvas(cap);
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+        ev.target.value = '';
+      });
+
+      sfStyleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sfStyleId = btn.dataset.sfStyle || 'dark-comic';
+          sfStyleBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          if (sfSourceCanvas) renderSelfiePack();
+        });
+      });
+      chkSfRemoveBg.addEventListener('change', () => { if (sfSourceCanvas) renderSelfiePack(); });
+      chkSfOutline.addEventListener('change', () => { if (sfSourceCanvas) renderSelfiePack(); });
+
+      btnSelfieApply.addEventListener('click', async () => {
+        if (!sfLastPack || !sfLastPack.frames) return;
+        btnSelfieApply.disabled = true;
+        selfieStatusBadge.textContent = '💾 Speichere 4 Frames lokal & aktiviere Avatar...';
+        const res = await window.omnichat?.avatarSaveSelfiePack?.({
+          frames: sfLastPack.frames,
+          glowColor: sfLastPack.style ? sfLastPack.style.glowColor : state.glowColor
+        });
+        if (res && res.ok) {
+          state.preset = 'custom';
+          state.customPaths = { ...(res.customPaths || {}) };
+          if (res.glowColor) state.glowColor = res.glowColor;
+          renderUi();
+          closeSelfieModal();
+        } else {
+          btnSelfieApply.disabled = false;
+          selfieStatusBadge.textContent = '❌ Speichern fehlgeschlagen: ' + (res && res.error ? res.error : 'Unbekannt');
+        }
+      });
+
+      window.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && selfieModal.classList.contains('open')) {
+          closeSelfieModal();
+        }
+      });
+      window.addEventListener('beforeunload', stopSelfieCam);
     })();
   </script>
 </body>
