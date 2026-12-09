@@ -1486,7 +1486,7 @@ function buildAvatarObsPayload(av = {}) {
   }
   return {
     cfg: {
-      preset: (av.preset === 'custom' || av.preset === 'mcp' || av.preset === 'kda-akali') ? av.preset : 'ghostface',
+      preset: (av.preset === 'custom' || av.preset === 'mcp' || av.preset === 'kda-akali' || av.preset === 'sabrina' || av.preset === 'hopper') ? av.preset : 'ghostface',
       threshold: Number.isFinite(Number(av.threshold)) ? Math.max(0.01, Math.min(0.8, Number(av.threshold))) : 0.08,
       shoutThreshold: Number.isFinite(Number(av.shoutThreshold)) ? Math.max(0.1, Math.min(0.95, Number(av.shoutThreshold))) : 0.42,
       bounceStrength: Number.isFinite(Number(av.bounceStrength)) ? Math.max(0, Math.min(2.5, Number(av.bounceStrength))) : 1.0,
@@ -1535,7 +1535,7 @@ function openAvatarStudioWindow() {
   });
   avatarWindow.loadFile(path.join(__dirname, 'renderer', 'avatar_studio.html'));
   avatarWindow.webContents.session.setPermissionRequestHandler((_wc, permission, callback) => {
-    if (permission === 'media' || permission === 'microphone') return callback(true);
+    if (permission === 'media' || permission === 'microphone' || permission === 'camera') return callback(true);
     callback(false);
   });
   avatarWindow.webContents.on('did-finish-load', () => {
@@ -5126,7 +5126,7 @@ app.whenReady().then(async () => {
     if (!payload || typeof payload !== 'object') return { ok: false };
     const cfg = loadConfig();
     cfg.avatar = {
-      preset: (payload.preset === 'custom' || payload.preset === 'mcp' || payload.preset === 'kda-akali') ? payload.preset : 'ghostface',
+      preset: (payload.preset === 'custom' || payload.preset === 'mcp' || payload.preset === 'kda-akali' || payload.preset === 'sabrina' || payload.preset === 'hopper') ? payload.preset : 'ghostface',
       threshold: Number.isFinite(Number(payload.threshold)) ? Math.max(0.01, Math.min(0.8, Number(payload.threshold))) : 0.08,
       shoutThreshold: Number.isFinite(Number(payload.shoutThreshold)) ? Math.max(0.1, Math.min(0.95, Number(payload.shoutThreshold))) : 0.42,
       bounceStrength: Number.isFinite(Number(payload.bounceStrength)) ? Math.max(0, Math.min(2.5, Number(payload.bounceStrength))) : 1.0,
@@ -5156,6 +5156,109 @@ app.whenReady().then(async () => {
       });
       if (res.canceled || !res.filePaths || !res.filePaths[0]) return { ok: false, canceled: true };
       return { ok: true, filePath: res.filePaths[0] };
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
+  });
+
+  ipcMain.handle('avatar-request-camera', async () => {
+    try {
+      const { systemPreferences } = require('electron');
+      if (process.platform === 'darwin' && systemPreferences?.askForMediaAccess) {
+        const camera = await systemPreferences.askForMediaAccess('camera');
+        return { ok: true, camera: Boolean(camera) };
+      }
+      return { ok: true, camera: true };
+    } catch (e) {
+      return { ok: false, camera: false, error: e.message };
+    }
+  });
+
+  ipcMain.handle('avatar-selfie-analyze', async (_ev, payload = {}) => {
+    const dataUrl = String(payload?.dataUrl || '');
+    const match = dataUrl.match(/^data:image\/([a-z0-9+.-]+);base64,(.+)$/i);
+    if (!match) return { ok: false, error: 'invalid_image_data_url' };
+    const ext = match[1].toLowerCase().includes('png') ? 'png' : 'jpg';
+    const imgBuf = Buffer.from(match[2], 'base64');
+    const binPath = path.join(__dirname, '..', 'bin', 'selfie-vision');
+    if (process.platform !== 'darwin' || !fs.existsSync(binPath)) {
+      return { ok: true, backend: 'fallback', hasMask: false, maskDataUrl: '', face: null };
+    }
+    const os = require('os');
+    const { execFile } = require('child_process');
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const inPath = path.join(os.tmpdir(), `omnigrid-selfie-in-${stamp}.${ext}`);
+    const maskPath = path.join(os.tmpdir(), `omnigrid-selfie-mask-${stamp}.png`);
+    try {
+      fs.writeFileSync(inPath, imgBuf);
+      const stdout = await new Promise((resolve, reject) => {
+        execFile(binPath, [inPath, maskPath], { timeout: 12000, maxBuffer: 4 * 1024 * 1024 }, (err, out) => {
+          if (err) return reject(err);
+          resolve(String(out || ''));
+        });
+      });
+      const jsonLine = stdout.trim().split('\n').reverse().find((l) => l.trim().startsWith('{'));
+      const parsed = jsonLine ? JSON.parse(jsonLine) : null;
+      if (!parsed || !parsed.ok) {
+        return { ok: true, backend: 'fallback', hasMask: false, maskDataUrl: '', face: null };
+      }
+      let maskDataUrl = '';
+      let hasMask = Boolean(parsed.hasMask);
+      if (hasMask && fs.existsSync(maskPath)) {
+        const maskBuf = fs.readFileSync(maskPath);
+        maskDataUrl = `data:image/png;base64,${maskBuf.toString('base64')}`;
+      } else {
+        hasMask = false;
+      }
+      return {
+        ok: true,
+        backend: 'apple-vision',
+        hasMask,
+        maskDataUrl,
+        face: parsed.face || null
+      };
+    } catch (e) {
+      return { ok: true, backend: 'fallback', hasMask: false, maskDataUrl: '', face: null, notice: e.message };
+    } finally {
+      try { if (fs.existsSync(inPath)) fs.unlinkSync(inPath); } catch (_) {}
+      try { if (fs.existsSync(maskPath)) fs.unlinkSync(maskPath); } catch (_) {}
+    }
+  });
+
+  ipcMain.handle('avatar-save-selfie-pack', async (_ev, payload = {}) => {
+    try {
+      const frames = (payload && typeof payload.frames === 'object') ? payload.frames : null;
+      if (!frames) return { ok: false, error: 'missing_frames' };
+      const outDir = path.join(app.getPath('userData'), 'avatars', 'selfie');
+      fs.mkdirSync(outDir, { recursive: true });
+      const customPaths = {};
+      for (const slot of ['idle', 'talking', 'blink', 'shout']) {
+        const raw = String(frames[slot] || '');
+        const m = raw.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
+        if (!m) return { ok: false, error: `invalid_frame_${slot}` };
+        const filePath = path.join(outDir, `selfie-${slot}.png`);
+        fs.writeFileSync(filePath, Buffer.from(m[2], 'base64'));
+        customPaths[slot] = filePath;
+      }
+      const cfg = loadConfig();
+      const prev = (cfg.avatar && typeof cfg.avatar === 'object') ? cfg.avatar : {};
+      const nextGlow = (typeof payload.glowColor === 'string' && payload.glowColor.trim())
+        ? payload.glowColor.trim().slice(0, 24)
+        : (prev.glowColor || '#ef4444');
+      cfg.avatar = {
+        preset: 'custom',
+        threshold: Number.isFinite(Number(prev.threshold)) ? prev.threshold : 0.08,
+        shoutThreshold: Number.isFinite(Number(prev.shoutThreshold)) ? prev.shoutThreshold : 0.42,
+        bounceStrength: Number.isFinite(Number(prev.bounceStrength)) ? prev.bounceStrength : 1.0,
+        glowColor: nextGlow,
+        dimWhenSilent: Boolean(prev.dimWhenSilent),
+        mirror: Boolean(prev.mirror),
+        micDeviceId: typeof prev.micDeviceId === 'string' ? prev.micDeviceId : '',
+        customPaths
+      };
+      saveConfig(cfg);
+      syncAvatarToObs(cfg);
+      return { ok: true, customPaths, glowColor: nextGlow };
     } catch (e) {
       return { ok: false, error: e.message };
     }

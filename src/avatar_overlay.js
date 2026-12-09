@@ -254,6 +254,66 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
       </svg>
       <img class="av-kda-img" id="avKdaImg" alt="K/DA Firestarter Akali" />
     </div>
+
+    <!-- Chilling Adventures of Sabrina Cel-Shaded Dark-Witch Reactive Avatar -->
+    <div class="av-kda-wrap" id="avSabrinaWrap" style="display:none;">
+      <svg class="av-kda-fx" viewBox="0 0 420 440" xmlns="http://www.w3.org/2000/svg" id="sabFxSvg">
+        <defs>
+          <radialGradient id="sabAura" cx="50%" cy="52%" r="50%">
+            <stop offset="0%" stop-color="#dc2626" stop-opacity="0.72" id="sabAuraC1" />
+            <stop offset="52%" stop-color="#7f1d1d" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="210" cy="236" rx="188" ry="188" fill="url(#sabAura)" id="sabAuraEl" opacity="0.34" />
+        <circle id="sabMoonHalo" cx="210" cy="186" r="118" fill="none" stroke="#dc2626" stroke-width="2.5" opacity="0.28" />
+        <g id="sabRuneGroup" transform="translate(210, 210)" opacity="0.28">
+          <circle cx="0" cy="0" r="164" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="6 8" />
+          <circle cx="0" cy="0" r="142" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="22 10" />
+          <polygon points="0,-168 38,-38 168,0 38,38 0,168 -38,38 -168,0 -38,-38" fill="none" stroke="#fde68a" stroke-width="1.6" opacity="0.75" />
+          <polygon points="0,-148 28,-28 148,0 28,28 0,148 -28,28 -148,0 -28,-28" fill="none" stroke="#ef4444" stroke-width="1.5" transform="rotate(45)" opacity="0.7" />
+          <circle cx="0" cy="-164" r="6" fill="#fde047" stroke="#070309" stroke-width="2" />
+          <circle cx="164" cy="0" r="6" fill="#ef4444" stroke="#070309" stroke-width="2" />
+          <circle cx="0" cy="164" r="6" fill="#fde047" stroke="#070309" stroke-width="2" />
+          <circle cx="-164" cy="0" r="6" fill="#ef4444" stroke="#070309" stroke-width="2" />
+        </g>
+        <g id="sabSparks" opacity="0.42">
+          <polygon id="sabSp0" points="0,-14 7,0 0,14 -7,0" fill="#fde047" stroke="#070309" stroke-width="2" transform="translate(56, 128)" />
+          <polygon id="sabSp1" points="0,-16 8,0 0,16 -8,0" fill="#ef4444" stroke="#070309" stroke-width="2" transform="translate(364, 144)" />
+          <polygon id="sabSp2" points="0,-12 6,0 0,12 -6,0" fill="#fbbf24" stroke="#070309" stroke-width="2" transform="translate(72, 294)" />
+          <polygon id="sabSp3" points="0,-15 7.5,0 0,15 -7.5,0" fill="#f87171" stroke="#070309" stroke-width="2" transform="translate(348, 286)" />
+        </g>
+      </svg>
+      <img class="av-kda-img" id="avSabImg" alt="Sabrina Spellman Avatar" />
+    </div>
+
+    <!-- Stranger Things Chief Jim Hopper Retro-Comic Reactive Avatar -->
+    <div class="av-kda-wrap" id="avHopperWrap" style="display:none;">
+      <svg class="av-kda-fx" viewBox="0 0 420 440" xmlns="http://www.w3.org/2000/svg" id="hopFxSvg">
+        <defs>
+          <radialGradient id="hopAura" cx="50%" cy="52%" r="50%">
+            <stop offset="0%" stop-color="#e11d48" stop-opacity="0.72" id="hopAuraC1" />
+            <stop offset="52%" stop-color="#7f1d1d" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="210" cy="236" rx="188" ry="188" fill="url(#hopAura)" id="hopAuraEl" opacity="0.34" />
+        <polygon id="hopStrobeL" points="210,210 18,44 18,368" fill="#38bdf8" opacity="0.16" />
+        <polygon id="hopStrobeR" points="210,210 402,44 402,368" fill="#ef4444" opacity="0.16" />
+        <g id="hopRiftGroup" transform="translate(210, 224)" opacity="0.26">
+          <polyline points="-172,-96 -136,-54 -158,-8 -124,42 -164,104" fill="none" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="172,-96 138,-50 160,-4 126,44 166,104" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="-96,-176 -48,-152 0,-182 48,-152 96,-176" fill="none" stroke="#e11d48" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+        <g id="hopSparks" opacity="0.42">
+          <polygon id="hopSp0" points="0,-14 7,0 0,14 -7,0" fill="#bae6fd" stroke="#070309" stroke-width="2" transform="translate(56, 128)" />
+          <polygon id="hopSp1" points="0,-16 8,0 0,16 -8,0" fill="#ef4444" stroke="#070309" stroke-width="2" transform="translate(364, 144)" />
+          <polygon id="hopSp2" points="0,-12 6,0 0,12 -6,0" fill="#fbbf24" stroke="#070309" stroke-width="2" transform="translate(72, 294)" />
+          <polygon id="hopSp3" points="0,-15 7.5,0 0,15 -7.5,0" fill="#f87171" stroke="#070309" stroke-width="2" transform="translate(348, 286)" />
+        </g>
+      </svg>
+      <img class="av-kda-img" id="avHopImg" alt="Chief Jim Hopper Avatar" />
+    </div>
     <img class="av-custom-img" id="avCustomImg" alt="Reactive Avatar" />
   </div>
 
@@ -313,6 +373,49 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
         pre.src = src;
       });
       let lastKdaFrame = '';
+      const sabWrap = document.getElementById('avSabrinaWrap');
+      const sabImg = document.getElementById('avSabImg');
+      const sabAuraEl = document.getElementById('sabAuraEl');
+      const sabAuraC1 = document.getElementById('sabAuraC1');
+      const sabMoonHalo = document.getElementById('sabMoonHalo');
+      const sabRuneGroup = document.getElementById('sabRuneGroup');
+      const sabSparksGroup = document.getElementById('sabSparks');
+      const sabSparkEls = [0, 1, 2, 3].map((i) => document.getElementById('sabSp' + i));
+
+      const SAB_FRAMES = {
+        idle: '/api/theme-asset/sabrina-avatar-idle.png',
+        talking: '/api/theme-asset/sabrina-avatar-talking.png',
+        blink: '/api/theme-asset/sabrina-avatar-blink.png',
+        shout: '/api/theme-asset/sabrina-avatar-shout.png'
+      };
+      // Preload all 4 Sabrina expression frames for zero-flicker switching
+      Object.values(SAB_FRAMES).forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+      let lastSabFrame = '';
+      const hopWrap = document.getElementById('avHopperWrap');
+      const hopImg = document.getElementById('avHopImg');
+      const hopAuraEl = document.getElementById('hopAuraEl');
+      const hopAuraC1 = document.getElementById('hopAuraC1');
+      const hopStrobeL = document.getElementById('hopStrobeL');
+      const hopStrobeR = document.getElementById('hopStrobeR');
+      const hopRiftGroup = document.getElementById('hopRiftGroup');
+      const hopSparksGroup = document.getElementById('hopSparks');
+      const hopSparkEls = [0, 1, 2, 3].map((i) => document.getElementById('hopSp' + i));
+
+      const HOP_FRAMES = {
+        idle: '/api/theme-asset/hopper-avatar-idle.png',
+        talking: '/api/theme-asset/hopper-avatar-talking.png',
+        blink: '/api/theme-asset/hopper-avatar-blink.png',
+        shout: '/api/theme-asset/hopper-avatar-shout.png'
+      };
+      // Preload all 4 Hopper expression frames for zero-flicker switching
+      Object.values(HOP_FRAMES).forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+      let lastHopFrame = '';
 
       let cfg = {
         preset: 'ghostface',
@@ -347,16 +450,31 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
         if (gfAuraC1 && cfg.glowColor) gfAuraC1.setAttribute('stop-color', cfg.glowColor);
         if (mcpAuraC1 && cfg.glowColor) mcpAuraC1.setAttribute('stop-color', cfg.glowColor);
         if (kdaAuraC1 && cfg.glowColor) kdaAuraC1.setAttribute('stop-color', cfg.glowColor);
+        if (sabAuraC1 && cfg.glowColor) sabAuraC1.setAttribute('stop-color', cfg.glowColor);
+        if (hopAuraC1 && cfg.glowColor) hopAuraC1.setAttribute('stop-color', cfg.glowColor);
         const useCustom = cfg.preset === 'custom' && Boolean(cfg.customAssets.idle || cfg.customAssets.talking);
         const useMcp = !useCustom && cfg.preset === 'mcp';
         const useKda = !useCustom && cfg.preset === 'kda-akali';
-        gfWrap.style.display = (!useCustom && !useMcp && !useKda) ? 'flex' : 'none';
+        const useSabrina = !useCustom && cfg.preset === 'sabrina';
+        const useHopper = !useCustom && cfg.preset === 'hopper';
+        gfWrap.style.display = (!useCustom && !useMcp && !useKda && !useSabrina && !useHopper) ? 'flex' : 'none';
         mcpWrap.style.display = useMcp ? 'flex' : 'none';
         kdaWrap.style.display = useKda ? 'flex' : 'none';
+        sabWrap.style.display = useSabrina ? 'flex' : 'none';
+        hopWrap.style.display = useHopper ? 'flex' : 'none';
         customImg.style.display = useCustom ? 'block' : 'none';
         lastShownSrc = '';
         lastKdaFrame = '';
+        lastSabFrame = '';
+        lastHopFrame = '';
         lastGfFrame = '';
+        // Preload custom avatar frames (e.g. Selfie -> Avatar pack) for zero-flicker switching
+        Object.values(cfg.customAssets || {}).forEach((src) => {
+          if (typeof src === 'string' && src) {
+            const pre = new Image();
+            pre.src = src;
+          }
+        });
       }
 
       function onLevelFrame(payload) {
@@ -412,6 +530,8 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
         const useCustom = cfg.preset === 'custom' && Boolean(cfg.customAssets.idle || cfg.customAssets.talking);
         const useMcp = !useCustom && cfg.preset === 'mcp';
         const useKda = !useCustom && cfg.preset === 'kda-akali';
+        const useSabrina = !useCustom && cfg.preset === 'sabrina';
+        const useHopper = !useCustom && cfg.preset === 'hopper';
         if (useCustom) {
           let wanted = cfg.customAssets.idle || cfg.customAssets.talking;
           if (shouting && cfg.customAssets.shout) wanted = cfg.customAssets.shout;
@@ -459,6 +579,95 @@ const OBS_AVATAR_HTML = `<!DOCTYPE html>
             const sp = kdaSparkEls[s];
             if (!sp) continue;
             const [bx, by, dir] = sparkPos[s];
+            const dy = Math.sin(now * 0.005 + s * 1.6) * (talking ? 12 : 6) - smoothLevel * 18;
+            const dx = dir * smoothLevel * 14;
+            const sc = (shouting ? 1.35 : (talking ? 1.08 : 0.8)) + Math.sin(now * 0.012 + s) * 0.15;
+            sp.setAttribute('transform', 'translate(' + (bx + dx).toFixed(1) + ', ' + (by + dy).toFixed(1) + ') scale(' + sc.toFixed(2) + ')');
+          }
+        } else if (useSabrina) {
+          // Chilling Adventures of Sabrina Cel-Shaded Dark-Witch Avatar
+          let frameKey = 'idle';
+          if (shouting) frameKey = 'shout';
+          else if (talking) frameKey = 'talking';
+          else if (isBlinking) frameKey = 'blink';
+          const targetSrc = SAB_FRAMES[frameKey];
+          if (targetSrc && targetSrc !== lastSabFrame) {
+            lastSabFrame = targetSrc;
+            sabImg.src = targetSrc;
+          }
+          sabImg.style.transform = 'translate(' + shoutShakeX.toFixed(1) + 'px, ' + (bounceY + idleBreath).toFixed(1) + 'px) rotate(' + tilt.toFixed(2) + 'deg) scale(' + squashX.toFixed(3) + ', ' + stretchY.toFixed(3) + ')';
+          sabImg.style.filter = 'drop-shadow(4px 4px 0 #070309) drop-shadow(0 0 ' + glowPx + 'px ' + glowCol + ')';
+          sabWrap.style.opacity = String(dimOpacity);
+
+          if (sabAuraEl) sabAuraEl.setAttribute('opacity', (0.28 + smoothLevel * 0.72).toFixed(2));
+          if (sabMoonHalo) {
+            sabMoonHalo.setAttribute('r', (shouting ? 132 : (116 + smoothLevel * 18)).toFixed(1));
+            sabMoonHalo.setAttribute('opacity', (shouting ? 0.88 : (0.24 + smoothLevel * 0.48)).toFixed(2));
+          }
+          if (sabRuneGroup) {
+            const runeScale = shouting ? (1.12 + Math.sin(now * 0.045) * 0.04) : (talking ? (0.96 + smoothLevel * 0.16) : 0.86);
+            const runeRot = now * (shouting ? -0.028 : (talking ? -0.012 : -0.003));
+            sabRuneGroup.setAttribute('transform', 'translate(210, 210) rotate(' + (runeRot % 360).toFixed(1) + ') scale(' + runeScale.toFixed(3) + ')');
+            sabRuneGroup.setAttribute('opacity', (shouting ? 0.94 : (talking ? (0.4 + smoothLevel * 0.45) : 0.18)).toFixed(2));
+          }
+          if (sabSparksGroup) {
+            sabSparksGroup.setAttribute('opacity', (shouting ? 1 : (talking ? (0.55 + smoothLevel * 0.4) : 0.28)).toFixed(2));
+          }
+          const sabSparkPos = [
+            [56, 128, 1],
+            [364, 144, -1],
+            [72, 294, 1],
+            [348, 286, -1]
+          ];
+          for (let s = 0; s < sabSparkEls.length; s++) {
+            const sp = sabSparkEls[s];
+            if (!sp) continue;
+            const [bx, by, dir] = sabSparkPos[s];
+            const dy = Math.sin(now * 0.005 + s * 1.6) * (talking ? 12 : 6) - smoothLevel * 18;
+            const dx = dir * smoothLevel * 14;
+            const sc = (shouting ? 1.35 : (talking ? 1.08 : 0.8)) + Math.sin(now * 0.012 + s) * 0.15;
+            sp.setAttribute('transform', 'translate(' + (bx + dx).toFixed(1) + ', ' + (by + dy).toFixed(1) + ') scale(' + sc.toFixed(2) + ')');
+          }
+        } else if (useHopper) {
+          // Stranger Things Chief Jim Hopper 1980s Retro-Comic Avatar
+          let frameKey = 'idle';
+          if (shouting) frameKey = 'shout';
+          else if (talking) frameKey = 'talking';
+          else if (isBlinking) frameKey = 'blink';
+          const targetSrc = HOP_FRAMES[frameKey];
+          if (targetSrc && targetSrc !== lastHopFrame) {
+            lastHopFrame = targetSrc;
+            hopImg.src = targetSrc;
+          }
+          hopImg.style.transform = 'translate(' + shoutShakeX.toFixed(1) + 'px, ' + (bounceY + idleBreath).toFixed(1) + 'px) rotate(' + tilt.toFixed(2) + 'deg) scale(' + squashX.toFixed(3) + ', ' + stretchY.toFixed(3) + ')';
+          hopImg.style.filter = 'drop-shadow(4px 4px 0 #070309) drop-shadow(0 0 ' + glowPx + 'px ' + glowCol + ')';
+          hopWrap.style.opacity = String(dimOpacity);
+
+          if (hopAuraEl) hopAuraEl.setAttribute('opacity', (0.28 + smoothLevel * 0.72).toFixed(2));
+          // Alternating Hawkins Police cruiser blue/red patrol strobes
+          const strobeWave = Math.sin(now * (shouting ? 0.022 : (talking ? 0.014 : 0.003)));
+          const strobeBase = shouting ? 0.36 : (talking ? (0.14 + smoothLevel * 0.18) : 0.06);
+          if (hopStrobeL) hopStrobeL.setAttribute('opacity', Math.max(0.02, strobeBase + strobeWave * strobeBase).toFixed(2));
+          if (hopStrobeR) hopStrobeR.setAttribute('opacity', Math.max(0.02, strobeBase - strobeWave * strobeBase).toFixed(2));
+          if (hopRiftGroup) {
+            const riftScale = shouting ? (1.08 + Math.sin(now * 0.05) * 0.04) : (talking ? (0.96 + smoothLevel * 0.14) : 0.88);
+            const riftJitX = shouting ? Math.sin(now * 0.08) * 3 : 0;
+            hopRiftGroup.setAttribute('transform', 'translate(' + (210 + riftJitX).toFixed(1) + ', 224) scale(' + riftScale.toFixed(3) + ')');
+            hopRiftGroup.setAttribute('opacity', (shouting ? 0.92 : (talking ? (0.38 + smoothLevel * 0.45) : 0.16)).toFixed(2));
+          }
+          if (hopSparksGroup) {
+            hopSparksGroup.setAttribute('opacity', (shouting ? 1 : (talking ? (0.55 + smoothLevel * 0.4) : 0.28)).toFixed(2));
+          }
+          const hopSparkPos = [
+            [56, 128, 1],
+            [364, 144, -1],
+            [72, 294, 1],
+            [348, 286, -1]
+          ];
+          for (let s = 0; s < hopSparkEls.length; s++) {
+            const sp = hopSparkEls[s];
+            if (!sp) continue;
+            const [bx, by, dir] = hopSparkPos[s];
             const dy = Math.sin(now * 0.005 + s * 1.6) * (talking ? 12 : 6) - smoothLevel * 18;
             const dx = dir * smoothLevel * 14;
             const sc = (shouting ? 1.35 : (talking ? 1.08 : 0.8)) + Math.sin(now * 0.012 + s) * 0.15;

@@ -33,6 +33,33 @@ execSync(`cp -R "${path.join(rootDir, 'src')}" "${path.join(resourcesAppDir, 'sr
 if (fs.existsSync(path.join(rootDir, 'assets'))) {
   execSync(`cp -R "${path.join(rootDir, 'assets')}" "${path.join(resourcesAppDir, 'assets')}"`);
 }
+// Bundle native Apple Vision selfie segmentation + face landmark helper (100% local)
+function bundleSelfieVisionMac() {
+  const binDir = path.join(resourcesAppDir, 'bin');
+  const destBin = path.join(binDir, 'selfie-vision');
+  const swiftSrc = path.join(rootDir, 'src', 'native', 'selfie_vision.swift');
+  const prebuiltBin = path.join(rootDir, 'bin', 'selfie-vision');
+  fs.mkdirSync(binDir, { recursive: true });
+  try {
+    if (fs.existsSync(swiftSrc) && fs.existsSync('/usr/bin/swiftc')) {
+      fs.mkdirSync(path.join(rootDir, 'bin'), { recursive: true });
+      fs.mkdirSync('/tmp/clang-modcache', { recursive: true });
+      fs.mkdirSync('/tmp/swift-modcache', { recursive: true });
+      execSync(
+        `CLANG_MODULE_CACHE_PATH=/tmp/clang-modcache /usr/bin/swiftc -module-cache-path /tmp/swift-modcache -O "${swiftSrc}" -o "${prebuiltBin}" -framework Foundation -framework AppKit -framework Vision -framework CoreImage`
+      );
+    }
+  } catch (e) {
+    console.warn('Selfie-Vision compile notice:', e.message);
+  }
+  if (fs.existsSync(prebuiltBin)) {
+    fs.copyFileSync(prebuiltBin, destBin);
+    fs.chmodSync(destBin, 0o755);
+    console.log('🪄 Bundled native selfie-vision helper into app bundle.');
+  }
+}
+// Selfie-Vision bundling paused while Selfie -> Avatar feature is parked for refinement
+// bundleSelfieVisionMac();
 const icnsSrc = path.join(rootDir, 'assets', 'icon.icns');
 if (fs.existsSync(icnsSrc)) {
   fs.copyFileSync(icnsSrc, path.join(targetApp, 'Contents', 'Resources', 'OmniGridStudio.icns'));
@@ -139,6 +166,8 @@ try {
   execSync(`/usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'OmniGrid Studio nutzt dein Mikrofon lokal fuer Push-to-Talk Sprachbefehle (z. B. Ban, Timeout, Shoutout, Clip) ohne Cloud.'" "${plistPath}"`);
   execSync(`/usr/libexec/PlistBuddy -c "Delete :NSSpeechRecognitionUsageDescription" "${plistPath}" 2>/dev/null || true`);
   execSync(`/usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string 'OmniGrid Studio nutzt die lokale macOS-Spracherkennung fuer Stream-Deck Sprachbefehle (100 % lokal auf deinem Mac).'" "${plistPath}"`);
+  execSync(`/usr/libexec/PlistBuddy -c "Delete :NSCameraUsageDescription" "${plistPath}" 2>/dev/null || true`);
+  execSync(`/usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'OmniGrid Studio nutzt deine Webcam lokal fuer den Selfie-zu-Avatar Generator und den Teleprompter (100 % lokal ohne Cloud).'" "${plistPath}"`);
 } catch (err) {
   console.warn('Plist notice:', err.message);
 }
