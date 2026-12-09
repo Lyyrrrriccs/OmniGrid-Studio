@@ -8,7 +8,7 @@ Alle wichtigen Änderungen und neuen Features von **OmniGrid Studio** im Überbl
 
 ### ✨ Neue Features, Avatare & Overlays
 - **👻 Reaktiver Avatar Studio (`/avatar`, PNGTuber & 3D-Hologramm):**
-  - **5 High-Quality Presets:** **Ghostface** (Dark-Comic Cel-Shading mit 4 Mimik-Frames & reaktiven Klingen), **MCP aus Tron (1982)** (60fps 3D-Hologramm-Kegel mit Voice-Equalizer), **K/DA Firestarter Ignition Akali** (4 Cel-Shading Expressions & Funken), **Chilling Adventures of Sabrina** (4 Dark-Comic Frames, Blutmond-Halo & Okkult-Runen) sowie **Stranger Things Chief Jim Hopper** (80er Retro-Comic mit Hawkins-Police-Strobes & Upside-Down-Rissen).
+  - **6 High-Quality Presets:** **Ghostface** (Dark-Comic Cel-Shading mit 4 Mimik-Frames & reaktiven Klingen), **MCP aus Tron (1982)** (60fps 3D-Hologramm-Kegel mit Voice-Equalizer), **K/DA Firestarter Ignition Akali** (4 Cel-Shading Expressions & Funken), **Chilling Adventures of Sabrina** (4 Dark-Comic Frames, Blutmond-Halo & Okkult-Runen), **Stranger Things Chief Jim Hopper** (80er Retro-Comic mit Hawkins-Police-Strobes & Upside-Down-Rissen) sowie **Perry Rhodan** (Space-Opera Cel-Shading mit Terran-Uniform, silbergrauen Schläfen & rotierenden Orbit-Ringen).
   - **Eigene 4-Slot-Avatare (`Idle`, `Talking`, `Blink`, `Shout`):** Unterstützung für PNG/GIF/WebP/SVG mit Zero-Flicker-Preloading, Hüpf-Physik, Noise Gate, Shout-Schwelle, Aura-Farbe & Spiegeln.
   - **Persistente Hintergrund-Mikrofon-Engine:** Die Mikrofon-Analyse läuft im Hauptfenster weiter — das Avatar-Studio-Fenster kann geschlossen werden, während das OBS-Overlay weiterreagiert.
 - **📜 Teleprompter & 16:9 / 9:16 Produktvideo-Studio:**

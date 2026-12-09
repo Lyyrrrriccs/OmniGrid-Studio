@@ -469,12 +469,13 @@ Alle 11 Nicht-League-Sets in interaktiver Live-Vorschau unter **[lyyrrrriccs.git
 Mit dem **Reaktiven Avatar Studio** blendest du einen sprachgesteuerten Charakter in OBS ein, der in Echtzeit auf dein Mikrofon reagiert — wahlweise zusätzlich zur Webcam oder komplett ohne Kamera.
 
 1. **Studio öffnen:** Klicke in der Haupt-App (oder über das Menü) auf **`👻 Avatar`** (oder starte das Overlay direkt über **`http://127.0.0.1:4588/avatar`**).
-2. **5 hochwertige Presets sofort einsatzbereit:**
+2. **6 hochwertige Presets sofort einsatzbereit:**
    - **👻 Ghostface:** Dark-Comic / Cel-Shading mit 4 Expressions (*Ruhig, Sprechen, Blinzeln, Shout*) und reaktiven Crimson-Klingen-Effekten.
    - **🔴 MCP (Tron):** Animiertes 1982er 3D-Hologramm-Kegelsystem mit rotierenden Polygon-Facetten & 5 Voice-Equalizer-Balken.
    - **🔥 K/DA Akali:** Firestarter-Ignition Cel-Shading mit 4 animierten Mimik-Frames, Speedlines & Funken.
    - **🕯️ Sabrina:** Dark-Comic *Chilling Adventures of Sabrina* Portrait mit 4 Expressions, Blutmond-Halo & rotierendem Okkult-Runenring.
    - **🚔 Hopper:** 80er Retro-Comic *Stranger Things Chief Jim Hopper* mit Hawkins-Police-Strobes (blau/rot) & Upside-Down-Risslinien.
+   - **🚀 Perry Rhodan:** Retro-futuristischer Space-Opera Cel-Shading-Commander (silbergraue Schläfen, Terran-Uniform & Zellaktivator-Akzent) mit rotierenden Hyper-Orbit-Ringen & Sternenfunken.
 3. **Eigene Avatare (`🖼️ Eigene`):** Lade bis zu 4 eigene Bilder (PNG/GIF/WebP/SVG mit Transparenz) für **`Ruhig (Idle)`**, **`Sprechen (Talking)`**, **`Blinzeln (Optional)`** und **`Laut / Hype (Optional)`** hoch — alle Frames werden flackerfrei vorab geladen.
 4. **Mikrofon-Engine im Hintergrund:**
    - Wähle dein Mikrofon und klicke **`🎙️ Mikrofon starten`** (oder teste vorab ohne Mikro per **`⚡ Test`**).

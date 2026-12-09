@@ -346,6 +346,7 @@
           <button class="av-btn preset" id="btnPresetKda" style="flex:1;">🔥 K/DA Akali</button>
           <button class="av-btn preset" id="btnPresetSabrina" style="flex:1;">🕯️ Sabrina</button>
           <button class="av-btn preset" id="btnPresetHopper" style="flex:1;">🚔 Hopper</button>
+          <button class="av-btn preset" id="btnPresetPerry" style="flex:1;">🚀 Perry Rhodan</button>
           <button class="av-btn preset" id="btnPresetCustom" style="flex:1;">🖼️ Eigene</button>
         </div>
         <div id="customUploadSection" style="display:none;flex-direction:column;gap:8px;margin-top:4px;">
@@ -522,6 +523,7 @@
       const btnPresetKda = document.getElementById('btnPresetKda');
       const btnPresetSabrina = document.getElementById('btnPresetSabrina');
       const btnPresetHopper = document.getElementById('btnPresetHopper');
+      const btnPresetPerry = document.getElementById('btnPresetPerry');
       const btnPresetCustom = document.getElementById('btnPresetCustom');
       const customUploadSection = document.getElementById('customUploadSection');
       const selMic = document.getElementById('selMic');
@@ -548,11 +550,12 @@
       }
 
       function renderUi() {
-        btnPresetGhostface.classList.toggle('active', state.preset !== 'custom' && state.preset !== 'mcp' && state.preset !== 'kda-akali' && state.preset !== 'sabrina' && state.preset !== 'hopper');
+        btnPresetGhostface.classList.toggle('active', state.preset !== 'custom' && state.preset !== 'mcp' && state.preset !== 'kda-akali' && state.preset !== 'sabrina' && state.preset !== 'hopper' && state.preset !== 'perry-rhodan');
         btnPresetMcp.classList.toggle('active', state.preset === 'mcp');
         btnPresetKda.classList.toggle('active', state.preset === 'kda-akali');
         btnPresetSabrina.classList.toggle('active', state.preset === 'sabrina');
         btnPresetHopper.classList.toggle('active', state.preset === 'hopper');
+        btnPresetPerry.classList.toggle('active', state.preset === 'perry-rhodan');
         btnPresetCustom.classList.toggle('active', state.preset === 'custom');
         customUploadSection.style.display = state.preset === 'custom' ? 'flex' : 'none';
         const thPct = Math.round((Number(state.threshold) || 0.08) * 100);
@@ -646,6 +649,7 @@
       btnPresetKda.addEventListener('click', () => { state.preset = 'kda-akali'; state.glowColor = '#ff2e97'; renderUi(); scheduleSave(); });
       btnPresetSabrina.addEventListener('click', () => { state.preset = 'sabrina'; state.glowColor = '#dc2626'; renderUi(); scheduleSave(); });
       btnPresetHopper.addEventListener('click', () => { state.preset = 'hopper'; state.glowColor = '#e11d48'; renderUi(); scheduleSave(); });
+      btnPresetPerry.addEventListener('click', () => { state.preset = 'perry-rhodan'; state.glowColor = '#38bdf8'; renderUi(); scheduleSave(); });
       btnPresetCustom.addEventListener('click', () => { state.preset = 'custom'; renderUi(); scheduleSave(); });
 
       customUploadSection.addEventListener('click', async (e) => {

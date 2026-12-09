@@ -467,12 +467,13 @@ Preview all 11 non-League suites interactively at **[lyyrrrriccs.github.io/OmniG
 Use the **Reactive Avatar Studio** to add a voice-reactive PNGTuber or hologram character in OBS — alongside your webcam or completely cam-free.
 
 1. **Opening the Studio:** Click **`👻 Avatar`** in OmniGrid Studio (or load **`http://127.0.0.1:4588/avatar`** directly in OBS).
-2. **5 High-Quality Built-In Presets:**
+2. **6 High-Quality Built-In Presets:**
    - **👻 Ghostface:** Dark-comic cel-shaded preset with 4 expressions (*Idle, Talking, Blink, Shout*) and reactive crimson blade FX.
    - **🔴 MCP (Tron):** Animated 1982 3D conical hologram with rotating polygon facets & 5 voice equalizer bars.
    - **🔥 K/DA Akali:** Firestarter Ignition cel-shaded preset with 4 animated facial frames, speedlines & sparks.
    - **🕯️ Sabrina:** Dark-comic *Chilling Adventures of Sabrina* portrait with 4 expressions, blood-moon halo & rotating occult rune ring.
    - **🚔 Hopper:** 1980s retro-comic *Stranger Things Chief Jim Hopper* with alternating Hawkins Police blue/red strobes & Upside Down rifts.
+   - **🚀 Perry Rhodan:** Retro-futuristic space-opera cel-shaded Terran commander (silver temples, high-collared fleet uniform & Cell-Activator glow clasp) with rotating orbital rings & star sparks.
 3. **Custom Avatars (`🖼️ Eigene`):** Pick up to 4 transparent images (PNG/GIF/WebP/SVG) for **`Idle`**, **`Talking`**, **`Blink (Optional)`**, and **`Shout / Hype (Optional)`** — all custom frames are preloaded for zero-flicker switching.
 4. **Persistent Background Microphone Engine:**
    - Pick your mic and click **`🎙️ Start Microphone`** (or preview without a mic using **`⚡ Test`**).
