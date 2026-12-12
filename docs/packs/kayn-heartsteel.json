@@ -4,7 +4,7 @@
   "icon": "🎸",
   "version": "1.0.0",
   "author": "OmniGrid Studio",
-  "description": "Dynamic 3-Form HEARTSTEEL Rockstar HUD (#090B16 / #00F0FF / #FF1E56 / #FACC15) that morphs live in-game between Base Dual-Stage, Shadow Assassin (Electric Cyan) & Rhaast (Crimson Darkin) — complete with live music-coupled 18-band Equalizer bars & scythe-cut 60fps edge FX.",
+  "description": "Dynamic 3-Form HEARTSTEEL Rockstar HUD (#090B16 / #00F0FF / #FF1E56 / #FACC15) that morphs live in-game between Base Dual-Stage, Shadow Assassin (Electric Cyan) & Rhaast (Crimson Darkin) — complete with live music-coupled 18-band Equalizer bars, scythe-cut 60fps edge FX & 60fps Dual Scythe X-Slash transition.",
   "championMatch": ["kayn"],
   "skinArt": {
     "championId": "Kayn",
