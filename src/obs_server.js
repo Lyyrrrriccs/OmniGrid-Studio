@@ -3694,6 +3694,47 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
       kindredWolfImg.src = '/api/theme-asset/kindred-pandemonium-wolf.png';
       const sennaUltImg = new Image();
       sennaUltImg.src = '/api/theme-asset/senna-winterblessed-splash.jpg';
+      const sennaUltPoseImg = new Image();
+      sennaUltPoseImg.src = '/api/theme-asset/senna-winterblessed-ult-pose.png';
+      const seraphineUltPoseImg = new Image();
+      seraphineUltPoseImg.src = '/api/theme-asset/seraphine-kda-ult-pose.png';
+      const zoeUltPoseImg = new Image();
+      zoeUltPoseImg.src = '/api/theme-asset/zoe-arcanist-ult-pose.png';
+      const zoeWhFrames = ['dive', 'tunnel', 'emerge', 'wink'].map((k) => {
+        const img = new Image();
+        img.src = '/api/theme-asset/zoe-wh-' + k + '.png';
+        return img;
+      });
+      const kaynUltPoseImg = new Image();
+      kaynUltPoseImg.src = '/api/theme-asset/kayn-heartsteel-ult-pose.png';
+      const sennaUltFrames = [
+        '/api/theme-asset/senna-ult-aim.png',
+        '/api/theme-asset/senna-ult-charge.png',
+        '/api/theme-asset/senna-ult-fire.png',
+        '/api/theme-asset/senna-ult-after.png'
+      ].map((src) => { const im = new Image(); im.src = src; return im; });
+      const sennaAllyImgs = [
+        '/api/theme-asset/senna-ult-ally-1.png',
+        '/api/theme-asset/senna-ult-ally-2.png'
+      ].map((src) => { const im = new Image(); im.src = src; return im; });
+      const sennaEnemyImgs = [
+        '/api/theme-asset/senna-ult-enemy-1.png',
+        '/api/theme-asset/senna-ult-enemy-2.png'
+      ].map((src) => { const im = new Image(); im.src = src; return im; });
+      const sennaCinImgs = {};
+      for (const [k, f] of [
+        ['swing', 'senna-cin-swing.png'],
+        ['fire', 'senna-cin-fire.png'],
+        ['mate', 'senna-cin-mate.png'],
+        ['mateShield', 'senna-cin-mate-shield.png'],
+        ['enemy', 'senna-cin-enemy.png'],
+        ['enemyHit', 'senna-cin-enemy-hit.png'],
+        ['eyes', 'senna-cin-eyes.jpg']
+      ]) {
+        const im = new Image();
+        im.src = '/api/theme-asset/' + f;
+        sennaCinImgs[k] = im;
+      }
 
       function spawnAkaliSkate() {
         akaliStart = performance.now();
@@ -4572,43 +4613,322 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
         drawPolarisStar(cx, cy, r * (0.42 + chargeP * 0.28), rot * 0.5, '#fef08a', alpha);
       }
 
+      let wbMistBands = [];
+      let wbMate = { shieldedAt: 0, deflectAt: 0 };
+      let wbEnemy = { hitAt: 0, kx: 0, ky: 0, krot: 0 };
+      let wbImpactShards = [];
+      let wbShieldMotes = [];
+      let wbDeflectSparks = [];
       function spawnWinterblessedUlt() {
         wbUltStart = performance.now();
         const W = canvas.width;
         const H = canvas.height;
-        const cols = ['#2dd4bf', '#38bdf8', '#c084fc', '#fde68a', '#ffffff'];
-        wbChargeStreaks = Array.from({ length: 44 }, (_, i) => ({
-          angle: (i / 44) * Math.PI * 2 + (Math.random() - 0.5) * 0.22,
-          dist: 130 + Math.random() * 340,
-          len: 42 + Math.random() * 96,
-          col: cols[i % cols.length],
-          speed: 0.65 + Math.random() * 0.75
+        const mistCols = ['rgba(14, 48, 56, ', 'rgba(10, 34, 46, ', 'rgba(16, 62, 68, ', 'rgba(6, 22, 32, '];
+        wbMistBands = Array.from({ length: 12 }, (_, i) => ({
+          col: mistCols[i % mistCols.length],
+          yFrac: 0.14 + (i / 12) * 0.68,
+          amp: 26 + Math.random() * 44,
+          freq: 0.0022 + Math.random() * 0.0028,
+          spd: (i % 2 === 0 ? 1 : -1) * (0.0018 + Math.random() * 0.0024),
+          thick: H * (0.18 + Math.random() * 0.16),
+          alpha: 0.24 + Math.random() * 0.2
         }));
-        wbParticles = Array.from({ length: 110 }, (_, i) => {
-          const isStar = i % 3 === 0;
-          return {
-            isStar,
-            delay: 980 + Math.random() * 620,
-            x: Math.random() * W,
-            y: Math.random() * H,
-            vx: 14 + Math.random() * 30,
-            vy: (Math.random() - 0.5) * 10,
-            size: isStar ? 8 + Math.random() * 20 : 10 + Math.random() * 22,
-            rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 0.14,
-            col: cols[i % cols.length],
-            twinkle: Math.random() * Math.PI * 2
-          };
-        });
-        wbPrisms = Array.from({ length: 32 }, (_, i) => ({
-          t: i / 32,
-          side: i % 2 === 0 ? -1 : 1,
-          offset: 65 + Math.random() * (H * 0.32),
-          w: 22 + Math.random() * 44,
-          h: 48 + Math.random() * 88,
+        const cols = ['#fde68a', '#f59e0b', '#fef9c3', '#38bdf8', '#ffffff'];
+        wbChargeStreaks = Array.from({ length: 56 }, (_, i) => ({
+          angle: (i / 56) * Math.PI * 2 + (Math.random() - 0.5) * 0.2,
+          dist: 120 + Math.random() * 340,
+          len: 44 + Math.random() * 98,
           col: cols[i % 4],
-          delay: 1040 + (i / 32) * 320
+          speed: 0.72 + Math.random() * 0.82
         }));
+        wbParticles = Array.from({ length: 105 }, (_, i) => ({
+          isStar: i % 4 === 0,
+          delay: 120 + Math.random() * 680,
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: 8 + Math.random() * 24,
+          vy: (Math.random() - 0.5) * 9,
+          size: 4 + Math.random() * 11,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.14,
+          col: i % 5 === 0 ? '#2dd4bf' : (i % 2 === 0 ? '#fde68a' : '#f59e0b'),
+          twinkle: Math.random() * Math.PI * 2
+        }));
+        wbMate = { shieldedAt: 0, deflectAt: 0 };
+        wbEnemy = { hitAt: 0, kx: 0, ky: 0, krot: 0 };
+        wbImpactShards = [];
+        wbShieldMotes = [];
+        wbDeflectSparks = [];
+      }
+
+      function drawVolumetricMistBackdrop(W, H, elapsed, sceneAlpha, floorY, goldenFlood) {
+        if (sceneAlpha <= 0.005) return;
+        ctx.save();
+        ctx.globalAlpha = sceneAlpha;
+        const skyG = ctx.createLinearGradient(0, 0, 0, H);
+        skyG.addColorStop(0, '#030912');
+        skyG.addColorStop(0.45, '#09222e');
+        skyG.addColorStop(0.78, '#061520');
+        skyG.addColorStop(1, '#040a13');
+        ctx.fillStyle = skyG;
+        ctx.fillRect(-40, -40, W + 80, H + 80);
+
+        // Undulating layered Shadow Isles Black Mist clouds
+        for (const mb of wbMistBands) {
+          const yBase = H * mb.yFrac;
+          ctx.beginPath();
+          for (let x = -50; x <= W + 60; x += 72) {
+            const y = yBase + Math.sin(x * mb.freq + elapsed * mb.spd) * mb.amp;
+            if (x === -50) ctx.moveTo(x, y - mb.thick * 0.5); else ctx.lineTo(x, y - mb.thick * 0.5);
+          }
+          for (let x = W + 60; x >= -50; x -= 72) {
+            const y = yBase + Math.sin(x * mb.freq + elapsed * mb.spd) * mb.amp;
+            ctx.lineTo(x, y + mb.thick * 0.5);
+          }
+          ctx.closePath();
+          const mG = ctx.createLinearGradient(0, yBase - mb.thick * 0.55, 0, yBase + mb.thick * 0.55);
+          mG.addColorStop(0, mb.col + '0)');
+          mG.addColorStop(0.5, mb.col + mb.alpha.toFixed(3) + ')');
+          mG.addColorStop(1, mb.col + '0)');
+          ctx.fillStyle = mG;
+          ctx.fill();
+        }
+
+        // Dynamic warm golden-amber fog bounce illumination when firing
+        if (goldenFlood > 0.01) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          const gfG = ctx.createRadialGradient(W * 0.42, H * 0.54, 40, W * 0.48, H * 0.56, W * 0.78);
+          gfG.addColorStop(0, 'rgba(253, 224, 71, ' + (0.34 * goldenFlood).toFixed(3) + ')');
+          gfG.addColorStop(0.45, 'rgba(245, 158, 11, ' + (0.22 * goldenFlood).toFixed(3) + ')');
+          gfG.addColorStop(1, 'rgba(14, 34, 46, 0)');
+          ctx.fillStyle = gfG;
+          ctx.fillRect(-40, -40, W + 80, H + 80);
+          ctx.restore();
+        }
+
+        // Glossy wet dark cathedral floor below floorY
+        const flG = ctx.createLinearGradient(0, floorY, 0, H + 40);
+        flG.addColorStop(0, '#0b1e28');
+        flG.addColorStop(0.28, '#050e16');
+        flG.addColorStop(1, '#02050a');
+        ctx.fillStyle = flG;
+        ctx.fillRect(-40, floorY, W + 80, H - floorY + 60);
+
+        const rimG = ctx.createLinearGradient(0, floorY, W, floorY);
+        rimG.addColorStop(0, 'rgba(45, 212, 191, 0.14)');
+        rimG.addColorStop(0.45, 'rgba(253, 230, 138, ' + (0.22 + goldenFlood * 0.48).toFixed(3) + ')');
+        rimG.addColorStop(1, 'rgba(45, 212, 191, 0.18)');
+        ctx.strokeStyle = rimG;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-40, floorY);
+        ctx.lineTo(W + 40, floorY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawFeatheredRelicBeam(x1, y1, x2, y2, elapsed, beamEnv, plumeSpread, floorY, scale) {
+        if (beamEnv <= 0.01 || x2 <= x1 + 8) return;
+        const len = x2 - x1;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x1 - 24, -40, len + 54, floorY + 260);
+        ctx.clip();
+
+        // 28 Layered Procedural Feathery Golden Flame-Silk Wing Plumes (screen blend)
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let p = 0; p < 28; p++) {
+          const frac = p / 27;
+          const side = p % 2 === 0 ? -1 : 1;
+          const baseX = x1 + len * (0.04 + frac * 0.84);
+          const span = (170 + (1 - frac * 0.35) * 230) * scale;
+          const arch = side * (62 + Math.sin(frac * Math.PI * 1.4 + elapsed * 0.014) * 58 + (p % 3) * 38) * plumeSpread * scale;
+          const wave = Math.sin(elapsed * 0.022 + p * 0.9) * 18 * scale;
+          const alpha = (0.34 - frac * 0.12) * beamEnv;
+          if (alpha <= 0.01) continue;
+          const pG = ctx.createLinearGradient(baseX, y1, baseX + span, y1 + arch);
+          pG.addColorStop(0, 'rgba(255, 255, 255, ' + (alpha * 0.9).toFixed(3) + ')');
+          pG.addColorStop(0.35, 'rgba(253, 224, 71, ' + alpha.toFixed(3) + ')');
+          pG.addColorStop(0.75, 'rgba(245, 158, 11, ' + (alpha * 0.65).toFixed(3) + ')');
+          pG.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.strokeStyle = pG;
+          ctx.lineWidth = (18 + (1 - frac) * 28) * scale;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(baseX, y1 + side * 6 * scale);
+          ctx.bezierCurveTo(
+            baseX + span * 0.32, y1 + arch * 0.82 + wave,
+            baseX + span * 0.72, y1 + arch * 1.05 - wave * 0.5,
+            baseX + span, y1 + arch * 0.62
+          );
+          ctx.stroke();
+        }
+
+        // Wide Warm Golden-White Beam Aura
+        const auraH = (125 + Math.sin(elapsed * 0.036) * 14) * scale * plumeSpread;
+        const aG = ctx.createLinearGradient(0, y1 - auraH, 0, y1 + auraH);
+        aG.addColorStop(0, 'rgba(245, 158, 11, 0)');
+        aG.addColorStop(0.26, 'rgba(245, 158, 11, ' + (0.42 * beamEnv).toFixed(3) + ')');
+        aG.addColorStop(0.5, 'rgba(254, 249, 195, ' + (0.88 * beamEnv).toFixed(3) + ')');
+        aG.addColorStop(0.74, 'rgba(245, 158, 11, ' + (0.42 * beamEnv).toFixed(3) + ')');
+        aG.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = aG;
+        ctx.fillRect(x1 - 12, y1 - auraH, len + 30, auraH * 2);
+        ctx.restore();
+
+        // Blinding White-Gold Central Piercing Relic Spear Core
+        const coreH = (26 + Math.sin(elapsed * 0.05) * 5) * scale * Math.max(0.28, plumeSpread);
+        const cG = ctx.createLinearGradient(0, y1 - coreH, 0, y1 + coreH);
+        cG.addColorStop(0, 'rgba(253, 224, 71, 0)');
+        cG.addColorStop(0.28, 'rgba(253, 224, 71, ' + (0.95 * beamEnv).toFixed(3) + ')');
+        cG.addColorStop(0.5, 'rgba(255, 255, 255, ' + beamEnv.toFixed(3) + ')');
+        cG.addColorStop(0.72, 'rgba(253, 224, 71, ' + (0.95 * beamEnv).toFixed(3) + ')');
+        cG.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = cG;
+        ctx.fillRect(x1 - 8, y1 - coreH, len + 24, coreH * 2);
+
+        // Crackling Golden Energy Micro-Arcs
+        ctx.save();
+        ctx.globalAlpha = 0.84 * beamEnv;
+        for (const side of [-1, 1]) {
+          ctx.strokeStyle = side < 0 ? '#fef9c3' : '#f59e0b';
+          ctx.shadowColor = '#fde047';
+          ctx.shadowBlur = 14;
+          ctx.lineWidth = 2.6 * scale;
+          ctx.beginPath();
+          for (let x = x1; x <= x2; x += 42) {
+            const jit = (Math.sin(x * 0.08 + elapsed * 0.09) + Math.cos(x * 0.03 - elapsed * 0.07)) * 18 * scale * plumeSpread;
+            const py = y1 + side * 26 * scale + jit;
+            if (x === x1) ctx.moveTo(x, py); else ctx.lineTo(x, py);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Wet Floor Golden Reflection directly below the beam
+        const refH = 74 * scale;
+        const refG = ctx.createLinearGradient(0, floorY, 0, floorY + refH);
+        refG.addColorStop(0, 'rgba(253, 224, 71, ' + (0.34 * beamEnv).toFixed(3) + ')');
+        refG.addColorStop(0.5, 'rgba(245, 158, 11, ' + (0.14 * beamEnv).toFixed(3) + ')');
+        refG.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = refG;
+        ctx.fillRect(x1, floorY, len, refH);
+        ctx.restore();
+      }
+
+      function drawFibrousGoldenAegis(cx, cy, rx, ry, elapsed, shAlpha, deflectPulse) {
+        if (shAlpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = shAlpha;
+        ctx.translate(cx, cy);
+
+        // Soft Warm Translucent Golden-White Energy Shell
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const sG = ctx.createRadialGradient(0, 0, ry * 0.16, 0, 0, ry * 1.08);
+        sG.addColorStop(0, 'rgba(255, 255, 255, 0.06)');
+        sG.addColorStop(0.56, 'rgba(253, 224, 71, 0.22)');
+        sG.addColorStop(0.84, 'rgba(245, 158, 11, 0.62)');
+        sG.addColorStop(0.95, 'rgba(254, 249, 195, 0.85)');
+        sG.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = sG;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 1.06, ry * 1.06, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 26 Layered Counter-Rotating Fibrous Golden Flame-Silk Strands
+        for (let i = 0; i < 26; i++) {
+          const dir = i % 2 === 0 ? 1 : -1;
+          const rotSpeed = 0.0022 + (i % 4) * 0.0007;
+          const baseA = (i / 26) * Math.PI * 2 + elapsed * rotSpeed * dir;
+          const span = 1.15 + (i % 5) * 0.28;
+          const rMul = 0.84 + (i % 6) * 0.038 + Math.sin(elapsed * 0.012 + i) * 0.03;
+          ctx.strokeStyle = i % 3 === 0 ? 'rgba(255, 255, 255, 0.72)' : (i % 2 === 0 ? 'rgba(253, 224, 71, 0.64)' : 'rgba(245, 158, 11, 0.52)');
+          ctx.lineWidth = (1.6 + (i % 3) * 1.4);
+          ctx.beginPath();
+          for (let s = 0; s <= 18; s++) {
+            const a = baseA + (s / 18) * span;
+            const noise = Math.sin(a * 5 + elapsed * 0.01 + i) * 5;
+            const px = Math.cos(a) * (rx * rMul + noise);
+            const py = Math.sin(a) * (ry * rMul + noise);
+            if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // Deflection Splash Impact Hotspot on right perimeter (+rx, 0) when enemy chain hits
+        if (deflectPulse > 0.02) {
+          const dG = ctx.createRadialGradient(rx * 0.94, 0, 6, rx * 0.94, 0, rx * 0.78);
+          dG.addColorStop(0, 'rgba(255, 255, 255, ' + (0.96 * deflectPulse).toFixed(3) + ')');
+          dG.addColorStop(0.35, 'rgba(253, 224, 71, ' + (0.72 * deflectPulse).toFixed(3) + ')');
+          dG.addColorStop(0.75, 'rgba(45, 212, 191, ' + (0.35 * deflectPulse).toFixed(3) + ')');
+          dG.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = dG;
+          ctx.beginPath();
+          ctx.arc(rx * 0.94, 0, rx * 0.78, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawSpectralChainAttack(fromX, fromY, hitX, hitY, elapsed, env, deflectP, scale) {
+        if (env <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = env;
+        const whipCtrlX = (fromX + hitX) * 0.5;
+        const whipCtrlY = Math.max(fromY, hitY) + (68 - deflectP * 42) * scale + Math.sin(elapsed * 0.025) * 14 * scale;
+
+        // Ghostly Emerald-Teal Dark Mist Chain Trail
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.strokeStyle = '#2dd4bf';
+        ctx.shadowColor = '#10b981';
+        ctx.shadowBlur = 24;
+        ctx.lineWidth = (12 + (1 - deflectP) * 6) * scale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(fromX, fromY);
+        ctx.quadraticCurveTo(whipCtrlX, whipCtrlY, hitX, hitY);
+        ctx.stroke();
+
+        // Dark Iron Chain Links along the Bezier whip
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 6 * scale;
+        ctx.setLineDash([14 * scale, 10 * scale]);
+        ctx.beginPath();
+        ctx.moveTo(fromX, fromY);
+        ctx.quadraticCurveTo(whipCtrlX, whipCtrlY, hitX, hitY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Violent Spectral Emerald Splash Deflecting Upward from Shield Edge
+        if (deflectP > 0.02) {
+          for (let j = 0; j < 7; j++) {
+            const ang = -Math.PI * 0.18 - j * 0.24 + Math.sin(elapsed * 0.03 + j) * 0.1;
+            const slen = (90 + deflectP * 190 + (j % 3) * 45) * scale;
+            const sG = ctx.createLinearGradient(hitX, hitY, hitX + Math.cos(ang) * slen, hitY + Math.sin(ang) * slen);
+            sG.addColorStop(0, 'rgba(255, 255, 255, ' + (0.9 * deflectP).toFixed(3) + ')');
+            sG.addColorStop(0.4, 'rgba(45, 212, 191, ' + (0.78 * deflectP).toFixed(3) + ')');
+            sG.addColorStop(1, 'rgba(16, 185, 129, 0)');
+            ctx.strokeStyle = sG;
+            ctx.lineWidth = (7 - j * 0.6) * scale;
+            ctx.beginPath();
+            ctx.moveTo(hitX, hitY);
+            ctx.quadraticCurveTo(
+              hitX + Math.cos(ang - 0.15) * slen * 0.55,
+              hitY + Math.sin(ang - 0.15) * slen * 0.55,
+              hitX + Math.cos(ang) * slen,
+              hitY + Math.sin(ang) * slen
+            );
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+        ctx.restore();
       }
 
       function drawAnimatedWinterblessedSenna(sx, sy, scale, elapsed, aimAngle, chargeP, firePulse, alpha) {
@@ -4878,302 +5198,390 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
         const elapsed = performance.now() - wbUltStart;
         const W = canvas.width;
         const H = canvas.height;
+        const scale = Math.min(W / 1920, H / 1080);
+        const floorY = H * 0.80;
         ctx.clearRect(0, 0, W, H);
 
-        // FULL ANIMATED WINTERBLESSED SENNA CATHEDRAL SCENE (2650ms total, seamless OBS cut 1180..1500ms):
-        // 0..380ms     : Snowy Aurora Cathedral Scene sweeps in + Senna steps into firing stance
-        // 380..960ms   : Senna raises & levels her Relic Cannon + Polaris Rose-Window Seal charges at barrel jaws
-        // 960..1760ms  : FIRE! Full-body articulated recoil + Screen Shake + 1920px Dawning Shadow Aurora Laser Blast!
-        // 1760..2620ms : Cannon lowers + Aurora & Snowflakes dissolve smoothly to transparent
-        const introP = Math.max(0, Math.min(1, elapsed / 320));
-        const aimP = Math.max(0, Math.min(1, (elapsed - 160) / 560));
-        const chargeP = Math.max(0, Math.min(1, (elapsed - 280) / 680));
-        const fireP = Math.max(0, Math.min(1, (elapsed - 960) / 340));
-        const outroP = elapsed > 1760 ? Math.max(0, Math.min(1, (elapsed - 1760) / 820)) : 0;
-        const sceneAlpha = elapsed < 260 ? introP : (1 - outroP);
+        // AAA 3400ms "SENNA: SHADOW'S EMBRACE" MULTI-SHOT TRANSITION (OBS cut-point 1460..1780ms, peak 1620ms):
+        // Act I   (0..940ms)    : Volumetric mist + Senna enters swinging Relic Cannon + Anamorphic Eyes Cut-In (480..860ms) + Muzzle Ignition
+        // Act II  (940..1620ms) : Wide side-shot: Feathered Golden Relic Beam hits Hero Mate's chest & pierces straight toward Enemy behind
+        // Act III (1520..2580ms): OBS Cut Flash + Camera Push-In: Mate wrapped in Fibrous Golden Aegis deflecting Enemy Shadow Chain + Enemy behind obliterated!
+        // Act IV  (2580..3400ms): Golden ember aftermath + smooth dissolve to 100% transparent
+        const introP = Math.max(0, Math.min(1, elapsed / 220));
+        const outroP = elapsed > 2580 ? Math.max(0, Math.min(1, (elapsed - 2580) / 820)) : 0;
+        const sceneAlpha = elapsed < 220 ? introP : (1 - outroP);
 
-        // Articulated Recoil + Camera Shake on FIRE (960ms)
-        let recoilX = 0;
-        let barrelKick = 0;
-        let firePulse = 0;
+        const camPush = elapsed >= 1520 ? Math.min(1, (elapsed - 1520) / 720) : 0;
+        const zoom = 1 + camPush * 0.14;
+        const chargeP = Math.max(0, Math.min(1, (elapsed - 200) / 680));
+        const fireP = elapsed >= 940 ? Math.min(1, (elapsed - 940) / 560) : 0;
+        const beamEnv = elapsed >= 940 ? (elapsed < 2240 ? 1 : Math.max(0, 1 - (elapsed - 2240) / 780)) : 0;
+        const goldenFlood = elapsed >= 840 ? Math.max(0, 1 - (elapsed - 840) / 1850) * sceneAlpha : 0;
+
         let shakeX = 0;
         let shakeY = 0;
-        if (elapsed >= 960) {
-          const fAge = Math.min(1, (elapsed - 960) / 760);
+        let recoilX = 0;
+        if (elapsed >= 860) {
+          const fAge = Math.min(1, (elapsed - 860) / 960);
           const decay = Math.pow(1 - fAge, 2.0);
-          firePulse = decay;
-          recoilX = -56 * Math.sin(Math.min(1, fAge * 4.2) * Math.PI * 0.5) * decay;
-          barrelKick = -0.11 * Math.sin(Math.min(1, fAge * 4.8) * Math.PI * 0.5) * decay;
-          shakeX = Math.sin(elapsed * 0.18) * 14 * decay;
-          shakeY = Math.cos(elapsed * 0.24) * 10 * decay;
-        } else if (elapsed > 620) {
-          const vib = (elapsed - 620) / 340;
-          shakeX = Math.sin(elapsed * 0.28) * 3 * vib;
-          shakeY = Math.cos(elapsed * 0.34) * 2.2 * vib;
+          recoilX = -46 * Math.sin(Math.min(1, fAge * 4.2) * Math.PI * 0.5) * decay * scale;
+          shakeX = Math.sin(elapsed * 0.23) * 15 * decay * scale;
+          shakeY = Math.cos(elapsed * 0.29) * 11 * decay * scale;
         }
 
-        // Character position & articulated cannon angle (levels smoothly from +0.34 rad -> 0 rad horizontal!)
-        const stepSlide = 1 - Math.pow(1 - Math.min(1, elapsed / 380), 3);
-        const sennaX = -160 + stepSlide * (W * 0.24 + 160) + recoilX - outroP * 140;
-        const sennaY = H * 0.62;
-        const sennaScale = Math.min(W / 1920, H / 1080) * 1.18;
-        const aimAngle = (1 - (1 - Math.pow(1 - aimP, 3))) * 0.34 + barrelKick + outroP * 0.18;
-        // Exact muzzle coordinates in screen space (aligned with cannon jaws at local +226, -92)
-        const muzzleX = sennaX + (14 + Math.cos(aimAngle) * 238) * sennaScale;
-        const muzzleY = sennaY + (-92 + Math.sin(aimAngle) * 238) * sennaScale;
+        // Helper for wet dark floor reflection of grounded sprites
+        const drawFloorUnit = (img, cx, cy, dh, rot, alpha, shadowCol, shadowBlur, flipX) => {
+          if (!img || !img.complete || img.naturalWidth <= 0 || alpha <= 0.01) return;
+          const dw = dh * (img.naturalWidth / img.naturalHeight);
+          // Inverted subtle wet-floor reflection below floorY
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(-80, floorY, W + 160, H - floorY + 80);
+          ctx.clip();
+          ctx.globalAlpha = alpha * 0.22;
+          ctx.translate(cx, floorY * 2 - cy + dh * 0.06);
+          ctx.scale(flipX ? -1 : 1, -0.82);
+          ctx.rotate(-rot * 0.5);
+          ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+          ctx.restore();
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(cx, cy);
+          if (flipX) ctx.scale(-1, 1);
+          ctx.rotate(rot);
+          ctx.shadowColor = shadowCol;
+          ctx.shadowBlur = shadowBlur;
+          ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+          ctx.restore();
+        };
 
         ctx.save();
         ctx.translate(shakeX, shakeY);
+        if (zoom > 1.001) {
+          const focX = W * 0.62;
+          const focY = H * 0.52;
+          ctx.translate(focX, focY);
+          ctx.scale(zoom, zoom);
+          ctx.translate(-focX, -focY);
+        }
 
-        // 1. ANIMATED SNOWY GOTHIC CATHEDRAL & AURORA SKY ENVIRONMENT
-        if (sceneAlpha > 0.005) {
-          ctx.save();
-          ctx.globalAlpha = sceneAlpha;
-          // Deep twilight winter sky
-          const skyG = ctx.createLinearGradient(0, 0, 0, H);
-          skyG.addColorStop(0, '#030816');
-          skyG.addColorStop(0.45, '#0b1936');
-          skyG.addColorStop(0.82, '#1a1138');
-          skyG.addColorStop(1, '#061124');
-          ctx.fillStyle = skyG;
-          ctx.fillRect(-30, -30, W + 60, H + 60);
+        // 1. Volumetric Black Mist Sky + Wet Reflective Floor
+        drawVolumetricMistBackdrop(W, H, elapsed, sceneAlpha, floorY, goldenFlood);
 
-          // Dancing Northern Lights Aurora Curtains in the cathedral sky
-          const skyAurora = [
-            { col: 'rgba(45, 212, 191, ', yBase: H * 0.22, amp: 48, freq: 0.0038, spd: 0.0045, h: H * 0.38 },
-            { col: 'rgba(56, 189, 248, ', yBase: H * 0.32, amp: 38, freq: 0.0048, spd: -0.0052, h: H * 0.34 },
-            { col: 'rgba(192, 132, 252, ', yBase: H * 0.18, amp: 44, freq: 0.0034, spd: 0.0036, h: H * 0.32 }
-          ];
-          ctx.save();
-          ctx.globalCompositeOperation = 'screen';
-          for (const a of skyAurora) {
-            const aAlpha = 0.34 + chargeP * 0.22;
-            ctx.beginPath();
-            for (let x = -40; x <= W + 60; x += 60) {
-              const y = a.yBase + Math.sin(x * a.freq + elapsed * a.spd) * a.amp;
-              if (x === -40) ctx.moveTo(x, y - a.h * 0.5); else ctx.lineTo(x, y - a.h * 0.5);
+        // Stage Positions
+        const stepIn = 1 - Math.pow(1 - Math.min(1, elapsed / 380), 3);
+        const sennaX = (elapsed < 940 ? W * 0.34 : (W * 0.14 - camPush * W * 0.11)) + (1 - stepIn) * (-160 * scale) + recoilX;
+        const sennaY = floorY - 265 * scale;
+        const sennaSize = (elapsed < 940 ? 640 : 580) * scale;
+        const muzzleX = sennaX + sennaSize * 0.42;
+        const muzzleY = sennaY - sennaSize * 0.09;
+
+        const mateX = W * (0.54 - camPush * 0.06);
+        const mateY = floorY - 245 * scale;
+        const mateSize = 530 * scale;
+
+        const baseEnemyX = W * (0.84 - camPush * 0.04);
+        const baseEnemyY = floorY - 258 * scale;
+        const enemySize = 560 * scale;
+
+        const beamFront = elapsed >= 940 ? (muzzleX + Math.pow(fireP, 0.7) * (W * 0.96 - muzzleX)) : -999;
+
+        // Track Single Mate Shield + Single Enemy Impact
+        if (elapsed >= 940 && !wbMate.shieldedAt && beamFront >= mateX - 24 * scale) {
+          wbMate.shieldedAt = elapsed;
+          for (let m = 0; m < 44; m++) {
+            wbShieldMotes.push({
+              x: mateX + (Math.random() - 0.5) * 180 * scale,
+              y: mateY + (Math.random() - 0.3) * 260 * scale,
+              vx: (Math.random() - 0.5) * 3.2,
+              vy: -(3.0 + Math.random() * 6.5),
+              size: 4 + Math.random() * 10,
+              rot: Math.random() * Math.PI * 2,
+              col: m % 3 === 0 ? '#ffffff' : (m % 2 === 0 ? '#fde68a' : '#f59e0b'),
+              life: 1
+            });
+          }
+        }
+        if (elapsed >= 1640 && !wbMate.deflectAt) {
+          wbMate.deflectAt = elapsed;
+          const hitEdgeX = mateX + 148 * scale;
+          const hitEdgeY = mateY - 12 * scale;
+          for (let d = 0; d < 46; d++) {
+            const ang = -Math.PI * 0.65 + (Math.random() - 0.5) * 1.4;
+            const spd = 8 + Math.random() * 20;
+            wbDeflectSparks.push({
+              x: hitEdgeX,
+              y: hitEdgeY,
+              vx: Math.cos(ang) * spd + 4,
+              vy: Math.sin(ang) * spd,
+              size: 4 + Math.random() * 10,
+              rot: Math.random() * Math.PI * 2,
+              col: d % 2 === 0 ? '#2dd4bf' : '#fde68a',
+              life: 1
+            });
+          }
+        }
+        if (elapsed >= 940 && !wbEnemy.hitAt && beamFront >= baseEnemyX - 36 * scale) {
+          wbEnemy.hitAt = elapsed;
+          for (let k = 0; k < 78; k++) {
+            const ang = (Math.random() - 0.5) * Math.PI * 1.15;
+            const spd = 13 + Math.random() * 30;
+            wbImpactShards.push({
+              x: baseEnemyX,
+              y: baseEnemyY - 16 * scale,
+              vx: Math.cos(ang) * spd + 10,
+              vy: Math.sin(ang) * spd,
+              size: 6 + Math.random() * 18,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.25,
+              col: k % 3 === 0 ? '#fef9c3' : (k % 3 === 1 ? '#f59e0b' : '#2dd4bf'),
+              life: 1
+            });
+          }
+        }
+
+        // 2. Render Wide Scene Characters (Act II..IV: 900..3400ms, plus Act I Senna entry 0..940ms)
+        const wideMix = elapsed >= 880 ? Math.min(1, (elapsed - 880) / 140) : 0;
+
+        // 2A. SHADOW ENEMY BEHIND THE MATE (Act II..IV)
+        let curEnemyX = baseEnemyX;
+        let curEnemyY = baseEnemyY;
+        if (wideMix > 0.01) {
+          let flashHit = 0;
+          if (wbEnemy.hitAt) {
+            const hAge = elapsed - wbEnemy.hitAt;
+            const kProg = 1 - Math.pow(1 - Math.min(1, hAge / 620), 3);
+            wbEnemy.kx = kProg * 240 * scale;
+            wbEnemy.ky = Math.sin(Math.min(1, hAge / 580) * Math.PI) * -48 * scale;
+            wbEnemy.krot = kProg * 0.34;
+            curEnemyX += wbEnemy.kx;
+            curEnemyY += wbEnemy.ky;
+            flashHit = Math.max(0, 1 - hAge / 420);
+          }
+          const enImg = wbEnemy.hitAt ? (sennaCinImgs.enemyHit || sennaCinImgs.enemy) : sennaCinImgs.enemy;
+          const enAlpha = sceneAlpha * wideMix * (wbEnemy.hitAt ? Math.max(0.18, 1 - (elapsed - wbEnemy.hitAt) / 1380) : 1);
+
+          // Chromatic afterimage + knockback shockwave rings on Enemy hit
+          if (wbEnemy.hitAt && flashHit > 0.04) {
+            drawFloorUnit(enImg, curEnemyX - 48 * scale, curEnemyY + 8 * scale, enemySize, wbEnemy.krot * 0.5, enAlpha * 0.38 * flashHit, '#2dd4bf', 28, false);
+            const rAge = (elapsed - wbEnemy.hitAt) / 560;
+            if (rAge < 1) {
+              ctx.save();
+              ctx.globalAlpha = (1 - rAge) * 0.9 * sceneAlpha;
+              ctx.strokeStyle = '#fde047';
+              ctx.shadowColor = '#f59e0b';
+              ctx.shadowBlur = 24;
+              ctx.lineWidth = (9 - rAge * 7) * scale;
+              ctx.beginPath();
+              ctx.ellipse(baseEnemyX, baseEnemyY - 12 * scale, (36 + rAge * 130) * scale, (80 + rAge * 260) * scale, 0.12, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
             }
-            for (let x = W + 60; x >= -40; x -= 60) {
-              const y = a.yBase + Math.sin(x * a.freq + elapsed * a.spd) * a.amp;
-              ctx.lineTo(x, y + a.h * 0.5);
-            }
-            ctx.closePath();
-            const gA = ctx.createLinearGradient(0, a.yBase - a.h * 0.6, 0, a.yBase + a.h * 0.6);
-            gA.addColorStop(0, a.col + '0)'); gA.addColorStop(0.5, a.col + aAlpha.toFixed(3) + ')'); gA.addColorStop(1, a.col + '0)');
-            ctx.fillStyle = gA; ctx.fill();
           }
-          ctx.restore();
+          drawFloorUnit(enImg, curEnemyX, curEnemyY, enemySize, wbEnemy.krot, enAlpha, flashHit > 0.15 ? '#fde047' : '#10b981', flashHit > 0.15 ? 42 : 20, false);
 
-          // Parallax Gothic Cathedral Arches & Glowing Stained-Glass Windows
-          const parX = -elapsed * 0.025 + recoilX * 0.25;
-          ctx.fillStyle = 'rgba(7, 13, 28, 0.88)';
-          ctx.strokeStyle = 'rgba(253, 230, 138, 0.28)';
-          ctx.lineWidth = 2;
-          for (let col = 0; col < 5; col++) {
-            const ax = col * (W * 0.28) + (parX % (W * 0.28));
-            ctx.fillRect(ax - 24, 0, 48, H * 0.82);
-            ctx.beginPath();
-            ctx.arc(ax + W * 0.14, H * 0.28, W * 0.12, Math.PI, 0);
-            ctx.stroke();
-          }
-          // Frozen Cathedral Terrace Floor + Glowing Horizon Mist
-          const floorY = H * 0.82;
-          const flG = ctx.createLinearGradient(0, floorY, 0, H);
-          flG.addColorStop(0, '#0f223d');
-          flG.addColorStop(0.35, '#071326');
-          flG.addColorStop(1, '#020612');
-          ctx.fillStyle = flG;
-          ctx.fillRect(-30, floorY, W + 60, H - floorY + 40);
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(-30, floorY);
-          ctx.lineTo(W + 30, floorY);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 2. Senna R Targeting Corridor Telegraph (220..1040ms)
-        if (elapsed >= 200 && elapsed < 1060) {
-          const teleA = elapsed < 860 ? chargeP * 0.85 : Math.max(0, 1 - (elapsed - 860) / 200) * 0.85;
-          const teleLen = (W - muzzleX + 80) * Math.min(1, chargeP * 1.25);
-          const halfH = H * 0.155;
-          ctx.save();
-          ctx.globalAlpha = teleA;
-          const tG = ctx.createLinearGradient(muzzleX, muzzleY, muzzleX + teleLen, muzzleY);
-          tG.addColorStop(0, 'rgba(253,230,138,0.3)'); tG.addColorStop(0.5, 'rgba(56,189,248,0.18)'); tG.addColorStop(1, 'rgba(45,212,191,0)');
-          ctx.fillStyle = tG; ctx.fillRect(muzzleX, muzzleY - halfH, teleLen, halfH * 2);
-          ctx.strokeStyle = '#fde68a'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.moveTo(muzzleX, muzzleY - halfH); ctx.lineTo(muzzleX + teleLen, muzzleY - halfH);
-          ctx.moveTo(muzzleX, muzzleY + halfH); ctx.lineTo(muzzleX + teleLen, muzzleY + halfH);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 3. DRAW ARTICULATED ANIMATED WINTERBLESSED SENNA CHARACTER!
-        drawAnimatedWinterblessedSenna(sennaX, sennaY, sennaScale, elapsed, aimAngle, chargeP, firePulse, sceneAlpha);
-
-        // 4. Converging Charge Streaks & Rotating Stained-Glass Polaris Seal at Cannon Muzzle
-        if (elapsed < 1040) {
-          const cEnv = elapsed < 880 ? chargeP : Math.max(0, 1 - (elapsed - 880) / 160);
-          for (const st of wbChargeStreaks) {
-            const p = ((1 - chargeP * st.speed) % 1 + 1) % 1;
-            const rOuter = st.dist * p + 22;
-            const rInner = Math.max(8, rOuter - st.len * (0.4 + chargeP * 0.9));
-            ctx.save();
-            ctx.globalAlpha = cEnv * 0.86;
-            ctx.strokeStyle = st.col; ctx.shadowColor = st.col; ctx.shadowBlur = 14; ctx.lineWidth = 2.2 + chargeP * 2.2; ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(muzzleX + Math.cos(st.angle) * rOuter, muzzleY + Math.sin(st.angle) * rOuter);
-            ctx.lineTo(muzzleX + Math.cos(st.angle) * rInner, muzzleY + Math.sin(st.angle) * rInner);
-            ctx.stroke();
-            ctx.restore();
-          }
-        }
-        const sealScale = elapsed < 960 ? (0.25 + chargeP * 0.95) : (1.2 + Math.min(0.35, (elapsed - 960) / 600));
-        drawWinterblessedRoseSeal(muzzleX, muzzleY, 108 * sealScale, elapsed * 0.004, chargeP, sceneAlpha * 0.95);
-
-        // 5. FULL-SCREEN DAWNING SHADOW AURORA ULTIMATE BEAM (960..2580ms)
-        if (elapsed >= 960) {
-          const beamFront = muzzleX + Math.pow(fireP, 0.68) * (W - muzzleX + 300);
-          const beamEnv = elapsed < 1760 ? 1 : Math.max(0, 1 - (elapsed - 1760) / 800);
-          const beamSqueeze = elapsed > 1780 ? Math.max(0.06, 1 - (elapsed - 1780) / 760) : 1;
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(muzzleX - 30, 0, Math.min(W + 40, beamFront) - (muzzleX - 30), H);
-          ctx.clip();
-
-          // Flowing Northern Lights Aurora Ribbons across full height
-          const auroraCols = [
-            { col: 'rgba(45, 212, 191, ', yOff: -H * 0.28, amp: 56, freq: 0.0042, speed: 0.006, thick: H * 0.36 },
-            { col: 'rgba(56, 189, 248, ', yOff: -H * 0.05, amp: 44, freq: 0.0054, speed: 0.0075, thick: H * 0.34 },
-            { col: 'rgba(192, 132, 252, ', yOff: H * 0.16, amp: 52, freq: 0.0048, speed: -0.0065, thick: H * 0.36 },
-            { col: 'rgba(245, 158, 11, ', yOff: H * 0.30, amp: 36, freq: 0.0061, speed: 0.0055, thick: H * 0.24 }
-          ];
-          for (const rib of auroraCols) {
+          // Blinding golden torso burst flare when shot pierces Enemy
+          if (wbEnemy.hitAt && flashHit > 0.05) {
             ctx.save();
             ctx.globalCompositeOperation = 'screen';
-            const rAlpha = 0.48 * beamEnv;
+            ctx.globalAlpha = flashHit * 0.92 * sceneAlpha;
+            const bG = ctx.createRadialGradient(curEnemyX, curEnemyY - 18 * scale, 8, curEnemyX, curEnemyY - 18 * scale, 165 * scale);
+            bG.addColorStop(0, '#ffffff');
+            bG.addColorStop(0.35, '#fde047');
+            bG.addColorStop(0.75, 'rgba(245, 158, 11, 0.4)');
+            bG.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = bG;
             ctx.beginPath();
-            for (let x = muzzleX - 30; x <= W + 60; x += 56) {
-              const y = muzzleY + rib.yOff * beamSqueeze + Math.sin(x * rib.freq + elapsed * rib.speed) * rib.amp;
-              if (x <= muzzleX - 20) ctx.moveTo(x, y - rib.thick * 0.5 * beamSqueeze); else ctx.lineTo(x, y - rib.thick * 0.5 * beamSqueeze);
-            }
-            for (let x = W + 60; x >= muzzleX - 30; x -= 56) {
-              const y = muzzleY + rib.yOff * beamSqueeze + Math.sin(x * rib.freq + elapsed * rib.speed) * rib.amp;
-              ctx.lineTo(x, y + rib.thick * 0.5 * beamSqueeze);
-            }
-            ctx.closePath();
-            const rG = ctx.createLinearGradient(0, muzzleY + rib.yOff - rib.thick * 0.6, 0, muzzleY + rib.yOff + rib.thick * 0.6);
-            rG.addColorStop(0, rib.col + '0)'); rG.addColorStop(0.5, rib.col + rAlpha.toFixed(3) + ')'); rG.addColorStop(1, rib.col + '0)');
-            ctx.fillStyle = rG; ctx.fill();
+            ctx.arc(curEnemyX, curEnemyY - 18 * scale, 165 * scale, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
           }
 
-          // Outer Golden-Cyan Aura Beam Halo + Blinding White-Gold Relic Core
-          const outerH = (H * 0.38 + Math.sin(elapsed * 0.032) * 18) * beamSqueeze;
-          const haloG = ctx.createLinearGradient(0, muzzleY - outerH, 0, muzzleY + outerH);
-          haloG.addColorStop(0, 'rgba(45, 212, 191, 0)');
-          haloG.addColorStop(0.2, 'rgba(56, 189, 248, ' + (0.62 * beamEnv).toFixed(3) + ')');
-          haloG.addColorStop(0.42, 'rgba(253, 230, 138, ' + (0.9 * beamEnv).toFixed(3) + ')');
-          haloG.addColorStop(0.5, 'rgba(255, 255, 255, ' + beamEnv.toFixed(3) + ')');
-          haloG.addColorStop(0.58, 'rgba(253, 230, 138, ' + (0.9 * beamEnv).toFixed(3) + ')');
-          haloG.addColorStop(0.8, 'rgba(192, 132, 252, ' + (0.62 * beamEnv).toFixed(3) + ')');
-          haloG.addColorStop(1, 'rgba(192, 132, 252, 0)');
-          ctx.fillStyle = haloG;
-          ctx.fillRect(muzzleX - 20, muzzleY - outerH, beamFront - muzzleX + 50, outerH * 2);
+          // Spectral Shadow Chain whipping from Enemy toward Mate's shield
+          const chainStart = elapsed >= 1060 && elapsed < 2240;
+          if (chainStart) {
+            const cEnv = elapsed < 1960 ? Math.min(1, (elapsed - 1060) / 220) : Math.max(0, 1 - (elapsed - 1960) / 280);
+            const reachP = Math.min(1, (elapsed - 1060) / 480);
+            const targetShieldX = mateX + 148 * scale;
+            const targetShieldY = mateY - 12 * scale;
+            const curTipX = curEnemyX - 96 * scale + reachP * (targetShieldX - (curEnemyX - 96 * scale));
+            const curTipY = curEnemyY - 18 * scale + reachP * (targetShieldY - (curEnemyY - 18 * scale));
+            const deflectP = wbMate.deflectAt ? Math.max(0, Math.sin(Math.min(1, (elapsed - wbMate.deflectAt) / 480) * Math.PI)) : 0;
+            drawSpectralChainAttack(curEnemyX - 92 * scale, curEnemyY - 16 * scale, curTipX, curTipY, elapsed, cEnv * sceneAlpha, deflectP, scale);
+          }
+        }
 
-          const coreH = (54 + Math.sin(elapsed * 0.048) * 10) * beamSqueeze;
-          const coreG = ctx.createLinearGradient(0, muzzleY - coreH, 0, muzzleY + coreH);
-          coreG.addColorStop(0, 'rgba(254, 240, 138, 0)');
-          coreG.addColorStop(0.28, 'rgba(254, 240, 138, ' + (0.95 * beamEnv).toFixed(3) + ')');
-          coreG.addColorStop(0.5, 'rgba(255, 255, 255, ' + beamEnv.toFixed(3) + ')');
-          coreG.addColorStop(0.72, 'rgba(254, 240, 138, ' + (0.95 * beamEnv).toFixed(3) + ')');
-          coreG.addColorStop(1, 'rgba(254, 240, 138, 0)');
-          ctx.fillStyle = coreG;
-          ctx.fillRect(muzzleX - 10, muzzleY - coreH, beamFront - muzzleX + 30, coreH * 2);
+        // 2B. HERO SENTINEL MATE (Normal stance -> Golden Shield Shock Pose)
+        if (wideMix > 0.01) {
+          const shMix = wbMate.shieldedAt ? Math.min(1, (elapsed - wbMate.shieldedAt) / 200) : 0;
+          const mNorm = sennaCinImgs.mate;
+          const mShld = sennaCinImgs.mateShield || sennaCinImgs.mate;
+          if (shMix < 0.99) {
+            drawFloorUnit(mNorm, mateX, mateY, mateSize, 0, sceneAlpha * wideMix * (1 - shMix), '#38bdf8', 18, false);
+          }
+          if (shMix > 0.01) {
+            drawFloorUnit(mShld, mateX, mateY, mateSize * (1 + shMix * 0.03), 0, sceneAlpha * wideMix * shMix, '#fde047', 34, false);
+          }
+        }
 
-          // Twin Helical Aurora Energy Spirals
-          for (let hIdx = 0; hIdx < 2; hIdx++) {
-            const phase = hIdx * Math.PI;
+        // 2C. SENNA (Act I swing -> fire; Act II..III firing recoil left side)
+        const sImg = elapsed < 440 ? (sennaCinImgs.swing || sennaCinImgs.fire) : (sennaCinImgs.fire || sennaCinImgs.swing);
+        const sennaAlpha = sceneAlpha * (elapsed < 940 ? 1 : Math.max(0, 1 - Math.max(0, camPush - 0.35) * 1.5));
+        if (sennaAlpha > 0.01) {
+          if (elapsed < 480 && elapsed > 280 && sennaCinImgs.swing && sennaCinImgs.fire) {
+            const blend = (elapsed - 280) / 200;
+            drawFloorUnit(sennaCinImgs.swing, sennaX, sennaY, sennaSize, 0, sennaAlpha * (1 - blend), '#fde047', 22, false);
+            drawFloorUnit(sennaCinImgs.fire, sennaX, sennaY, sennaSize, 0, sennaAlpha * blend, '#fde047', 28, false);
+          } else {
+            drawFloorUnit(sImg, sennaX, sennaY, sennaSize, 0, sennaAlpha, elapsed >= 840 ? '#fde047' : '#2dd4bf', elapsed >= 840 ? 34 : 18, false);
+          }
+        }
+
+        // Converging Golden Muzzle Charge Streaks (Act I: 180..940ms)
+        if (elapsed >= 180 && elapsed < 960) {
+          const cEnv = elapsed < 820 ? chargeP : Math.max(0, 1 - (elapsed - 820) / 140);
+          for (const st of wbChargeStreaks) {
+            const p = ((1 - chargeP * st.speed) % 1 + 1) % 1;
+            const rOut = st.dist * scale * p + 18 * scale;
+            const rIn = Math.max(6, rOut - st.len * scale * (0.4 + chargeP * 0.9));
             ctx.save();
-            ctx.globalAlpha = 0.92 * beamEnv;
-            ctx.strokeStyle = hIdx === 0 ? '#2dd4bf' : '#fde68a';
-            ctx.shadowColor = hIdx === 0 ? '#38bdf8' : '#f59e0b';
-            ctx.shadowBlur = 24;
-            ctx.lineWidth = (6 + (1 - hIdx) * 1.5) * beamSqueeze;
+            ctx.globalAlpha = cEnv * 0.88 * sceneAlpha;
+            ctx.strokeStyle = st.col;
+            ctx.shadowColor = st.col;
+            ctx.shadowBlur = 14;
+            ctx.lineWidth = (2.2 + chargeP * 2.4) * scale;
+            ctx.lineCap = 'round';
             ctx.beginPath();
-            for (let x = muzzleX; x <= Math.min(W + 40, beamFront); x += 22) {
-              const y = muzzleY + Math.sin(x * 0.011 - elapsed * 0.025 + phase) * (90 * beamSqueeze);
-              if (x === muzzleX) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-            }
+            ctx.moveTo(muzzleX + Math.cos(st.angle) * rOut, muzzleY + Math.sin(st.angle) * rOut);
+            ctx.lineTo(muzzleX + Math.cos(st.angle) * rIn, muzzleY + Math.sin(st.angle) * rIn);
             ctx.stroke();
             ctx.restore();
           }
+        }
 
-          // Elliptical Shockwave Rings erupting along the beam
-          const ringAnchors = [0.44, 0.60, 0.76, 0.91];
-          for (let ri = 0; ri < ringAnchors.length; ri++) {
-            const rx = W * ringAnchors[ri];
-            if (beamFront < rx) continue;
-            const rp = Math.max(0, Math.min(1, (elapsed - (960 + ri * 70)) / 620));
-            const rAlpha = Math.sin(rp * Math.PI) * 0.9 * beamEnv;
-            if (rAlpha <= 0.02) continue;
+        // 3. FEATHERED GOLDEN RELIC BEAM (940..3020ms): Wraps Mate & Pierces Past to Enemy Behind!
+        if (beamEnv > 0.01) {
+          const plumeSpread = elapsed > 2180 ? Math.max(0.16, 1 - (elapsed - 2180) / 760) : 1;
+          drawFeatheredRelicBeam(muzzleX - 18 * scale, muzzleY, Math.min(W + 90, beamFront), muzzleY, elapsed, beamEnv * sceneAlpha, plumeSpread, floorY, scale);
+        }
+
+        // 4. ORGANIC FIBROUS GOLDEN AEGIS AROUND PROTECTED MATE
+        if (wbMate.shieldedAt) {
+          const shAge = elapsed - wbMate.shieldedAt;
+          const shOpen = Math.min(1, shAge / 240);
+          const shFade = elapsed > 2480 ? Math.max(0, 1 - (elapsed - 2480) / 720) : 1;
+          const deflectPulse = wbMate.deflectAt ? Math.max(0, Math.sin(Math.min(1, (elapsed - wbMate.deflectAt) / 520) * Math.PI)) : 0;
+          drawFibrousGoldenAegis(
+            mateX + 6 * scale,
+            mateY - 8 * scale,
+            165 * scale * (0.65 + 0.35 * shOpen),
+            262 * scale * (0.65 + 0.35 * shOpen),
+            elapsed,
+            shOpen * shFade * sceneAlpha,
+            deflectPulse
+          );
+        }
+
+        // 5. Incandescent Muzzle Detonation Flare (820..1120ms)
+        if (elapsed >= 820 && elapsed <= 1120) {
+          const mfP = Math.sin(((elapsed - 820) / 300) * Math.PI);
+          if (mfP > 0.01) {
             ctx.save();
-            ctx.globalAlpha = rAlpha;
-            ctx.strokeStyle = ri % 2 === 0 ? '#fde68a' : '#38bdf8';
-            ctx.shadowColor = ri % 2 === 0 ? '#f59e0b' : '#2dd4bf';
-            ctx.shadowBlur = 24;
-            ctx.lineWidth = 4.5 * (1 - rp * 0.5);
-            ctx.beginPath();
-            ctx.ellipse(rx, muzzleY, 24 + rp * 58, 92 + rp * (H * 0.44), 0, 0, Math.PI * 2);
-            ctx.stroke();
+            ctx.globalCompositeOperation = 'screen';
+            const mG = ctx.createRadialGradient(muzzleX, muzzleY, 12, muzzleX, muzzleY, 540 * scale * mfP);
+            mG.addColorStop(0, 'rgba(255, 255, 255, ' + (0.98 * mfP).toFixed(3) + ')');
+            mG.addColorStop(0.32, 'rgba(253, 224, 71, ' + (0.85 * mfP).toFixed(3) + ')');
+            mG.addColorStop(0.7, 'rgba(245, 158, 11, ' + (0.38 * mfP).toFixed(3) + ')');
+            mG.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = mG;
+            ctx.fillRect(-40, -40, W + 80, H + 80);
             ctx.restore();
+          }
+        }
+
+        // 6. Particles: Enemy Shatter Shards, Deflect Sparks, Shield Motes & Atmospheric Mist Embers
+        for (const sh of wbImpactShards) {
+          sh.x += sh.vx; sh.y += sh.vy; sh.vx *= 0.95; sh.vy += 0.24; sh.rot += sh.vrot; sh.life -= 0.022;
+          if (sh.life > 0.02) drawPolarisStar(sh.x, sh.y, sh.size, sh.rot, sh.col, sh.life * sceneAlpha);
+        }
+        for (const sp of wbDeflectSparks) {
+          sp.x += sp.vx; sp.y += sp.vy; sp.vx *= 0.94; sp.vy += 0.18; sp.rot += 0.09; sp.life -= 0.026;
+          if (sp.life > 0.02) drawPolarisStar(sp.x, sp.y, sp.size, sp.rot, sp.col, sp.life * sceneAlpha);
+        }
+        for (const mo of wbShieldMotes) {
+          mo.x += mo.vx; mo.y += mo.vy; mo.rot += 0.05; mo.life -= 0.017;
+          if (mo.life > 0.02) drawPolarisStar(mo.x, mo.y, mo.size, mo.rot, mo.col, mo.life * sceneAlpha);
+        }
+        for (const p of wbParticles) {
+          if (elapsed < p.delay) continue;
+          const blast = elapsed >= 940;
+          p.x += blast ? p.vx : p.vx * 0.22;
+          p.y += blast ? p.vy : Math.sin(elapsed * 0.004 + p.twinkle) * 1.4;
+          p.rot += p.vrot;
+          if (p.x > W + 60 && elapsed < 2600) { p.x = -30; p.y = Math.random() * H; }
+          const tw = 0.55 + 0.45 * Math.sin(elapsed * 0.015 + p.twinkle);
+          drawPolarisStar(p.x, p.y, p.size, p.rot, p.col, sceneAlpha * tw * 0.78);
+        }
+        ctx.restore(); // end camera transform
+
+        // 7. ANAMORPHIC WIDESCREEN EYES CUT-IN (460..880ms, un-zoomed screen space!)
+        if (elapsed >= 460 && elapsed <= 880 && sennaCinImgs.eyes && sennaCinImgs.eyes.complete && sennaCinImgs.eyes.naturalWidth > 0) {
+          const eAge = elapsed - 460;
+          const eEnv = eAge < 90 ? eAge / 90 : (eAge > 310 ? Math.max(0, 1 - (eAge - 310) / 110) : 1);
+          const kbZoom = 1 + (eAge / 420) * 0.075;
+          const bandH = H * 0.44;
+          const bandY = H * 0.28;
+          ctx.save();
+          ctx.globalAlpha = eEnv;
+          ctx.fillStyle = 'rgba(2, 6, 12, 0.72)';
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, bandY, W, bandH);
+          ctx.clip();
+          const iw = sennaCinImgs.eyes.naturalWidth;
+          const ih = sennaCinImgs.eyes.naturalHeight;
+          const coverScale = Math.max(W / iw, bandH / ih) * kbZoom;
+          const dw = iw * coverScale;
+          const dh = ih * coverScale;
+          ctx.drawImage(sennaCinImgs.eyes, (W - dw) * 0.5, bandY + (bandH - dh) * 0.42, dw, dh);
+
+          // Glowing cyan eye-glint flare highlight across the sights
+          ctx.globalCompositeOperation = 'screen';
+          const eyeGlint = Math.sin(Math.min(1, eAge / 340) * Math.PI);
+          for (const exPos of [W * 0.44, W * 0.56]) {
+            drawPolarisStar(exPos, bandY + bandH * 0.36, 36 * scale * eyeGlint, elapsed * 0.006, '#5eead4', 0.55 * eyeGlint);
           }
           ctx.restore();
 
-          // Blinding Muzzle-Burst Polaris Star right at cannon discharge (960..1300ms)
-          if (elapsed < 1320) {
-            const mfP = Math.sin(((elapsed - 960) / 360) * Math.PI);
-            drawPolarisStar(muzzleX, muzzleY, 240 * mfP, elapsed * 0.012, '#ffffff', mfP);
-          }
+          // Sleek golden anamorphic letterbox hairline borders
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+          ctx.shadowColor = '#f59e0b';
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 2.6 * scale;
+          ctx.beginPath();
+          ctx.moveTo(0, bandY); ctx.lineTo(W, bandY);
+          ctx.moveTo(0, bandY + bandH); ctx.lineTo(W, bandY + bandH);
+          ctx.stroke();
+          ctx.restore();
         }
 
-        // 6. 110 Drifting 6-arm Snowflakes & 8-point Polaris Stars
-        for (const p of wbParticles) {
-          if (elapsed < p.delay - 760) continue;
-          const isBlast = elapsed >= 960;
-          p.x += isBlast ? p.vx * (elapsed > 1760 ? 0.34 : 1) : (2.2 + p.vx * 0.08);
-          p.y += isBlast ? (p.vy + (elapsed > 1760 ? 1.2 : 0)) : (1.8 + Math.sin(elapsed * 0.005 + p.twinkle));
-          p.rot += p.vrot;
-          if (p.x > W + 80 && elapsed < 1680) {
-            p.x = isBlast ? muzzleX - 20 : -40;
-            p.y = Math.random() * H;
-          }
-          if (p.y > H + 60 && !isBlast) p.y = -40;
-          const twinkle = 0.65 + 0.35 * Math.sin(elapsed * 0.015 + p.twinkle);
-          const pAlpha = sceneAlpha * twinkle * 0.92;
-          if (pAlpha <= 0.02) continue;
-          if (p.isStar) drawPolarisStar(p.x, p.y, p.size, p.rot, p.col, pAlpha);
-          else drawSnowflakeCrystal(p.x, p.y, p.size, p.rot, p.col, pAlpha);
-        }
-
-        // 7. Peak Polaris Full-Screen Cut-Point Flash (1060..1520ms)
-        if (elapsed >= 1060 && elapsed <= 1520) {
-          const flashP = Math.sin(((elapsed - 1060) / 460) * Math.PI);
+        // 8. Peak Golden Cut-Point Flash (1460..1780ms, peaks at 1620ms to cover OBS scene swap seamlessly)
+        if (elapsed >= 1460 && elapsed <= 1780) {
+          const flashP = Math.sin(((elapsed - 1460) / 320) * Math.PI);
           if (flashP > 0.01) {
-            const fG = ctx.createRadialGradient(W * 0.52, muzzleY, 24, W * 0.52, muzzleY, W * 0.85);
-            fG.addColorStop(0, 'rgba(255, 255, 255, ' + (0.94 * flashP).toFixed(3) + ')');
-            fG.addColorStop(0.45, 'rgba(253, 230, 138, ' + (0.58 * flashP).toFixed(3) + ')');
-            fG.addColorStop(0.78, 'rgba(56, 189, 248, ' + (0.34 * flashP).toFixed(3) + ')');
+            const fG = ctx.createRadialGradient(W * 0.55, H * 0.52, 24, W * 0.55, H * 0.52, W * 0.9);
+            fG.addColorStop(0, 'rgba(255, 255, 255, ' + (0.98 * flashP).toFixed(3) + ')');
+            fG.addColorStop(0.38, 'rgba(253, 224, 71, ' + (0.72 * flashP).toFixed(3) + ')');
+            fG.addColorStop(0.76, 'rgba(245, 158, 11, ' + (0.42 * flashP).toFixed(3) + ')');
             fG.addColorStop(1, 'rgba(45, 212, 191, 0)');
             ctx.fillStyle = fG;
-            ctx.fillRect(-30, -30, W + 60, H + 60);
+            ctx.fillRect(0, 0, W, H);
           }
         }
 
-        ctx.restore();
         animId = requestAnimationFrame(drawWinterblessedUlt);
       }
 
@@ -5458,6 +5866,836 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
           ctx.fillRect(0, 0, W, H);
         }
         animId = requestAnimationFrame(drawCovenMel);
+      }
+
+      let seraStart = 0;
+      let seraCrystals = [];
+      let seraEq = [];
+      function spawnKdaSeraphineEncore() {
+        seraStart = performance.now();
+        const W = canvas.width;
+        const H = canvas.height;
+        const cols = ['#67e8f9', '#f472b6', '#c4b5fd', '#ffffff', '#38bdf8'];
+        seraEq = Array.from({ length: 28 }, (_, i) => ({ phase: i * 0.42, speed: 0.014 + (i % 5) * 0.003 }));
+        seraCrystals = Array.from({ length: 90 }, (_, i) => ({
+          angle: (i / 90) * Math.PI * 2 + (Math.random() - 0.5) * 0.18,
+          radius: 40 + Math.random() * 140,
+          speed: 7 + Math.random() * 16,
+          size: 8 + Math.random() * 20,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.1,
+          col: cols[i % cols.length],
+          delay: 320 + Math.random() * 540,
+          x: Math.random() * W,
+          y: Math.random() * H
+        }));
+      }
+
+      function drawKdaSeraphineEncore() {
+        const elapsed = performance.now() - seraStart;
+        const W = canvas.width;
+        const H = canvas.height;
+        const cx = W * 0.5;
+        const cy = H * 0.5;
+        ctx.clearRect(0, 0, W, H);
+
+        // 2450ms K/DA ALL OUT Superstar Seraphine Encore (OBS cut 1060..1460ms):
+        // 0..380ms     : Holographic diamond concert stage sweeps in + Seraphine glides up
+        // 380..980ms   : Mic raises + 28-band prismatic EQ pulses + crystal rings charge
+        // 980..1720ms  : ENCORE! Full-screen holographic sonic wave + diamond-prism burst + pearlescent flash
+        // 1720..2420ms : Smooth fade to 100% transparent
+        const introP = Math.max(0, Math.min(1, elapsed / 360));
+        const chargeP = Math.max(0, Math.min(1, (elapsed - 280) / 680));
+        const encoreP = Math.max(0, Math.min(1, (elapsed - 940) / 420));
+        const outroP = elapsed > 1720 ? Math.max(0, Math.min(1, (elapsed - 1720) / 700)) : 0;
+        const sceneAlpha = elapsed < 280 ? introP : (1 - outroP);
+
+        // 1. Prismatic K/DA Concert Stage Backdrop + Perspective Diamond Floor
+        if (sceneAlpha > 0.005) {
+          ctx.save();
+          ctx.globalAlpha = sceneAlpha;
+          const bgG = ctx.createRadialGradient(cx * 0.72, cy, 40, cx, cy, W * 0.78);
+          bgG.addColorStop(0, '#2a1252');
+          bgG.addColorStop(0.45, '#0c081e');
+          bgG.addColorStop(1, '#050a18');
+          ctx.fillStyle = bgG;
+          ctx.fillRect(0, 0, W, H);
+
+          // Holographic spotlight beams from stage top
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          for (let b = 0; b < 5; b++) {
+            const bx = W * (0.14 + b * 0.18) + Math.sin(elapsed * 0.002 + b) * 40;
+            const bCol = b % 2 === 0 ? 'rgba(103, 232, 249, ' : 'rgba(244, 114, 182, ';
+            const bG = ctx.createLinearGradient(bx, 0, cx, H * 0.88);
+            bG.addColorStop(0, bCol + (0.28 + chargeP * 0.18).toFixed(3) + ')');
+            bG.addColorStop(1, bCol + '0)');
+            ctx.fillStyle = bG;
+            ctx.beginPath();
+            ctx.moveTo(bx - 28, 0); ctx.lineTo(bx + 28, 0);
+            ctx.lineTo(bx + 210, H); ctx.lineTo(bx - 130, H);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Perspective diamond stage grid
+          const flY = H * 0.76;
+          ctx.strokeStyle = 'rgba(103, 232, 249, 0.28)';
+          ctx.lineWidth = 1.8;
+          for (let i = -8; i <= 8; i++) {
+            ctx.beginPath();
+            ctx.moveTo(cx + i * 70, flY);
+            ctx.lineTo(cx + i * 240, H + 20);
+            ctx.stroke();
+          }
+          for (let r = 0; r < 5; r++) {
+            const ry = flY + Math.pow((r + 1) / 5, 1.4) * (H - flY);
+            ctx.beginPath();
+            ctx.moveTo(0, ry);
+            ctx.lineTo(W, ry);
+            ctx.stroke();
+          }
+
+          // Top & Bottom 28-Band Iridescent Concert Equalizer Bars
+          const barW = W / seraEq.length;
+          for (let i = 0; i < seraEq.length; i++) {
+            const bar = seraEq[i];
+            const wave = 0.28 + 0.72 * Math.abs(Math.sin(elapsed * bar.speed + bar.phase));
+            const bh = (28 + chargeP * 44 + encoreP * 90) * wave * sceneAlpha;
+            const bG = ctx.createLinearGradient(0, H - bh, 0, H);
+            bG.addColorStop(0, '#67e8f9');
+            bG.addColorStop(0.5, '#c4b5fd');
+            bG.addColorStop(1, '#f472b6');
+            ctx.fillStyle = bG;
+            ctx.fillRect(i * barW + 4, H - bh, barW - 8, bh);
+            ctx.globalAlpha = sceneAlpha * 0.45;
+            ctx.fillRect(i * barW + 4, 0, barW - 8, bh * 0.55);
+            ctx.globalAlpha = sceneAlpha;
+          }
+          ctx.restore();
+        }
+
+        // 2. Seraphine AAA Holographic Sprite Gliding onto Stage
+        const glideP = 1 - Math.pow(1 - Math.min(1, elapsed / 440), 3);
+        const seraX = -220 + glideP * (W * 0.34 + 220) - outroP * 180;
+        const seraY = cy + Math.sin(elapsed * 0.006) * 14;
+        const sScale = Math.min(W / 1920, H / 1080);
+        const micX = seraX + 185 * sScale;
+        const micY = seraY - 125 * sScale;
+
+        // Expanding Holographic Hexagon Prism Aura behind Seraphine
+        ctx.save();
+        ctx.globalAlpha = sceneAlpha * (0.4 + chargeP * 0.55);
+        ctx.translate(seraX, seraY + 20 * sScale);
+        ctx.rotate(elapsed * 0.0012);
+        for (let ring = 0; ring < 2; ring++) {
+          const rad = (240 + ring * 95 + chargeP * 80) * sScale;
+          ctx.strokeStyle = ring === 0 ? '#67e8f9' : '#f472b6';
+          ctx.shadowColor = ring === 0 ? '#67e8f9' : '#f472b6';
+          ctx.shadowBlur = 22;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let v = 0; v < 6; v++) {
+            const a = (v / 6) * Math.PI * 2;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        if (seraphineUltPoseImg.complete && seraphineUltPoseImg.naturalWidth > 0 && sceneAlpha > 0.01) {
+          const dh = 790 * sScale;
+          const dw = dh * (seraphineUltPoseImg.naturalWidth / seraphineUltPoseImg.naturalHeight);
+          ctx.save();
+          ctx.globalAlpha = sceneAlpha;
+          ctx.translate(seraX, seraY);
+          ctx.rotate((1 - glideP) * -0.08 + Math.sin(elapsed * 0.004) * 0.02);
+          ctx.shadowColor = encoreP > 0.1 ? '#f472b6' : '#67e8f9';
+          ctx.shadowBlur = 26 + chargeP * 24 + encoreP * 32;
+          ctx.drawImage(seraphineUltPoseImg, -dw * 0.5, -dh * 0.52, dw, dh);
+          ctx.restore();
+        }
+
+        // 3. ENCORE (R) Prismatic Sonic Wave Sweep across 1920px (940..2400ms)
+        if (elapsed >= 920) {
+          const waveFront = micX + Math.pow(encoreP, 0.72) * (W - micX + 340);
+          const waveEnv = elapsed < 1720 ? 1 : Math.max(0, 1 - (elapsed - 1720) / 680);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(micX - 60, 0, Math.min(W + 60, waveFront) - (micX - 60), H);
+          ctx.clip();
+
+          const sonicRibs = [
+            { col: 'rgba(103, 232, 249, ', amp: 65, freq: 0.0055, spd: 0.012, thick: H * 0.44 },
+            { col: 'rgba(196, 181, 253, ', amp: 48, freq: 0.0072, spd: -0.01, thick: H * 0.34 },
+            { col: 'rgba(244, 114, 182, ', amp: 56, freq: 0.0061, spd: 0.015, thick: H * 0.28 }
+          ];
+          for (const rib of sonicRibs) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            ctx.beginPath();
+            for (let x = micX - 60; x <= W + 60; x += 48) {
+              const y = cy + Math.sin(x * rib.freq - elapsed * rib.spd) * rib.amp;
+              if (x <= micX - 40) ctx.moveTo(x, y - rib.thick * 0.5); else ctx.lineTo(x, y - rib.thick * 0.5);
+            }
+            for (let x = W + 60; x >= micX - 60; x -= 48) {
+              const y = cy + Math.sin(x * rib.freq - elapsed * rib.spd) * rib.amp;
+              ctx.lineTo(x, y + rib.thick * 0.5);
+            }
+            ctx.closePath();
+            const wG = ctx.createLinearGradient(0, cy - rib.thick * 0.6, 0, cy + rib.thick * 0.6);
+            wG.addColorStop(0, rib.col + '0)');
+            wG.addColorStop(0.5, rib.col + (0.58 * waveEnv).toFixed(3) + ')');
+            wG.addColorStop(1, rib.col + '0)');
+            ctx.fillStyle = wG;
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Expanding Iridescent Diamond Soundwave Rings along the Encore Blast
+          for (let r = 0; r < 5; r++) {
+            const rp = Math.max(0, Math.min(1, (elapsed - (940 + r * 85)) / 660));
+            const rA = Math.sin(rp * Math.PI) * 0.92 * waveEnv;
+            if (rA <= 0.02) continue;
+            const rx = micX + rp * (W - micX + 180);
+            ctx.save();
+            ctx.globalAlpha = rA;
+            ctx.strokeStyle = r % 2 === 0 ? '#67e8f9' : '#f472b6';
+            ctx.shadowColor = r % 2 === 0 ? '#67e8f9' : '#f472b6';
+            ctx.shadowBlur = 24;
+            ctx.lineWidth = 5 * (1 - rp * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(rx, cy, 44 + rp * 84, 160 + rp * (H * 0.46), 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // 4. Floating Diamond Stardust Crystals
+        for (const c of seraCrystals) {
+          if (elapsed < c.delay - 300) continue;
+          c.radius += c.speed * (encoreP > 0.05 ? 1.45 : 0.45);
+          c.rot += c.vrot;
+          const x = micX + Math.cos(c.angle) * c.radius;
+          const y = micY + Math.sin(c.angle) * c.radius * 0.72;
+          drawPolarisStar(x, y, c.size * 0.55, c.rot, c.col, sceneAlpha * 0.9);
+        }
+
+        // 5. Pearlescent Encore Cut-Point Flash (1060..1460ms)
+        if (elapsed >= 1060 && elapsed <= 1460) {
+          const fp = Math.sin(((elapsed - 1060) / 400) * Math.PI);
+          if (fp > 0.01) {
+            const fG = ctx.createRadialGradient(cx * 1.05, cy, 24, cx, cy, W * 0.82);
+            fG.addColorStop(0, 'rgba(255, 255, 255, ' + (0.94 * fp).toFixed(3) + ')');
+            fG.addColorStop(0.4, 'rgba(103, 232, 249, ' + (0.62 * fp).toFixed(3) + ')');
+            fG.addColorStop(0.75, 'rgba(244, 114, 182, ' + (0.38 * fp).toFixed(3) + ')');
+            fG.addColorStop(1, 'rgba(196, 181, 253, 0)');
+            ctx.fillStyle = fG;
+            ctx.fillRect(0, 0, W, H);
+          }
+        }
+
+        animId = requestAnimationFrame(drawKdaSeraphineEncore);
+      }
+
+      let zoeStart = 0;
+      let zoeStars = [];
+      let zoeWarpStreaks = [];
+      let zoePages = [];
+      let zoeTail = [];
+      function spawnArcanistZoeUlt() {
+        zoeStart = performance.now();
+        zoeTail = [];
+        const W = canvas.width;
+        const H = canvas.height;
+        const cols = ['#facc15', '#8b5cf6', '#e0f2fe', '#c084fc', '#ffffff'];
+        zoeStars = Array.from({ length: 84 }, (_, i) => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: 5 + Math.random() * 12,
+          vy: (Math.random() - 0.5) * 5,
+          size: 7 + Math.random() * 15,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.14,
+          col: cols[i % cols.length],
+          twinkle: Math.random() * Math.PI * 2,
+          delay: Math.random() * 450
+        }));
+        zoeWarpStreaks = Array.from({ length: 120 }, (_, i) => ({
+          angle: (i / 120) * Math.PI * 2 + (Math.random() - 0.5) * 0.14,
+          z: 0.08 + Math.random() * 0.92,
+          speed: 0.022 + Math.random() * 0.032,
+          len: 0.14 + Math.random() * 0.24,
+          col: cols[i % cols.length],
+          w: 1.5 + Math.random() * 3.4
+        }));
+        zoePages = Array.from({ length: 16 }, (_, i) => ({
+          angle: (i / 16) * Math.PI * 2 + Math.random() * 0.3,
+          z: 0.1 + (i / 16) * 0.9,
+          speed: 0.015 + Math.random() * 0.016,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.12,
+          size: 26 + Math.random() * 24,
+          gold: i % 3 === 0
+        }));
+      }
+
+      function drawWormholePortal(px, py, radius, rot, openP, alpha, frontRimOnly) {
+        if (alpha <= 0.01 || openP <= 0.02) return;
+        const rx = radius * 0.64 * openP;
+        const ry = radius * openP;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(px, py);
+        if (!frontRimOnly) {
+          // Deep Swirling Event Horizon Core & Nebula Accretion
+          const vG = ctx.createRadialGradient(0, 0, ry * 0.06, 0, 0, ry);
+          vG.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+          vG.addColorStop(0.22, 'rgba(250, 204, 21, 0.94)');
+          vG.addColorStop(0.52, 'rgba(139, 92, 246, 0.90)');
+          vG.addColorStop(0.84, 'rgba(14, 17, 38, 0.98)');
+          vG.addColorStop(1, 'rgba(49, 46, 129, 0)');
+          ctx.fillStyle = vG;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Inner spiral nebula arms
+          for (let a = 0; a < 3; a++) {
+            ctx.save();
+            ctx.rotate(rot * 1.4 + (a * Math.PI * 2) / 3);
+            ctx.strokeStyle = a % 2 === 0 ? 'rgba(224, 242, 254, 0.55)' : 'rgba(250, 204, 21, 0.5)';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(rx * 0.14, 0, ry * 0.42, 0, Math.PI * 1.15);
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else {
+          // Outer golden-violet astrolabe rim & rune halo drawn OVER diving Zoe so she slips inside cleanly
+          ctx.strokeStyle = '#facc15';
+          ctx.shadowColor = '#8b5cf6';
+          ctx.shadowBlur = 28;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.rotate(rot);
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([16, 12]);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx * 0.86, ry * 0.86, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawArcanistZoeUlt() {
+        const elapsed = performance.now() - zoeStart;
+        const W = canvas.width;
+        const H = canvas.height;
+        const cx = W * 0.5;
+        const cy = H * 0.5;
+        const scale = Math.min(W / 1920, H / 1080);
+        ctx.clearRect(0, 0, W, H);
+
+        // 2850ms 4-Act Cosmic Wormhole Jump (OBS cut-point coverage 1220..1580ms):
+        // Act I   (0..720ms)    : Entry Wormhole spins open; Zoe dives headfirst & slips cleanly through event horizon
+        // Act II  (640..1580ms) : 3D Hyperspace Wormhole Tunnel engulfs screen (22 astrolabe rings + 120 warp streaks + 16 pages) + Singularity flash
+        // Act III (1480..2260ms): Exit Wormhole bursts open + Zoe flips out w/ Sleepy Trouble Bubble (E)
+        // Act IV  (1920..2850ms): Wink hero pose + clean iris snap shut to 100% transparent
+        const introP = Math.max(0, Math.min(1, elapsed / 240));
+        const outroP = elapsed > 2260 ? Math.max(0, Math.min(1, (elapsed - 2260) / 590)) : 0;
+        const sceneAlpha = elapsed < 240 ? introP : (1 - outroP);
+
+        // 1. Twilight Cosmic Backdrop
+        if (sceneAlpha > 0.005) {
+          ctx.save();
+          ctx.globalAlpha = sceneAlpha;
+          const bgG = ctx.createRadialGradient(cx, cy, 40, cx, cy, W * 0.82);
+          bgG.addColorStop(0, '#1e1b4b');
+          bgG.addColorStop(0.55, '#0e1126');
+          bgG.addColorStop(1, '#050611');
+          ctx.fillStyle = bgG;
+          ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.2)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, H * 0.44, elapsed * 0.0011, elapsed * 0.0011 + Math.PI * 1.45);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const entryX = W * 0.64;
+        const entryY = H * 0.47;
+
+        // ACT I: Entry Wormhole + Zoe Clipped Dive (0..760ms)
+        if (elapsed < 820) {
+          const entryOpen = Math.max(0, Math.min(1, elapsed / 320)) * (elapsed > 580 ? (1 + (elapsed - 580) * 0.012) : 1);
+          const entryAlpha = sceneAlpha * (elapsed < 660 ? 1 : Math.max(0, 1 - (elapsed - 660) / 160));
+          drawWormholePortal(entryX, entryY, 295 * scale, elapsed * 0.005, entryOpen, entryAlpha, false);
+
+          // Zoe leaps from bottom-left directly into the wormhole mouth
+          const diveRaw = Math.max(0, Math.min(1, (elapsed - 70) / 610));
+          const diveEase = diveRaw < 0.5 ? 2 * diveRaw * diveRaw : 1 - Math.pow(-2 * diveRaw + 2, 2) / 2;
+          const zX = W * 0.16 + diveEase * (entryX - W * 0.16 + 38 * scale);
+          const zY = H * 0.68 - Math.sin(diveEase * Math.PI * 0.85) * 140 * scale + diveEase * (entryY - H * 0.68);
+          const diveImg = (zoeWhFrames[0] && zoeWhFrames[0].complete && zoeWhFrames[0].naturalWidth > 0) ? zoeWhFrames[0] : zoeUltPoseImg;
+
+          if (diveImg && diveImg.complete && diveImg.naturalWidth > 0 && elapsed >= 60 && elapsed < 700) {
+            const rx = 295 * scale * 0.64 * entryOpen;
+            const ry = 295 * scale * entryOpen;
+            const zScale = diveRaw < 0.65 ? (0.86 + diveRaw * 0.24) : Math.max(0.22, 1.02 - (diveRaw - 0.65) * 2.2);
+            const dh = 620 * scale * zScale;
+            const dw = dh * (diveImg.naturalWidth / diveImg.naturalHeight);
+            ctx.save();
+            // Clip everything strictly inside/left of the wormhole mouth so Zoe disappears cleanly inside it
+            ctx.beginPath();
+            ctx.rect(0, 0, entryX, H);
+            ctx.ellipse(entryX, entryY, rx * 0.96, ry * 0.96, 0, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.globalAlpha = entryAlpha * (diveRaw > 0.78 ? Math.max(0, 1 - (diveRaw - 0.78) / 0.22) : 1);
+            ctx.translate(zX, zY);
+            ctx.rotate(-0.08 + diveEase * 0.26);
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 24;
+            ctx.drawImage(diveImg, -dw * 0.5, -dh * 0.5, dw, dh);
+            ctx.restore();
+          }
+
+          drawWormholePortal(entryX, entryY, 295 * scale, elapsed * 0.005, entryOpen, entryAlpha, true);
+        }
+
+        // ACT II: 3D Hyperspace Wormhole Tunnel (580..1640ms)
+        if (elapsed >= 580 && elapsed < 1640) {
+          const tunIn = Math.max(0, Math.min(1, (elapsed - 580) / 240));
+          const tunOut = elapsed > 1420 ? Math.max(0, 1 - (elapsed - 1420) / 220) : 1;
+          const tunAlpha = tunIn * tunOut;
+          const swayX = Math.sin(elapsed * 0.0055) * 75 * scale;
+          const swayY = Math.cos(elapsed * 0.0042) * 44 * scale;
+          const vpX = cx + swayX;
+          const vpY = cy + swayY;
+
+          ctx.save();
+          ctx.globalAlpha = tunAlpha;
+          const tBg = ctx.createRadialGradient(vpX, vpY, 16, vpX, vpY, W * 0.75);
+          tBg.addColorStop(0, '#facc15');
+          tBg.addColorStop(0.18, '#8b5cf6');
+          tBg.addColorStop(0.55, '#1e1b4b');
+          tBg.addColorStop(1, '#04050e');
+          ctx.fillStyle = tBg;
+          ctx.fillRect(0, 0, W, H);
+
+          // 22 Receding 3D Astrolabe & Nebula Tunnel Rings
+          const numRings = 22;
+          const tPhase = ((elapsed - 580) * 0.0024) % 1;
+          for (let i = 0; i < numRings; i++) {
+            const z = ((i / numRings) + (1 - tPhase)) % 1;
+            const depth = Math.max(0.06, z);
+            const radius = (110 + Math.pow(1 - depth, 2.35) * 1450) * scale;
+            const ringAlpha = Math.sin(depth * Math.PI) * 0.92 * tunAlpha;
+            if (ringAlpha <= 0.02) continue;
+            ctx.save();
+            ctx.globalAlpha = ringAlpha;
+            ctx.translate(vpX + swayX * depth * 0.4, vpY + swayY * depth * 0.4);
+            ctx.rotate((i % 2 === 0 ? 1 : -1) * elapsed * 0.0028 + i * 0.4);
+            ctx.strokeStyle = i % 3 === 0 ? '#facc15' : (i % 2 === 0 ? '#8b5cf6' : '#e0f2fe');
+            ctx.shadowColor = i % 3 === 0 ? '#facc15' : '#8b5cf6';
+            ctx.shadowBlur = 18;
+            ctx.lineWidth = (2.5 + (1 - depth) * 7.5) * scale;
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, Math.PI * 2);
+            ctx.stroke();
+            if (i % 2 === 0) {
+              ctx.setLineDash([20, 18]);
+              ctx.lineWidth = 2 * scale;
+              ctx.beginPath();
+              ctx.arc(0, 0, radius * 0.92, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+            ctx.restore();
+          }
+
+          // 120 Radial Warp Star-Streaks
+          for (const st of zoeWarpStreaks) {
+            st.z -= st.speed;
+            if (st.z <= 0.05) st.z += 0.95;
+            const r1 = (1 - st.z) * W * 0.72;
+            const r2 = Math.max(8, r1 - st.len * W * 0.55);
+            ctx.save();
+            ctx.globalAlpha = tunAlpha * Math.min(1, (1 - st.z) * 1.5);
+            ctx.strokeStyle = st.col;
+            ctx.lineWidth = st.w * (1.4 - st.z * 0.6) * scale;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(vpX + Math.cos(st.angle) * r2, vpY + Math.sin(st.angle) * r2);
+            ctx.lineTo(vpX + Math.cos(st.angle) * r1, vpY + Math.sin(st.angle) * r1);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 16 Tumbling Golden Arcane Spellbook Pages
+          for (const pg of zoePages) {
+            pg.z -= pg.speed;
+            pg.rot += pg.vrot;
+            if (pg.z <= 0.08) pg.z += 0.92;
+            const dist = (1 - pg.z) * W * 0.58 + 70 * scale;
+            const px = vpX + Math.cos(pg.angle) * dist;
+            const py = vpY + Math.sin(pg.angle) * dist * 0.68;
+            const ps = pg.size * (0.45 + (1 - pg.z) * 1.15) * scale;
+            ctx.save();
+            ctx.globalAlpha = tunAlpha * Math.sin(pg.z * Math.PI) * 0.85;
+            ctx.translate(px, py);
+            ctx.rotate(pg.rot);
+            ctx.fillStyle = pg.gold ? '#fef3c7' : '#e0f2fe';
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2;
+            ctx.fillRect(-ps * 0.55, -ps * 0.75, ps * 1.1, ps * 1.5);
+            ctx.strokeRect(-ps * 0.55, -ps * 0.75, ps * 1.1, ps * 1.5);
+            ctx.restore();
+          }
+
+          // Zoe surfing exuberantly down the Wormhole Tunnel
+          const tunImg = (zoeWhFrames[1] && zoeWhFrames[1].complete && zoeWhFrames[1].naturalWidth > 0) ? zoeWhFrames[1] : zoeUltPoseImg;
+          if (tunImg && tunImg.complete && tunImg.naturalWidth > 0) {
+            const surfP = (elapsed - 640) / 900;
+            const zx = cx + Math.sin(surfP * Math.PI * 1.4) * 145 * scale;
+            const zy = cy + Math.cos(surfP * Math.PI * 1.8) * 58 * scale;
+            zoeTail.push({ x: zx - 45 * scale, y: zy + 20 * scale });
+            if (zoeTail.length > 18) zoeTail.shift();
+            for (let i = 1; i < zoeTail.length; i++) {
+              const frac = i / zoeTail.length;
+              ctx.save();
+              ctx.globalAlpha = frac * 0.88 * tunAlpha;
+              ctx.strokeStyle = i % 2 === 0 ? '#facc15' : '#c084fc';
+              ctx.lineWidth = (8 + frac * 34) * scale;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(zoeTail[i - 1].x, zoeTail[i - 1].y);
+              ctx.lineTo(zoeTail[i].x, zoeTail[i].y);
+              ctx.stroke();
+              ctx.restore();
+            }
+            const dh = (560 + Math.sin(surfP * Math.PI) * 120) * scale;
+            const dw = dh * (tunImg.naturalWidth / tunImg.naturalHeight);
+            ctx.save();
+            ctx.globalAlpha = tunAlpha;
+            ctx.translate(zx, zy);
+            ctx.rotate(Math.sin(surfP * Math.PI * 2) * 0.16);
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 32;
+            ctx.drawImage(tunImg, -dw * 0.5, -dh * 0.5, dw, dh);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // ACT III & IV: Exit Wormhole Burst + Acrobatic Emerge + Cheeky Wink Hero Pose (1460..2850ms)
+        const exitX = W * 0.36;
+        const exitY = H * 0.49;
+        if (elapsed >= 1460) {
+          const exitOpen = elapsed < 2260
+            ? Math.max(0, Math.min(1, (elapsed - 1460) / 260))
+            : Math.max(0, 1 - (elapsed - 2260) / 520);
+          drawWormholePortal(exitX, exitY, 310 * scale, -elapsed * 0.0055, exitOpen, sceneAlpha, false);
+          drawWormholePortal(exitX, exitY, 310 * scale, -elapsed * 0.0055, exitOpen, sceneAlpha, true);
+
+          // Shockwave ring bursting out of Exit Wormhole
+          if (elapsed >= 1480 && elapsed < 1940) {
+            const swP = (elapsed - 1480) / 460;
+            ctx.save();
+            ctx.globalAlpha = (1 - swP) * 0.85 * sceneAlpha;
+            ctx.strokeStyle = '#facc15';
+            ctx.shadowColor = '#8b5cf6';
+            ctx.shadowBlur = 24;
+            ctx.lineWidth = (12 - swP * 9) * scale;
+            ctx.beginPath();
+            ctx.arc(exitX, exitY, (120 + swP * 680) * scale, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Orbiting Sleepy Trouble Bubble (E)
+          const bOut = Math.min(1, (elapsed - 1500) / 440);
+          const bubX = exitX + 430 * scale * bOut + Math.cos(elapsed * 0.005) * 24;
+          const bubY = exitY - 210 * scale * bOut + Math.sin(elapsed * 0.006) * 20;
+          ctx.save();
+          ctx.globalAlpha = sceneAlpha * 0.92;
+          const bG = ctx.createRadialGradient(bubX - 8, bubY - 8, 4, bubX, bubY, 44 * scale);
+          bG.addColorStop(0, '#e0f2fe');
+          bG.addColorStop(0.52, '#8b5cf6');
+          bG.addColorStop(1, 'rgba(139, 92, 246, 0)');
+          ctx.fillStyle = bG;
+          ctx.beginPath();
+          ctx.arc(bubX, bubY, 44 * scale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(bubX, bubY, 34 * scale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Acrobatic Emerge (1480..2080ms) crossfading into cheeky Wink landing (1920..2850ms)
+          const emergeP = 1 - Math.pow(1 - Math.max(0, Math.min(1, (elapsed - 1480) / 420)), 3);
+          const landX = exitX + emergeP * (W * 0.21) - outroP * 110 * scale;
+          const landY = exitY - Math.sin(emergeP * Math.PI) * 70 * scale + Math.sin(elapsed * 0.007) * 14 * scale;
+          const winkMix = Math.max(0, Math.min(1, (elapsed - 1900) / 180));
+
+          const emImg = (zoeWhFrames[2] && zoeWhFrames[2].complete && zoeWhFrames[2].naturalWidth > 0) ? zoeWhFrames[2] : zoeUltPoseImg;
+          const wkImg = (zoeWhFrames[3] && zoeWhFrames[3].complete && zoeWhFrames[3].naturalWidth > 0) ? zoeWhFrames[3] : zoeUltPoseImg;
+
+          if (emImg && emImg.complete && emImg.naturalWidth > 0 && winkMix < 0.99) {
+            const dh = 740 * scale * (0.36 + 0.64 * emergeP);
+            const dw = dh * (emImg.naturalWidth / emImg.naturalHeight);
+            ctx.save();
+            ctx.globalAlpha = sceneAlpha * (1 - winkMix);
+            ctx.translate(landX, landY);
+            ctx.rotate((1 - emergeP) * -0.45);
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 28;
+            ctx.drawImage(emImg, -dw * 0.5, -dh * 0.5, dw, dh);
+            ctx.restore();
+          }
+
+          if (wkImg && wkImg.complete && wkImg.naturalWidth > 0 && winkMix > 0.01) {
+            const dh = 760 * scale * (0.94 + 0.06 * winkMix - outroP * 0.14);
+            const dw = dh * (wkImg.naturalWidth / wkImg.naturalHeight);
+            ctx.save();
+            ctx.globalAlpha = sceneAlpha * winkMix;
+            ctx.translate(landX + 18 * scale, landY);
+            ctx.rotate(Math.sin(elapsed * 0.004) * 0.035);
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 30;
+            ctx.drawImage(wkImg, -dw * 0.5, -dh * 0.5, dw, dh);
+            ctx.restore();
+          }
+        }
+
+        // Twinkling Celestial Stars outside the full-screen tunnel peak
+        if (elapsed < 720 || elapsed > 1440) {
+          for (const s of zoeStars) {
+            if (elapsed < s.delay) continue;
+            s.x += s.vx * 0.45;
+            s.y += s.vy;
+            s.rot += s.vrot;
+            if (s.x > W + 40) s.x = -30;
+            const tw = 0.6 + 0.4 * Math.sin(elapsed * 0.015 + s.twinkle);
+            drawPolarisStar(s.x, s.y, s.size, s.rot, s.col, sceneAlpha * tw * 0.9);
+          }
+        }
+
+        // Singularity Cut-Point Flash (1220..1580ms, peaks at ~1400ms to cover OBS scene swap seamlessly)
+        if (elapsed >= 1220 && elapsed <= 1580) {
+          const fp = Math.sin(((elapsed - 1220) / 360) * Math.PI);
+          if (fp > 0.01) {
+            const fG = ctx.createRadialGradient(cx, cy, 28, cx, cy, W * 0.9);
+            fG.addColorStop(0, 'rgba(255, 255, 255, ' + (0.98 * fp).toFixed(3) + ')');
+            fG.addColorStop(0.38, 'rgba(250, 204, 21, ' + (0.72 * fp).toFixed(3) + ')');
+            fG.addColorStop(0.75, 'rgba(139, 92, 246, ' + (0.46 * fp).toFixed(3) + ')');
+            fG.addColorStop(1, 'rgba(30, 27, 75, 0)');
+            ctx.fillStyle = fG;
+            ctx.fillRect(0, 0, W, H);
+          }
+        }
+
+        animId = requestAnimationFrame(drawArcanistZoeUlt);
+      }
+
+      let kaynStart = 0;
+      let kaynSparks = [];
+      let kaynEq = [];
+      function spawnHeartsteelKaynUlt() {
+        kaynStart = performance.now();
+        const W = canvas.width;
+        const H = canvas.height;
+        const cols = ['#00f0ff', '#ff1e56', '#facc15', '#ffffff'];
+        kaynEq = Array.from({ length: 30 }, (_, i) => ({ phase: i * 0.5, speed: 0.018 + (i % 4) * 0.004 }));
+        kaynSparks = Array.from({ length: 100 }, (_, i) => {
+          const a = (i / 100) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+          const sp = 10 + Math.random() * 24;
+          return {
+            x: W * 0.5,
+            y: H * 0.5,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            size: 5 + Math.random() * 14,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.22,
+            col: cols[i % cols.length],
+            delay: 780 + Math.random() * 240
+          };
+        });
+      }
+
+      function drawScytheSlashArc(cx, cy, angle, progress, col, glowCol, thickness, alpha) {
+        if (alpha <= 0.01 || progress <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        const span = 1850 * Math.min(1, progress);
+        const startX = -925;
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = glowCol;
+        ctx.shadowBlur = 32;
+        ctx.beginPath();
+        ctx.moveTo(startX, 0);
+        ctx.quadraticCurveTo(startX + span * 0.5, -thickness, startX + span, 0);
+        ctx.quadraticCurveTo(startX + span * 0.5, thickness * 0.45, startX, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawHeartsteelKaynUlt() {
+        const elapsed = performance.now() - kaynStart;
+        const W = canvas.width;
+        const H = canvas.height;
+        const cx = W * 0.5;
+        const cy = H * 0.5;
+        ctx.clearRect(0, 0, W, H);
+
+        // 2400ms HEARTSTEEL Kayn Dual Shadow × Rhaast Scythe X-Slash (OBS cut 980..1360ms):
+        // 0..360ms     : Obsidian concert arena sweeps in + Kayn lunges forward with scythe
+        // 360..820ms   : Sweeping Cyan/Crimson laser beams + pounding Bass EQ build
+        // 820..1680ms  : X-SLASH! Electric Cyan slash (820ms) + Rhaast Crimson slash (960ms) + heavy shake + sparks
+        // 1680..2380ms : Smooth fade to 100% transparent
+        const introP = Math.max(0, Math.min(1, elapsed / 320));
+        const slash1P = elapsed >= 800 ? Math.max(0, Math.min(1, (elapsed - 800) / 360)) : 0;
+        const slash2P = elapsed >= 940 ? Math.max(0, Math.min(1, (elapsed - 940) / 360)) : 0;
+        const outroP = elapsed > 1680 ? Math.max(0, Math.min(1, (elapsed - 1680) / 680)) : 0;
+        const sceneAlpha = elapsed < 240 ? introP : (1 - outroP);
+
+        let shakeX = 0;
+        let shakeY = 0;
+        if (elapsed >= 820 && elapsed < 1560) {
+          const sDec = Math.max(0, 1 - (elapsed - 820) / 740);
+          shakeX = Math.sin(elapsed * 0.24) * 18 * sDec;
+          shakeY = Math.cos(elapsed * 0.31) * 14 * sDec;
+        }
+
+        ctx.save();
+        ctx.translate(shakeX, shakeY);
+
+        // 1. Concert Obsidian Stage + Split Cyan (Left) / Crimson (Right) Spotlights + Bass EQ
+        if (sceneAlpha > 0.005) {
+          ctx.save();
+          ctx.globalAlpha = sceneAlpha;
+          const bgG = ctx.createLinearGradient(0, 0, W, H);
+          bgG.addColorStop(0, '#041222');
+          bgG.addColorStop(0.5, '#090b16');
+          bgG.addColorStop(1, '#220612');
+          ctx.fillStyle = bgG;
+          ctx.fillRect(-30, -30, W + 60, H + 60);
+
+          // Split laser cones
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          for (let i = 0; i < 6; i++) {
+            const isCyan = i < 3;
+            const originX = isCyan ? W * (0.1 + i * 0.1) : W * (0.65 + (i - 3) * 0.12);
+            const col = isCyan ? 'rgba(0, 240, 255, ' : 'rgba(255, 30, 86, ';
+            const sway = Math.sin(elapsed * 0.004 + i) * 140;
+            const lG = ctx.createLinearGradient(originX, 0, cx + sway, H);
+            lG.addColorStop(0, col + '0.38)');
+            lG.addColorStop(1, col + '0)');
+            ctx.fillStyle = lG;
+            ctx.beginPath();
+            ctx.moveTo(originX - 24, 0); ctx.lineTo(originX + 24, 0);
+            ctx.lineTo(cx + sway + 190, H); ctx.lineTo(cx + sway - 140, H);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Pounding Bottom 30-Band Bass EQ
+          const bw = W / kaynEq.length;
+          for (let i = 0; i < kaynEq.length; i++) {
+            const bar = kaynEq[i];
+            const hRatio = 0.25 + 0.75 * Math.abs(Math.sin(elapsed * bar.speed + bar.phase));
+            const bh = (36 + (slash1P > 0 ? 110 : 40)) * hRatio * sceneAlpha;
+            const g = ctx.createLinearGradient(0, H - bh, 0, H);
+            g.addColorStop(0, i % 2 === 0 ? '#00f0ff' : '#ff1e56');
+            g.addColorStop(1, '#facc15');
+            ctx.fillStyle = g;
+            ctx.fillRect(i * bw + 4, H - bh, bw - 8, bh);
+          }
+          ctx.restore();
+        }
+
+        // 2. Kayn AAA Sprite Lunge + Chromatic Cyan/Crimson Ghost Afterimages
+        const lungeP = 1 - Math.pow(1 - Math.min(1, elapsed / 380), 3);
+        const scale = Math.min(W / 1920, H / 1080);
+        const kaynX = cx + (1 - lungeP) * 280 - outroP * 180;
+        const kaynY = cy + 24 * scale;
+        if (kaynUltPoseImg.complete && kaynUltPoseImg.naturalWidth > 0 && sceneAlpha > 0.01) {
+          const dh = 840 * scale * (0.72 + lungeP * 0.34);
+          const dw = dh * (kaynUltPoseImg.naturalWidth / kaynUltPoseImg.naturalHeight);
+          // Chromatic dual afterimages on lunge / slash
+          const ghostOff = (1 - lungeP) * 90 + (slash1P > 0 ? Math.sin(elapsed * 0.05) * 26 : 8);
+          for (const [gx, col] of [[-ghostOff, '#00f0ff'], [ghostOff, '#ff1e56']]) {
+            ctx.save();
+            ctx.globalAlpha = sceneAlpha * 0.32;
+            ctx.translate(kaynX + gx, kaynY);
+            ctx.shadowColor = col;
+            ctx.shadowBlur = 24;
+            ctx.drawImage(kaynUltPoseImg, -dw * 0.5, -dh * 0.52, dw, dh);
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.globalAlpha = sceneAlpha;
+          ctx.translate(kaynX, kaynY);
+          ctx.shadowColor = elapsed > 940 ? '#ff1e56' : '#00f0ff';
+          ctx.shadowBlur = 28 + slash1P * 26;
+          ctx.drawImage(kaynUltPoseImg, -dw * 0.5, -dh * 0.52, dw, dh);
+          ctx.restore();
+        }
+
+        // 3. Dual Diagonal Scythe X-Slashes (Cyan + Crimson)
+        const slashEnv = elapsed < 1580 ? 1 : Math.max(0, 1 - (elapsed - 1580) / 540);
+        drawScytheSlashArc(cx, cy, -0.46, slash1P, '#00f0ff', '#00f0ff', 76 * scale, slashEnv);
+        drawScytheSlashArc(cx, cy, 0.46, slash2P, '#ff1e56', '#ff1e56', 84 * scale, slashEnv);
+
+        // 4. Erupting Concert Sparks & Metallic Shards
+        for (const sp of kaynSparks) {
+          if (elapsed < sp.delay) continue;
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.rot += sp.vrot;
+          drawPolarisStar(sp.x, sp.y, sp.size, sp.rot, sp.col, sceneAlpha * 0.92);
+        }
+
+        // 5. Dual-Neon X-Flash Cut-Point (980..1360ms)
+        if (elapsed >= 980 && elapsed <= 1360) {
+          const fp = Math.sin(((elapsed - 980) / 380) * Math.PI);
+          if (fp > 0.01) {
+            const fG = ctx.createRadialGradient(cx, cy, 24, cx, cy, W * 0.84);
+            fG.addColorStop(0, 'rgba(255, 255, 255, ' + (0.94 * fp).toFixed(3) + ')');
+            fG.addColorStop(0.38, 'rgba(0, 240, 255, ' + (0.58 * fp).toFixed(3) + ')');
+            fG.addColorStop(0.72, 'rgba(255, 30, 86, ' + (0.45 * fp).toFixed(3) + ')');
+            fG.addColorStop(1, 'rgba(9, 11, 22, 0)');
+            ctx.fillStyle = fG;
+            ctx.fillRect(-30, -30, W + 60, H + 60);
+          }
+        }
+
+        ctx.restore();
+        animId = requestAnimationFrame(drawHeartsteelKaynUlt);
       }
 
       function resetCustomMedia(isInit) {
@@ -5767,28 +7005,42 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
           }
           spawnBubbles();
           drawBubbles();
+        } else if (activeEffect === 'kda-all-out') {
+          stage.classList.add('canvas-only');
+          spawnKdaSeraphineEncore();
+          drawKdaSeraphineEncore();
+          timer = setTimeout(() => {
+            stage.classList.remove('playing');
+            stage.classList.remove('canvas-only');
+            if (animId) cancelAnimationFrame(animId);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            notifyTransitionDone();
+          }, 2450);
+          return;
         } else if (activeEffect === 'arcanist-zoe') {
-          if (customVideo) {
-            customVideo.src = '/api/theme-asset/zoe-arcanist-transition.mp4?t=' + Date.now();
-            customVideo.muted = true;
-            customVideo.load();
-            customVideo.currentTime = 0;
-            customVideo.style.display = 'block';
-            customVideo.onended = () => resetCustomMedia();
-            customVideo.onerror = () => {
-              resetCustomMedia();
-              spawnBubbles();
-              drawBubbles();
-            };
-            customVideo.play().catch(() => {});
-            timer = setTimeout(() => {
-              stage.classList.remove('playing');
-              resetCustomMedia();
-            }, 2400);
-            return;
-          }
-          spawnBubbles();
-          drawBubbles();
+          stage.classList.add('canvas-only');
+          spawnArcanistZoeUlt();
+          drawArcanistZoeUlt();
+          timer = setTimeout(() => {
+            stage.classList.remove('playing');
+            stage.classList.remove('canvas-only');
+            if (animId) cancelAnimationFrame(animId);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            notifyTransitionDone();
+          }, 2850);
+          return;
+        } else if (activeEffect === 'heartsteel-kayn') {
+          stage.classList.add('canvas-only');
+          spawnHeartsteelKaynUlt();
+          drawHeartsteelKaynUlt();
+          timer = setTimeout(() => {
+            stage.classList.remove('playing');
+            stage.classList.remove('canvas-only');
+            if (animId) cancelAnimationFrame(animId);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            notifyTransitionDone();
+          }, 2400);
+          return;
         } else if (activeEffect === 'winterblessed-senna') {
           stage.classList.add('canvas-only');
           spawnWinterblessedUlt();
@@ -5799,7 +7051,7 @@ const OBS_SCENE_TRANSITION_HTML = `<!DOCTYPE html>
             if (animId) cancelAnimationFrame(animId);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             notifyTransitionDone();
-          }, 2650);
+          }, 3400);
           return;
         } else if (activeEffect === 'pandemonium-kindred') {
           stage.classList.add('canvas-only');
