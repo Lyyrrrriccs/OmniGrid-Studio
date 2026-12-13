@@ -3293,6 +3293,7 @@ window.omnichat.onChatMessage((msg) => {
     ['.govee-lights-box', 'cfgTab_obs'],
     ['.obs-alerts-box', 'cfgTab_obs'],
     ['.tts-box', 'cfgTab_obs'],
+    ['.streamer-x-box', 'cfgTab_companion'],
     ['.tablet-box', 'cfgTab_companion'],
     ['.streamdeck-box', 'cfgTab_companion'],
     ['.voice-control-box', 'cfgTab_companion'],
@@ -3366,6 +3367,7 @@ window.omnichat.onChatMessage((msg) => {
     ['.automod-box', '14', ''],
     ['.custom-commands-box', '14', ''],
     ['.tablet-box', '10', ''],
+    ['.streamer-x-box', '7', ''],
     ['.streamdeck-box', '7', ''],
     ['.peripherals-box', '8', ''],
     ['.perf-settings-box', '20', ''],
@@ -11521,4 +11523,657 @@ window.omnichat.discordLiveGet?.().then((r) => renderDiscordLiveStatus(r?.state)
       micStatusEl.textContent = `📋 Kopiert: ${url} (im Stream Deck als Website → Hintergrund-GET einfügen!)`;
     }
   });
+})();
+
+// --- RØDE STREAMER X STUDIO (macOS & Windows + Web MIDI SMART Pads) ---
+(function initStreamerXStudio() {
+  if (!window.omnichat?.streamerXGet) return;
+
+  const osBadgeEl = document.getElementById('sxOsBadge');
+  const usbBadgeEl = document.getElementById('sxUsbBadge');
+  const elgatoCapBadgeEl = document.getElementById('sxElgatoCapBadge');
+  const camLinkBadgeEl = document.getElementById('sxCamLinkBadge');
+  const midiBadgeEl = document.getElementById('sxMidiBadge');
+  const hwReportEl = document.getElementById('sxHardwareReport');
+  const driverHintEl = document.getElementById('sxDriverHint');
+  const btnScanEl = document.getElementById('btnSxScan');
+  const btnMicTestEl = document.getElementById('btnSxMicTest');
+  const meterFillEl = document.getElementById('sxMicMeterFill');
+  const meterLabelEl = document.getElementById('sxMicMeterLabel');
+
+  const selSceneEl = document.getElementById('sxObsScene');
+  const selUsbModeEl = document.getElementById('sxUsbMode');
+  const selResEl = document.getElementById('sxVideoRes');
+  const inpVidNameEl = document.getElementById('sxVideoInputName');
+  const inpMicNameEl = document.getElementById('sxMicInputName');
+  const inpSecNameEl = document.getElementById('sxSecondaryInputName');
+  const chkVideoEl = document.getElementById('sxChkVideo');
+  const chkMicEl = document.getElementById('sxChkMic');
+  const chkSecEl = document.getElementById('sxChkSecondary');
+  const chkVodEl = document.getElementById('sxChkVodProtect');
+  const chkBindMuteEl = document.getElementById('sxChkBindMicMute');
+  const chkBindAvatarEl = document.getElementById('sxChkBindAvatar');
+  const btnRunObsEl = document.getElementById('btnSxRunObsSetup');
+  const obsReportEl = document.getElementById('sxObsSetupReport');
+
+  const inpElgatoCapNameEl = document.getElementById('sxElgatoCapName');
+  const selElgatoCapResEl = document.getElementById('sxElgatoCapRes');
+  const chkElgatoCapAudioEl = document.getElementById('sxChkElgatoCapAudio');
+  const btnSetupElgatoCapEl = document.getElementById('btnSxSetupElgatoCap');
+  const inpCamLinkNameEl = document.getElementById('sxCamLinkName');
+  const selCamLinkResEl = document.getElementById('sxCamLinkRes');
+  const chkCamLinkAudioEl = document.getElementById('sxChkCamLinkAudio');
+  const btnSetupCamLinkEl = document.getElementById('btnSxSetupCamLink');
+  const btnSetupAllDetectedEl = document.getElementById('btnSxSetupAllDetected');
+  const elgatoReportEl = document.getElementById('sxElgatoSetupReport');
+
+  const chkMidiEnabledEl = document.getElementById('sxChkMidiEnabled');
+  const selMidiPortEl = document.getElementById('sxMidiPort');
+  const bankBarEl = document.getElementById('sxBankBar');
+  const padGridEl = document.getElementById('sxPadGrid');
+  const midiMonitorEl = document.getElementById('sxMidiMonitor');
+  const btnSavePadsEl = document.getElementById('btnSxSavePads');
+
+  const PAD_ACTIONS = [
+    ['obs-mic', '🎙️ OBS Mic-Mute umschalten'],
+    ['clip-and-marker', '🎬 Twitch Clip + Stream-Marker'],
+    ['obs-replay', '⏪ OBS Replay-Buffer speichern'],
+    ['emote-burst', '✨ Chat Emote-Burst'],
+    ['obs-transition', '⚡ Szenen-Transition auslösen'],
+    ['obs-scene', '🎮 Zu OBS-Szene wechseln'],
+    ['sound', '🔊 Soundboard SFX abspielen'],
+    ['teleprompter-toggle', '📜 Teleprompter ein/aus'],
+    ['avatar-toggle', '🎭 Avatar-Studio ein/aus'],
+    ['toggle-poll', '📊 Umfrage ein/aus'],
+    ['test-alert', '🔔 Stream-Alert testen'],
+    ['stream-screen', '☕ Screen (starting/brb/ending)'],
+    ['obs-record', '⏺️ OBS Aufnahme Start/Stop'],
+    ['obs-stream', '🔴 OBS Stream Start/Stop'],
+    ['pin-last', '📌 Letzte Nachricht anpinnen'],
+    ['unpin', '❌ Pin ausblenden'],
+    ['clear-chat', '🗑️ Chat leeren'],
+    ['send', '💬 Chat-Nachricht senden'],
+    ['lol-map-cover', '🗺️ LoL Map-Cover an/aus'],
+    ['voice-listen', '🗣️ Sprachbefehl starten']
+  ];
+
+  let sxConfig = null;
+  let sxProfile = null;
+  let midiAccess = null;
+  let learningSlotIdx = null;
+  let detectedBrowserMicId = '';
+  let lastMidiTriggerAt = new Map();
+  let lastCaptureHw = { streamerX: { found: false }, elgatoCapture: { found: false }, camLink: { found: false } };
+  let hwDeviceChangeTimer = null;
+  let micCtx = null;
+  let micStream = null;
+  let micRaf = 0;
+
+  function setBadge(el, text, cls) {
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('ok', 'warn');
+    if (cls) el.classList.add(cls);
+  }
+
+  function applyConfigToUi(cfg, profile, obsState) {
+    sxConfig = cfg;
+    if (profile) {
+      sxProfile = profile;
+      setBadge(osBadgeEl, `💻 ${profile.osLabel} (${profile.midiBackend})`, 'ok');
+      if (driverHintEl) {
+        driverHintEl.textContent = `${profile.osLabel}: ${(profile.videoKinds || [])[0] || ''} + ${profile.audioKind || ''}`;
+      }
+    }
+    if (selSceneEl && Array.isArray(obsState?.scenes)) {
+      const prev = cfg.setupSceneName || obsState.currentScene || '';
+      selSceneEl.innerHTML = '';
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = obsState.currentScene ? `Aktuelle Szene (${obsState.currentScene})` : '(Aktuelle OBS-Szene)';
+      selSceneEl.appendChild(defOpt);
+      for (const sc of obsState.scenes) {
+        const opt = document.createElement('option');
+        opt.value = sc;
+        opt.textContent = sc;
+        if (sc === prev) opt.selected = true;
+        selSceneEl.appendChild(opt);
+      }
+    }
+    if (selUsbModeEl) selUsbModeEl.value = cfg.dualUsbMode === 'dual' ? 'dual' : 'single';
+    if (selResEl) selResEl.value = cfg.videoResolution || '1920x1080';
+    if (inpVidNameEl) inpVidNameEl.value = cfg.videoInputName || 'Streamer X Video (HDMI)';
+    if (inpMicNameEl) inpMicNameEl.value = cfg.micInputName || 'Streamer X Mic (Main)';
+    if (inpSecNameEl) inpSecNameEl.value = cfg.secondaryInputName || 'Streamer X Secondary / Chat';
+    if (chkVideoEl) chkVideoEl.checked = cfg.createVideo !== false;
+    if (chkMicEl) chkMicEl.checked = cfg.createMic !== false;
+    if (chkSecEl) chkSecEl.checked = Boolean(cfg.createSecondary);
+    if (chkVodEl) chkVodEl.checked = cfg.protectVodTrack !== false;
+    if (chkBindMuteEl) chkBindMuteEl.checked = cfg.bindObsMicMute !== false;
+    if (chkBindAvatarEl) chkBindAvatarEl.checked = Boolean(cfg.bindAvatarMic);
+    if (inpElgatoCapNameEl) inpElgatoCapNameEl.value = cfg.elgatoCaptureInputName || 'Elgato Capture Card';
+    if (selElgatoCapResEl) selElgatoCapResEl.value = cfg.elgatoCaptureResolution || '1920x1080';
+    if (chkElgatoCapAudioEl) chkElgatoCapAudioEl.checked = cfg.elgatoCaptureIncludeAudio !== false;
+    if (inpCamLinkNameEl) inpCamLinkNameEl.value = cfg.camLinkInputName || 'Elgato Cam Link (Kamera)';
+    if (selCamLinkResEl) selCamLinkResEl.value = cfg.camLinkResolution || '1920x1080';
+    if (chkCamLinkAudioEl) chkCamLinkAudioEl.checked = Boolean(cfg.camLinkIncludeAudio);
+    if (chkMidiEnabledEl) chkMidiEnabledEl.checked = cfg.midiEnabled !== false;
+    renderBankButtons();
+    renderPadGrid();
+    refreshMidiPortDropdown();
+  }
+
+  function renderBankButtons() {
+    if (!bankBarEl || !sxConfig) return;
+    for (const btn of bankBarEl.querySelectorAll('.sx-bank-btn')) {
+      const bNum = Number(btn.dataset.sxBank);
+      btn.classList.toggle('active', bNum === sxConfig.activeBank);
+    }
+  }
+
+  function flashPadCard(slotIdx) {
+    if (!padGridEl) return;
+    const card = padGridEl.querySelector(`.sx-pad-card[data-slot="${slotIdx}"]`);
+    if (!card) return;
+    card.classList.remove('triggered');
+    void card.offsetWidth;
+    card.classList.add('triggered');
+    setTimeout(() => card.classList.remove('triggered'), 320);
+  }
+
+  function renderPadGrid() {
+    if (!padGridEl || !sxConfig) return;
+    padGridEl.innerHTML = '';
+    const activeBank = sxConfig.activeBank || 1;
+    sxConfig.pads.forEach((pad, globalIdx) => {
+      if (pad.bank !== activeBank) return;
+      const card = document.createElement('div');
+      card.className = 'sx-pad-card' + (learningSlotIdx === globalIdx ? ' learning' : '');
+      card.dataset.slot = String(globalIdx);
+      card.style.setProperty('--pad-col', pad.color || '#f59e0b');
+
+      const top = document.createElement('div');
+      top.className = 'sx-pad-top';
+      const title = document.createElement('span');
+      title.className = 'sx-pad-title';
+      title.textContent = `SMART Pad ${pad.padIndex + 1} (Bank ${pad.bank})`;
+      const pill = document.createElement('span');
+      pill.className = 'sx-pad-midi-pill';
+      pill.textContent = learningSlotIdx === globalIdx
+        ? '🎯 Drücke Hardware-Pad…'
+        : `Ch ${pad.midiChannel + 1} • ${pad.midiType === 'cc' ? 'CC' : 'Note'} ${pad.midiNumber}`;
+      top.append(title, pill);
+
+      const row1 = document.createElement('div');
+      row1.className = 'sx-pad-row';
+      const inpLbl = document.createElement('input');
+      inpLbl.type = 'text';
+      inpLbl.value = pad.label || '';
+      inpLbl.placeholder = 'Pad-Name…';
+      inpLbl.addEventListener('input', () => { pad.label = inpLbl.value; });
+
+      const inpCol = document.createElement('input');
+      inpCol.type = 'color';
+      inpCol.className = 'sx-pad-color';
+      inpCol.value = pad.color || '#f59e0b';
+      inpCol.addEventListener('input', () => {
+        pad.color = inpCol.value;
+        card.style.setProperty('--pad-col', pad.color);
+      });
+      row1.append(inpLbl, inpCol);
+
+      const row2 = document.createElement('div');
+      row2.className = 'sx-pad-row';
+      const selAct = document.createElement('select');
+      for (const [val, text] of PAD_ACTIONS) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = text;
+        if (val === pad.action) opt.selected = true;
+        selAct.appendChild(opt);
+      }
+      selAct.addEventListener('change', () => { pad.action = selAct.value; });
+      row2.appendChild(selAct);
+
+      const row3 = document.createElement('div');
+      row3.className = 'sx-pad-row';
+      const inpParam = document.createElement('input');
+      inpParam.type = 'text';
+      inpParam.value = pad.param || '';
+      inpParam.placeholder = 'Optionaler Parameter (Szene, SFX, Text…)';
+      inpParam.addEventListener('input', () => { pad.param = inpParam.value; });
+
+      const btnLearn = document.createElement('button');
+      btnLearn.type = 'button';
+      btnLearn.className = 'btn-sm';
+      btnLearn.textContent = learningSlotIdx === globalIdx ? '⏳ Stop' : '🎯 Learn';
+      btnLearn.title = 'MIDI-Learn: Drücke dein physisches Streamer X SMART Pad';
+      btnLearn.addEventListener('click', () => {
+        learningSlotIdx = learningSlotIdx === globalIdx ? null : globalIdx;
+        renderPadGrid();
+        if (midiMonitorEl && learningSlotIdx !== null) {
+          midiMonitorEl.textContent = `🎯 MIDI-Learn aktiv für Pad ${pad.padIndex + 1} (Bank ${pad.bank}) — jetzt physisches Pad drücken!`;
+        }
+      });
+
+      const btnTest = document.createElement('button');
+      btnTest.type = 'button';
+      btnTest.className = 'btn-sm';
+      btnTest.textContent = '▶ Test';
+      btnTest.title = 'Aktion sofort auslösen';
+      btnTest.addEventListener('click', () => {
+        flashPadCard(globalIdx);
+        window.omnichat.streamerXTriggerPad({ action: pad.action, param: pad.param });
+      });
+
+      row3.append(inpParam, btnLearn, btnTest);
+      card.append(top, row1, row2, row3);
+      padGridEl.appendChild(card);
+    });
+  }
+
+  function refreshMidiPortDropdown() {
+    if (!selMidiPortEl || !midiAccess) return;
+    const savedPort = sxConfig?.midiPortName || '';
+    const inputs = Array.from(midiAccess.inputs.values());
+    selMidiPortEl.innerHTML = '';
+    const autoOpt = document.createElement('option');
+    autoOpt.value = '';
+    autoOpt.textContent = inputs.length
+      ? `✨ Auto (RØDE / alle ${inputs.length} MIDI-Eingänge)`
+      : '✨ Auto (kein MIDI-Gerät erkannt — RØDE Central Pad-Modus = MIDI prüfen)';
+    selMidiPortEl.appendChild(autoOpt);
+
+    let rodeFound = null;
+    for (const inp of inputs) {
+      const opt = document.createElement('option');
+      opt.value = inp.name || inp.id;
+      opt.textContent = `${inp.name || 'MIDI Device'}${inp.manufacturer ? ` (${inp.manufacturer})` : ''}`;
+      if (opt.value === savedPort) opt.selected = true;
+      selMidiPortEl.appendChild(opt);
+      if (/streamer\s*x|r[oø]de/i.test(`${inp.name} ${inp.manufacturer}`)) {
+        rodeFound = inp.name || 'Streamer X MIDI';
+      }
+    }
+
+    if (rodeFound) {
+      setBadge(midiBadgeEl, `🎹 MIDI bereit: ${rodeFound}`, 'ok');
+    } else if (inputs.length > 0) {
+      setBadge(midiBadgeEl, `🎹 ${inputs.length} MIDI-Port(s) aktiv`, 'ok');
+    } else {
+      setBadge(midiBadgeEl, '🎹 MIDI aktiv (warte auf Streamer X)', 'warn');
+    }
+  }
+
+  function handleMidiMessage(portName, ev) {
+    const data = ev?.data;
+    if (!data || data.length < 2) return;
+    const status = data[0] & 0xf0;
+    const channel = data[0] & 0x0f;
+    const number = data[1];
+    const value = data.length > 2 ? data[2] : 127;
+
+    // Only react to Note On (0x90, vel > 0) or Control Change press (0xB0, val >= 64)
+    let midiType = '';
+    if (status === 0x90 && value > 0) midiType = 'note';
+    else if (status === 0xb0 && value >= 64) midiType = 'cc';
+    else return;
+
+    if (!sxConfig || sxConfig.midiEnabled === false) return;
+    const targetPort = (sxConfig.midiPortName || '').trim().toLowerCase();
+    if (targetPort && !String(portName || '').toLowerCase().includes(targetPort)) return;
+
+    const sig = `${midiType}:${channel}:${number}`;
+    if (midiMonitorEl) {
+      midiMonitorEl.textContent = `🎹 MIDI von "${portName}": Ch ${channel + 1} • ${midiType === 'cc' ? 'CC' : 'Note'} ${number} (Wert ${value})`;
+    }
+
+    if (learningSlotIdx !== null && sxConfig.pads[learningSlotIdx]) {
+      const slot = sxConfig.pads[learningSlotIdx];
+      slot.midiType = midiType;
+      slot.midiChannel = channel;
+      slot.midiNumber = number;
+      if (sxConfig.activeBank !== slot.bank) sxConfig.activeBank = slot.bank;
+      const doneIdx = learningSlotIdx;
+      learningSlotIdx = null;
+      renderBankButtons();
+      renderPadGrid();
+      flashPadCard(doneIdx);
+      saveCurrentConfig();
+      if (midiMonitorEl) {
+        midiMonitorEl.textContent = `✅ Gelernt: Pad ${slot.padIndex + 1} (Bank ${slot.bank}) = Ch ${channel + 1} • ${midiType.toUpperCase()} ${number}`;
+      }
+      return;
+    }
+
+    const now = performance.now();
+    if (now - (lastMidiTriggerAt.get(sig) || 0) < 140) return;
+    lastMidiTriggerAt.set(sig, now);
+
+    const matchedIdx = sxConfig.pads.findIndex(
+      (p) => p.midiType === midiType && p.midiChannel === channel && p.midiNumber === number
+    );
+    if (matchedIdx !== -1) {
+      const matched = sxConfig.pads[matchedIdx];
+      flashPadCard(matchedIdx);
+      window.omnichat.streamerXTriggerPad({ action: matched.action, param: matched.param });
+    }
+  }
+
+  function attachMidiListeners() {
+    if (!midiAccess) return;
+    for (const inp of midiAccess.inputs.values()) {
+      inp.onmidimessage = (ev) => handleMidiMessage(inp.name || 'MIDI', ev);
+    }
+    refreshMidiPortDropdown();
+  }
+
+  async function initWebMidi() {
+    if (typeof navigator.requestMIDIAccess !== 'function') {
+      setBadge(midiBadgeEl, '🎹 Web MIDI nicht unterstützt', 'warn');
+      return;
+    }
+    try {
+      midiAccess = await navigator.requestMIDIAccess({ sysex: false });
+      attachMidiListeners();
+      midiAccess.onstatechange = () => attachMidiListeners();
+    } catch (err) {
+      setBadge(midiBadgeEl, '🎹 MIDI blockiert', 'warn');
+    }
+  }
+
+  async function scanHardware() {
+    if (btnScanEl) btnScanEl.textContent = '⏳ Scanne…';
+    try {
+      const [sysRes, mediaList] = await Promise.all([
+        window.omnichat.streamerXScan(),
+        navigator.mediaDevices?.enumerateDevices ? navigator.mediaDevices.enumerateDevices().catch(() => []) : Promise.resolve([])
+      ]);
+      const allHw = sysRes?.captureHardware || { streamerX: sysRes?.hardware || {} };
+      const sxHw = allHw.streamerX || {};
+      const elCapHw = allHw.elgatoCapture || {};
+      const camLinkHw = allHw.camLink || {};
+      if (sysRes?.profile) {
+        setBadge(osBadgeEl, `💻 ${sysRes.profile.osLabel} (${sysRes.profile.midiBackend})`, 'ok');
+      }
+
+      const sxVideos = mediaList.filter((d) => d.kind === 'videoinput' && /streamer\s*x|r[oø]de/i.test(d.label || ''));
+      const sxMics = mediaList.filter((d) => d.kind === 'audioinput' && /streamer\s*x|r[oø]de/i.test(d.label || ''));
+      const elgatoVideos = mediaList.filter((d) => d.kind === 'videoinput' && /game\s*capture|hd60|4k\s*x|4k60|4k\s*pro|capture\s*neo|elgato(?!.*cam\s*link|.*facecam|.*wave)/i.test(d.label || ''));
+      const elgatoAudios = mediaList.filter((d) => d.kind === 'audioinput' && /game\s*capture|hd60|4k\s*x|4k60|4k\s*pro|capture\s*neo|elgato(?!.*cam\s*link|.*wave)/i.test(d.label || ''));
+      const camLinkVideos = mediaList.filter((d) => d.kind === 'videoinput' && /cam\s*link/i.test(d.label || ''));
+      const camLinkAudios = mediaList.filter((d) => d.kind === 'audioinput' && /cam\s*link/i.test(d.label || ''));
+
+      const mainMic = sxMics.find((d) => !/secondary|chat/i.test(d.label || '')) || sxMics[0] || null;
+      detectedBrowserMicId = mainMic?.deviceId || '';
+
+      const sxFound = Boolean(sxHw.found || sxVideos.length || sxMics.length);
+      const elCapFound = Boolean(elCapHw.found || elgatoVideos.length || elgatoAudios.length);
+      const camLinkFound = Boolean(camLinkHw.found || camLinkVideos.length || camLinkAudios.length);
+      lastCaptureHw = {
+        streamerX: { ...sxHw, found: sxFound },
+        elgatoCapture: { ...elCapHw, found: elCapFound },
+        camLink: { ...camLinkHw, found: camLinkFound }
+      };
+
+      if (sxFound) {
+        setBadge(
+          usbBadgeEl,
+          sxHw.speedWarning ? `⚠️ Streamer X USB 2.0 (${sxHw.speedLabel})` : `🔌 Streamer X (${sxHw.speedLabel || 'erkannt'})`,
+          sxHw.speedWarning ? 'warn' : 'ok'
+        );
+      } else {
+        setBadge(usbBadgeEl, '🔌 Streamer X: nicht erkannt', '');
+      }
+
+      if (elCapFound) {
+        const capName = elCapHw.devices?.[0]?.name || elgatoVideos[0]?.label || 'Elgato Capture';
+        setBadge(
+          elgatoCapBadgeEl,
+          elCapHw.speedWarning ? `⚠️ ${capName} USB 2.0!` : `🎮 ${capName} (${elCapHw.speedLabel || 'erkannt'})`,
+          elCapHw.speedWarning ? 'warn' : 'ok'
+        );
+      } else {
+        setBadge(elgatoCapBadgeEl, '🎮 Elgato Capture: nicht erkannt', '');
+      }
+
+      if (camLinkFound) {
+        const clName = camLinkHw.devices?.[0]?.name || camLinkVideos[0]?.label || 'Cam Link';
+        setBadge(
+          camLinkBadgeEl,
+          camLinkHw.speedWarning ? `⚠️ ${clName} USB 2.0!` : `📷 ${clName} (${camLinkHw.speedLabel || 'erkannt'})`,
+          camLinkHw.speedWarning ? 'warn' : 'ok'
+        );
+      } else {
+        setBadge(camLinkBadgeEl, '📷 Cam Link: nicht erkannt', '');
+      }
+
+      const lines = [];
+      const detectedSys = Array.isArray(allHw.allDevices) ? allHw.allDevices : [];
+      if (detectedSys.length) {
+        lines.push(`✅ USB / PCIe Hardware: ${detectedSys.map((d) => `${d.name}${d.speed ? ` [${d.speed}]` : ''}`).join(' • ')}`);
+        if (sxHw.speedWarning || elCapHw.speedWarning || camLinkHw.speedWarning) {
+          lines.push('⚠️ USB 2.0 Warnung: Mindestens ein Capture-Gerät hängt nur an USB 2.0 — für volle 4K/60fps bitte direkt an USB 3.0 / USB-C SuperSpeed anschließen!');
+        }
+      } else if (!sxFound && !elCapFound && !camLinkFound) {
+        lines.push('ℹ️ Kein Streamer X, Elgato Capture oder Cam Link per USB/PCIe aktiv gefunden (Hot-Plug aktiv — einfach anstecken).');
+      }
+      const allVids = [...sxVideos, ...elgatoVideos, ...camLinkVideos];
+      const allAuds = [...sxMics, ...elgatoAudios, ...camLinkAudios];
+      lines.push(`🎥 Browser Video-Capture: ${allVids.length ? allVids.map((v) => v.label).join(' • ') : '—'}`);
+      lines.push(`🎙️ Browser Audio-Inputs: ${allAuds.length ? allAuds.map((m) => m.label).join(' • ') : '—'}`);
+      if (hwReportEl) hwReportEl.textContent = lines.join('\n');
+
+      if (selSceneEl && Array.isArray(sysRes?.scenes)) {
+        const curVal = selSceneEl.value || sxConfig?.setupSceneName || '';
+        selSceneEl.innerHTML = '<option value="">(Aktuelle OBS-Szene)</option>';
+        for (const sc of sysRes.scenes) {
+          const opt = document.createElement('option');
+          opt.value = sc;
+          opt.textContent = sc;
+          if (sc === curVal) opt.selected = true;
+          selSceneEl.appendChild(opt);
+        }
+      }
+      attachMidiListeners();
+    } finally {
+      if (btnScanEl) btnScanEl.textContent = '🔍 Hardware & MIDI scannen';
+    }
+  }
+
+  function gatherUiConfig() {
+    const cur = sxConfig || { pads: [] };
+    return {
+      ...cur,
+      midiEnabled: chkMidiEnabledEl ? chkMidiEnabledEl.checked : true,
+      midiPortName: selMidiPortEl ? selMidiPortEl.value : '',
+      setupSceneName: selSceneEl ? selSceneEl.value : '',
+      dualUsbMode: selUsbModeEl ? selUsbModeEl.value : 'single',
+      videoResolution: selResEl ? selResEl.value : '1920x1080',
+      videoInputName: inpVidNameEl?.value.trim() || 'Streamer X Video (HDMI)',
+      micInputName: inpMicNameEl?.value.trim() || 'Streamer X Mic (Main)',
+      secondaryInputName: inpSecNameEl?.value.trim() || 'Streamer X Secondary / Chat',
+      createVideo: chkVideoEl ? chkVideoEl.checked : true,
+      createMic: chkMicEl ? chkMicEl.checked : true,
+      createSecondary: chkSecEl ? chkSecEl.checked : false,
+      protectVodTrack: chkVodEl ? chkVodEl.checked : true,
+      bindObsMicMute: chkBindMuteEl ? chkBindMuteEl.checked : true,
+      bindAvatarMic: chkBindAvatarEl ? chkBindAvatarEl.checked : false,
+      elgatoCaptureInputName: inpElgatoCapNameEl?.value.trim() || 'Elgato Capture Card',
+      elgatoCaptureResolution: selElgatoCapResEl ? selElgatoCapResEl.value : '1920x1080',
+      elgatoCaptureIncludeAudio: chkElgatoCapAudioEl ? chkElgatoCapAudioEl.checked : true,
+      camLinkInputName: inpCamLinkNameEl?.value.trim() || 'Elgato Cam Link (Kamera)',
+      camLinkResolution: selCamLinkResEl ? selCamLinkResEl.value : '1920x1080',
+      camLinkIncludeAudio: chkCamLinkAudioEl ? chkCamLinkAudioEl.checked : false
+    };
+  }
+
+  async function saveCurrentConfig() {
+    const nextCfg = gatherUiConfig();
+    const res = await window.omnichat.streamerXSave(nextCfg);
+    if (res?.ok && res.config) {
+      sxConfig = res.config;
+    }
+    return res;
+  }
+
+  function stopMicMeter() {
+    if (micRaf) cancelAnimationFrame(micRaf);
+    micRaf = 0;
+    if (micStream) {
+      for (const tr of micStream.getTracks()) tr.stop();
+      micStream = null;
+    }
+    if (micCtx) {
+      micCtx.close().catch(() => {});
+      micCtx = null;
+    }
+    if (meterFillEl) meterFillEl.style.width = '0%';
+    if (meterLabelEl) meterLabelEl.textContent = '-- dB';
+    if (btnMicTestEl) btnMicTestEl.textContent = '🎙️ Live Mic-Pegel testen';
+  }
+
+  btnMicTestEl?.addEventListener('click', async () => {
+    if (micStream) {
+      stopMicMeter();
+      return;
+    }
+    try {
+      const audioConstraints = detectedBrowserMicId ? { deviceId: { ideal: detectedBrowserMicId } } : true;
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
+      micCtx = new AudioContext();
+      const srcNode = micCtx.createMediaStreamSource(micStream);
+      const analyser = micCtx.createAnalyser();
+      analyser.fftSize = 512;
+      srcNode.connect(analyser);
+      const buf = new Float32Array(analyser.fftSize);
+      if (btnMicTestEl) btnMicTestEl.textContent = '⏹️ Mic-Test stoppen';
+
+      const tick = () => {
+        if (!micStream) return;
+        analyser.getFloatTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+        const rms = Math.sqrt(sum / buf.length);
+        const db = rms > 0.00001 ? Math.max(-60, Math.round(20 * Math.log10(rms))) : -60;
+        const pct = Math.max(0, Math.min(100, Math.round(((db + 60) / 60) * 100)));
+        if (meterFillEl) meterFillEl.style.width = `${pct}%`;
+        if (meterLabelEl) meterLabelEl.textContent = `${db} dB`;
+        micRaf = requestAnimationFrame(tick);
+      };
+      micRaf = requestAnimationFrame(tick);
+    } catch (err) {
+      stopMicMeter();
+      if (hwReportEl) hwReportEl.textContent = `❌ Mic-Zugriff fehlgeschlagen: ${err.message}`;
+    }
+  });
+
+  selUsbModeEl?.addEventListener('change', () => {
+    if (chkSecEl) chkSecEl.checked = selUsbModeEl.value === 'dual';
+  });
+
+  bankBarEl?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.sx-bank-btn');
+    if (!btn || !sxConfig) return;
+    sxConfig.activeBank = Number(btn.dataset.sxBank) || 1;
+    learningSlotIdx = null;
+    renderBankButtons();
+    renderPadGrid();
+  });
+
+  selMidiPortEl?.addEventListener('change', () => saveCurrentConfig());
+  chkMidiEnabledEl?.addEventListener('change', () => saveCurrentConfig());
+  btnScanEl?.addEventListener('click', scanHardware);
+
+  btnSavePadsEl?.addEventListener('click', async () => {
+    const res = await saveCurrentConfig();
+    if (midiMonitorEl) {
+      midiMonitorEl.textContent = res?.ok ? '✅ SMART-Pad Mapping gespeichert & sofort aktiv!' : '❌ Fehler beim Speichern.';
+    }
+  });
+
+  btnRunObsEl?.addEventListener('click', async () => {
+    if (!obsReportEl) return;
+    btnRunObsEl.disabled = true;
+    btnRunObsEl.textContent = '⏳ Richte OBS-Quellen ein…';
+    try {
+      const opts = {
+        ...gatherUiConfig(),
+        avatarMicDeviceId: detectedBrowserMicId
+      };
+      const res = await window.omnichat.streamerXObsSetup(opts);
+      if (!res?.ok) {
+        obsReportEl.textContent = `❌ ${res?.error || 'OBS Setup fehlgeschlagen. Läuft OBS mit aktiviertem WebSocket?'}`;
+        return;
+      }
+      const r = res.results || {};
+      const summary = [`✅ Setup in OBS-Szene "${res.sceneName}" fertig (${res.platform}):`];
+      if (r.video) summary.push(`🎥 ${r.video.inputName} (${r.video.inputKind}) → ${r.video.matchedDeviceName || 'Quelle angelegt (Gerät in OBS ggf. wählen)'}`);
+      if (r.mic) summary.push(`🎙️ ${r.mic.inputName} (${r.mic.inputKind}) → ${r.mic.matchedDeviceName || 'Quelle angelegt'}`);
+      if (r.secondary) summary.push(`🔊 ${r.secondary.inputName} → ${r.secondary.matchedDeviceName || 'Quelle angelegt'}${r.secondary.vodProtected ? ' [VOD Spur 2 geschützt]' : ''}`);
+      obsReportEl.textContent = summary.join('\n');
+    } finally {
+      btnRunObsEl.disabled = false;
+      btnRunObsEl.textContent = '⚡ Streamer X jetzt in OBS automatisch einrichten';
+    }
+  });
+
+  async function runCaptureSetup(target, triggerBtn, defaultBtnText) {
+    if (!elgatoReportEl || !window.omnichat.captureHwObsSetup) return;
+    if (triggerBtn) {
+      triggerBtn.disabled = true;
+      triggerBtn.textContent = '⏳ Richte OBS-Quellen ein…';
+    }
+    try {
+      const capFound = lastCaptureHw?.elgatoCapture?.found;
+      const clFound = lastCaptureHw?.camLink?.found;
+      const elgatoTarget = target === 'all'
+        ? (capFound && clFound ? 'both' : capFound ? 'elgato-capture' : clFound ? 'cam-link' : 'both')
+        : target;
+      const res = await window.omnichat.captureHwObsSetup({
+        ...gatherUiConfig(),
+        target,
+        includeStreamerX: target === 'all' ? Boolean(lastCaptureHw?.streamerX?.found) : false,
+        elgatoTarget,
+        avatarMicDeviceId: detectedBrowserMicId
+      });
+      if (!res?.ok) {
+        elgatoReportEl.textContent = `❌ ${res?.error || 'OBS Setup fehlgeschlagen. Läuft OBS mit aktiviertem WebSocket?'}`;
+        return;
+      }
+      const r = res.results || {};
+      const fmtLine = (icon, item) => `${icon} ${item.inputName} (${item.inputKind}) → ${item.matchedDeviceName || 'Quelle angelegt (Gerät ggf. in OBS wählen)'}`;
+      const lines = [`✅ Setup in OBS-Szene "${res.sceneName}" fertig (${res.platform}):`];
+      if (r.video) lines.push(fmtLine('🎥', r.video));
+      if (r.mic) lines.push(fmtLine('🎙️', r.mic));
+      if (r.secondary) lines.push(fmtLine('🔊', r.secondary));
+      if (r.elgatoVideo) lines.push(fmtLine('🎮', r.elgatoVideo));
+      if (r.elgatoAudio) lines.push(fmtLine('🔊', r.elgatoAudio));
+      if (r.camLinkVideo) lines.push(fmtLine('📷', r.camLinkVideo));
+      if (r.camLinkAudio) lines.push(fmtLine('🔊', r.camLinkAudio));
+      elgatoReportEl.textContent = lines.join('\n');
+    } finally {
+      if (triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.textContent = defaultBtnText;
+      }
+    }
+  }
+
+  btnSetupElgatoCapEl?.addEventListener('click', () => runCaptureSetup('elgato-capture', btnSetupElgatoCapEl, '🎮 Elgato Capture Card einrichten'));
+  btnSetupCamLinkEl?.addEventListener('click', () => runCaptureSetup('cam-link', btnSetupCamLinkEl, '📷 Cam Link einrichten'));
+  btnSetupAllDetectedEl?.addEventListener('click', () => runCaptureSetup('all', btnSetupAllDetectedEl, '✨ Alle erkannten Capture- & Audio-Geräte in OBS einrichten'));
+
+  navigator.mediaDevices?.addEventListener?.('devicechange', () => {
+    clearTimeout(hwDeviceChangeTimer);
+    hwDeviceChangeTimer = setTimeout(() => scanHardware(), 500);
+  });
+
+  window.omnichat.streamerXGet().then((res) => {
+    if (res?.ok && res.config) {
+      applyConfigToUi(res.config, res.profile, res.obsState);
+    }
+    initWebMidi();
+    scanHardware();
+  }).catch(() => {});
 })();

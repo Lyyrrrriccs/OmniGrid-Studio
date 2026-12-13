@@ -1015,6 +1015,201 @@ class ObsWsClient extends EventEmitter {
     return { ok: true, inputKind, inputSettings, properties, errors };
   }
 
+  async _prepareCaptureBindContext(sceneName = '') {
+    if (!this.state.connected) {
+      throw new Error('OBS WebSocket ist nicht verbunden.');
+    }
+    const targetScene = String(sceneName || this.state.currentScene || this.state.scenes?.[0] || '').trim();
+    if (!targetScene) {
+      throw new Error('Keine aktive OBS-Szene gefunden.');
+    }
+    const { kinds } = await this.getInputKinds().catch(() => ({ kinds: [] }));
+    const availableKinds = new Set(Array.isArray(kinds) ? kinds : []);
+    const listRes = await this.call('GetInputList').catch(() => ({ inputs: [] }));
+    const existingInputs = new Map(
+      (Array.isArray(listRes?.inputs) ? listRes.inputs : []).map((inp) => [String(inp.inputName || '').toLowerCase(), inp])
+    );
+
+    const ensureAndBind = async ({ inputName, candidateKinds, propCandidates, matchRe, fallbackRe = null, extraSettings = {} }) => {
+      const cleanName = String(inputName || '').trim();
+      if (!cleanName) return { ok: false, skipped: true };
+      const prev = existingInputs.get(cleanName.toLowerCase());
+      let created = false;
+      const chosenKind = prev?.inputKind || candidateKinds.find((k) => availableKinds.has(k)) || candidateKinds[0];
+
+      if (!prev) {
+        await this.createInput({
+          sceneName: targetScene,
+          inputName: cleanName,
+          inputKind: chosenKind,
+          inputSettings: extraSettings
+        });
+        created = true;
+      }
+
+      let matchedProp = '';
+      let items = [];
+      for (const prop of propCandidates) {
+        const pRes = await this.getInputPropertyItems(cleanName, prop);
+        if (pRes.ok && Array.isArray(pRes.items) && pRes.items.length > 0) {
+          matchedProp = prop;
+          items = pRes.items.filter((it) => it && it.itemEnabled !== false);
+          break;
+        }
+      }
+
+      let matchedItem = null;
+      if (items.length > 0) {
+        matchedItem = items.find((it) => matchRe.test(String(it.itemName || '')) || matchRe.test(String(it.itemValue || '')));
+        if (!matchedItem && fallbackRe) {
+          matchedItem = items.find((it) => fallbackRe.test(String(it.itemName || '')) || fallbackRe.test(String(it.itemValue || '')));
+        }
+      }
+
+      if (matchedItem && matchedProp) {
+        await this.setInputSettings(cleanName, {
+          ...extraSettings,
+          [matchedProp]: matchedItem.itemValue
+        }, true);
+      } else if (Object.keys(extraSettings).length > 0 && !created) {
+        await this.setInputSettings(cleanName, extraSettings, true).catch(() => {});
+      }
+
+      return {
+        ok: true,
+        inputName: cleanName,
+        inputKind: chosenKind,
+        created,
+        matchedDeviceName: matchedItem ? String(matchedItem.itemName || matchedItem.itemValue || '') : '',
+        matchedDeviceValue: matchedItem ? String(matchedItem.itemValue ?? '') : '',
+        deviceCount: items.length
+      };
+    };
+
+    return { targetScene, ensureAndBind };
+  }
+
+  async setupStreamerXSources(opts = {}) {
+    const { targetScene, ensureAndBind } = await this._prepareCaptureBindContext(opts.sceneName);
+
+    const isMac = process.platform === 'darwin';
+    const isWin = process.platform === 'win32';
+    const results = {};
+
+    if (opts.createVideo !== false) {
+      const videoKinds = isMac ? ['av_capture_input_v2', 'av_capture_input'] : isWin ? ['dshow_input'] : ['v4l2_input'];
+      const extraVideo = isWin
+        ? { res_type: 1, resolution: String(opts.videoResolution || '1920x1080') }
+        : {};
+      results.video = await ensureAndBind({
+        inputName: opts.videoInputName || 'Streamer X Video (HDMI)',
+        candidateKinds: videoKinds,
+        propCandidates: ['device', 'video_device_id', 'device_id'],
+        matchRe: /streamer\s*x|r[oø]de/i,
+        extraSettings: extraVideo
+      });
+    }
+
+    if (opts.createMic !== false) {
+      const audioKinds = isMac ? ['coreaudio_input_capture'] : isWin ? ['wasapi_input_capture'] : ['pulse_input_capture'];
+      const micName = opts.micInputName || 'Streamer X Mic (Main)';
+      results.mic = await ensureAndBind({
+        inputName: micName,
+        candidateKinds: audioKinds,
+        propCandidates: ['device_id', 'device'],
+        matchRe: /streamer\s*x.*(main|mic|input)/i,
+        fallbackRe: /streamer\s*x(?!.*secondary|.*chat|.*hdmi)/i
+      });
+      if (opts.bindObsMicMute !== false) {
+        this.micName = micName;
+      }
+    }
+
+    if (opts.createSecondary) {
+      const audioKinds = isMac ? ['coreaudio_input_capture'] : isWin ? ['wasapi_input_capture'] : ['pulse_input_capture'];
+      const secName = opts.secondaryInputName || 'Streamer X Secondary / Chat';
+      results.secondary = await ensureAndBind({
+        inputName: secName,
+        candidateKinds: audioKinds,
+        propCandidates: ['device_id', 'device'],
+        matchRe: /streamer\s*x.*(secondary|chat|hdmi)/i,
+        fallbackRe: /streamer\s*x.*(usb|aux)/i
+      });
+      if (opts.protectVodTrack) {
+        try {
+          await this.setInputVodMusicOnly(secName, true);
+          results.secondary.vodProtected = true;
+        } catch (e) {}
+      }
+    }
+
+    await this.refreshState().catch(() => {});
+    return {
+      ok: true,
+      sceneName: targetScene,
+      platform: process.platform,
+      results
+    };
+  }
+
+  async setupElgatoCaptureSources(opts = {}) {
+    const target = String(opts.target || 'both').toLowerCase();
+    const { targetScene, ensureAndBind } = await this._prepareCaptureBindContext(opts.sceneName);
+    const isMac = process.platform === 'darwin';
+    const isWin = process.platform === 'win32';
+    const videoKinds = isMac ? ['av_capture_input_v2', 'av_capture_input'] : isWin ? ['dshow_input'] : ['v4l2_input'];
+    const videoProps = isMac ? ['device', 'device_id'] : ['video_device_id', 'device_id'];
+    const audioKinds = isMac ? ['coreaudio_input_capture'] : isWin ? ['wasapi_input_capture'] : ['pulse_input_capture'];
+    const audioProps = ['device_id', 'device'];
+    const results = {};
+
+    if (target === 'elgato-capture' || target === 'both') {
+      const capRe = /game\s*capture|hd60|4k\s*x|4k60|4k\s*pro|capture\s*neo|elgato(?!.*cam\s*link|.*facecam|.*wave|.*stream\s*deck)/i;
+      results.elgatoVideo = await ensureAndBind({
+        inputName: opts.elgatoCaptureInputName || 'Elgato Capture Card',
+        candidateKinds: videoKinds,
+        propCandidates: videoProps,
+        matchRe: capRe,
+        extraSettings: isWin ? { res_type: 1, resolution: String(opts.elgatoCaptureResolution || '1920x1080') } : {}
+      });
+      if (opts.elgatoCaptureIncludeAudio !== false) {
+        results.elgatoAudio = await ensureAndBind({
+          inputName: opts.elgatoCaptureAudioName || 'Elgato Capture Audio (HDMI)',
+          candidateKinds: audioKinds,
+          propCandidates: audioProps,
+          matchRe: /game\s*capture|hd60|4k\s*x|4k60|4k\s*pro|capture\s*neo|elgato(?!.*cam\s*link|.*wave)/i
+        });
+      }
+    }
+
+    if (target === 'cam-link' || target === 'both') {
+      results.camLinkVideo = await ensureAndBind({
+        inputName: opts.camLinkInputName || 'Elgato Cam Link (Kamera)',
+        candidateKinds: videoKinds,
+        propCandidates: videoProps,
+        matchRe: /cam\s*link/i,
+        extraSettings: isWin ? { res_type: 1, resolution: String(opts.camLinkResolution || '1920x1080') } : {}
+      });
+      if (opts.camLinkIncludeAudio === true) {
+        results.camLinkAudio = await ensureAndBind({
+          inputName: opts.camLinkAudioName || 'Elgato Cam Link Audio',
+          candidateKinds: audioKinds,
+          propCandidates: audioProps,
+          matchRe: /cam\s*link/i
+        });
+      }
+    }
+
+    await this.refreshState().catch(() => {});
+    return {
+      ok: true,
+      sceneName: targetScene,
+      platform: process.platform,
+      target,
+      results
+    };
+  }
+
   async disableMultitrackVideoConflict() {
     // Prevents OBS Studio 30.2+ / 31+ popup:
     // "Keine Konfigurations-URL für die aktuelle Plattform verfügbar" ("No configuration URL available")
