@@ -24,6 +24,7 @@ const { VoiceControlBridge, normalizeVoiceConfig } = require('./voice_control');
 const { LocalMicVoiceListener, parseVoiceCommand } = require('./mic_voice_commands');
 const themePacks = require('./theme_packs');
 const { AutoSceneSwitcher } = require('./auto_scene_switcher');
+const streamerX = require('./streamer_x');
 
 const autoUpdater = new GitHubAutoUpdater((st) => broadcastToWindows('updater-state', st));
 const multiRelay = new MultiStreamRelay();
@@ -1146,6 +1147,7 @@ function getDefaultConfig() {
         toggleCompact: 'CommandOrControl+Alt+K'
       }
     },
+    streamerX: streamerX.normalizeStreamerXConfig(),
     twitchEnabled: true,
     twitchChannel: '',
     twitchUsername: '',
@@ -1191,7 +1193,8 @@ function loadConfig(forceReload = false) {
         ...defaults,
         ...parsed,
         appearance: mergedAppearance,
-        emoteSettings: { ...defaults.emoteSettings, ...(parsed.emoteSettings || {}) }
+        emoteSettings: { ...defaults.emoteSettings, ...(parsed.emoteSettings || {}) },
+        streamerX: streamerX.normalizeStreamerXConfig(parsed.streamerX)
       };
       return cachedConfig;
     }
@@ -1253,7 +1256,7 @@ function createMainWindow() {
 
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   mainWindow.webContents.session.setPermissionRequestHandler((_wc, permission, callback) => {
-    if (permission === 'media' || permission === 'camera' || permission === 'microphone') {
+    if (permission === 'media' || permission === 'camera' || permission === 'microphone' || permission === 'midi' || permission === 'midiSysex') {
       return callback(true);
     }
     callback(false);
@@ -3453,6 +3456,30 @@ app.whenReady().then(async () => {
 
     if (act === 'obs-mic') {
       return await obsWs.toggleMicMute(params.input || body.inputName || '');
+    }
+
+    if (act === 'obs-transition') {
+      const want = String(params.id || params.name || body.id || body.name || '').trim().toLowerCase();
+      const rules = normalizeObsTransitionRules(loadConfig().obsSceneTransition);
+      const found = (want && rules.find((r) => String(r.id || '').toLowerCase() === want || String(r.label || '').toLowerCase() === want))
+        || rules.find((r) => r.enabled !== false)
+        || rules[0];
+      if (found) {
+        triggerTransitionRule(found);
+        return { ok: true, mode: found.mode, label: found.label || found.id };
+      }
+      obsServer.broadcastSceneTransition(want ? { mode: 'theme', effect: want } : { mode: 'theme' });
+      return { ok: true, mode: 'theme' };
+    }
+
+    if (act === 'teleprompter-toggle') {
+      const isOpen = Boolean(teleprompterWindow && !teleprompterWindow.isDestroyed());
+      return isOpen ? closeTeleprompterWindow() : openTeleprompterWindow();
+    }
+
+    if (act === 'avatar-toggle') {
+      const isOpen = Boolean(avatarWindow && !avatarWindow.isDestroyed());
+      return isOpen ? closeAvatarStudioWindow() : openAvatarStudioWindow();
     }
 
     if (act === 'go-live') {
@@ -6039,7 +6066,7 @@ app.whenReady().then(async () => {
   let pendingHidTarget = null;
 
   session.defaultSession.setPermissionCheckHandler((_webContents, permission) => {
-    if (permission === 'hid') return true;
+    if (permission === 'hid' || permission === 'midi' || permission === 'midiSysex' || permission === 'media') return true;
     return false;
   });
 
@@ -6141,7 +6168,9 @@ app.whenReady().then(async () => {
                       nameLow.includes('wooting') ||
                       nameLow.includes('elgato') ||
                       nameLow.includes('cherry') ||
-                      nameLow.includes('keychron');
+                      nameLow.includes('keychron') ||
+                      nameLow.includes('rode') ||
+                      nameLow.includes('streamer x');
                     if (isInput || it.vendor_id) {
                       devices.push({
                         name: it._name,
@@ -6191,6 +6220,173 @@ app.whenReady().then(async () => {
         resolve({ ok: true, devices: [] });
       }
     });
+  });
+
+  ipcMain.handle('streamer-x-get', () => {
+    const cfg = loadConfig();
+    return {
+      ok: true,
+      config: streamerX.normalizeStreamerXConfig(cfg.streamerX),
+      platform: process.platform,
+      profile: streamerX.getOsSetupProfile(),
+      obsState: obsWs.getState()
+    };
+  });
+
+  ipcMain.handle('streamer-x-save', (_ev, nextSx) => {
+    const cfg = loadConfig();
+    cfg.streamerX = streamerX.normalizeStreamerXConfig({ ...(cfg.streamerX || {}), ...(nextSx || {}) });
+    saveConfig(cfg);
+    return { ok: true, config: cfg.streamerX };
+  });
+
+  ipcMain.handle('streamer-x-scan', async () => {
+    const captureHardware = await streamerX.detectCaptureHardware();
+    const st = obsWs.getState();
+    return {
+      ok: true,
+      hardware: captureHardware.streamerX,
+      captureHardware,
+      platform: process.platform,
+      profile: streamerX.getOsSetupProfile(),
+      obsConnected: Boolean(st?.connected),
+      scenes: Array.isArray(st?.scenes) ? st.scenes : []
+    };
+  });
+
+  ipcMain.handle('streamer-x-obs-setup', async (_ev, opts = {}) => {
+    try {
+      const cfg = loadConfig();
+      const merged = streamerX.normalizeStreamerXConfig({ ...(cfg.streamerX || {}), ...(opts || {}) });
+      cfg.streamerX = merged;
+
+      if (merged.bindObsMicMute && merged.micInputName) {
+        cfg.obsWs = { ...(cfg.obsWs || {}), micName: merged.micInputName };
+      }
+      if (merged.bindAvatarMic && opts.avatarMicDeviceId) {
+        cfg.avatar = { ...(cfg.avatar || {}), micDeviceId: String(opts.avatarMicDeviceId) };
+      }
+      saveConfig(cfg);
+
+      const conn = await ensureObsWsConnected();
+      if (!conn.ok) {
+        return { ok: false, error: conn.error || 'OBS WebSocket nicht verbunden.' };
+      }
+
+      const res = await obsWs.setupStreamerXSources({
+        sceneName: merged.setupSceneName,
+        videoInputName: merged.videoInputName,
+        micInputName: merged.micInputName,
+        secondaryInputName: merged.secondaryInputName,
+        videoResolution: merged.videoResolution,
+        createVideo: merged.createVideo,
+        createMic: merged.createMic,
+        createSecondary: merged.createSecondary,
+        bindObsMicMute: merged.bindObsMicMute,
+        protectVodTrack: merged.protectVodTrack
+      });
+
+      appendDiagLog('obs', 'info', `🎛️ RØDE Streamer X Setup in OBS-Szene "${res.sceneName}" ausgeführt (${res.platform}).`);
+      return { ok: true, ...res, config: merged };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  ipcMain.handle('capture-hw-obs-setup', async (_ev, opts = {}) => {
+    try {
+      const cfg = loadConfig();
+      const merged = streamerX.normalizeStreamerXConfig({ ...(cfg.streamerX || {}), ...(opts || {}) });
+      cfg.streamerX = merged;
+      if (merged.bindObsMicMute && merged.micInputName && opts.includeStreamerX) {
+        cfg.obsWs = { ...(cfg.obsWs || {}), micName: merged.micInputName };
+      }
+      if (merged.bindAvatarMic && opts.avatarMicDeviceId && opts.includeStreamerX) {
+        cfg.avatar = { ...(cfg.avatar || {}), micDeviceId: String(opts.avatarMicDeviceId) };
+      }
+      saveConfig(cfg);
+
+      const conn = await ensureObsWsConnected();
+      if (!conn.ok) {
+        return { ok: false, error: conn.error || 'OBS WebSocket nicht verbunden.' };
+      }
+
+      const target = String(opts.target || 'both').toLowerCase();
+      const combinedResults = {};
+      let finalSceneName = merged.setupSceneName || '';
+
+      if (target === 'all' && opts.includeStreamerX) {
+        const sxRes = await obsWs.setupStreamerXSources({
+          sceneName: merged.setupSceneName,
+          videoInputName: merged.videoInputName,
+          micInputName: merged.micInputName,
+          secondaryInputName: merged.secondaryInputName,
+          videoResolution: merged.videoResolution,
+          createVideo: merged.createVideo,
+          createMic: merged.createMic,
+          createSecondary: merged.createSecondary,
+          bindObsMicMute: merged.bindObsMicMute,
+          protectVodTrack: merged.protectVodTrack
+        });
+        finalSceneName = sxRes.sceneName || finalSceneName;
+        Object.assign(combinedResults, sxRes.results || {});
+      }
+
+      const elgatoTarget = target === 'all' ? (String(opts.elgatoTarget || 'both')) : target;
+      if (elgatoTarget && elgatoTarget !== 'none') {
+        const elRes = await obsWs.setupElgatoCaptureSources({
+          target: elgatoTarget,
+          sceneName: finalSceneName || merged.setupSceneName,
+          elgatoCaptureInputName: merged.elgatoCaptureInputName,
+          elgatoCaptureAudioName: merged.elgatoCaptureAudioName,
+          elgatoCaptureResolution: merged.elgatoCaptureResolution,
+          elgatoCaptureIncludeAudio: merged.elgatoCaptureIncludeAudio,
+          camLinkInputName: merged.camLinkInputName,
+          camLinkAudioName: merged.camLinkAudioName,
+          camLinkResolution: merged.camLinkResolution,
+          camLinkIncludeAudio: merged.camLinkIncludeAudio
+        });
+        finalSceneName = elRes.sceneName || finalSceneName;
+        Object.assign(combinedResults, elRes.results || {});
+      }
+
+      appendDiagLog('obs', 'info', `🎮📷 Capture-Hardware Setup (${target}) in OBS-Szene "${finalSceneName}" ausgeführt (${process.platform}).`);
+      return {
+        ok: true,
+        sceneName: finalSceneName,
+        platform: process.platform,
+        target,
+        results: combinedResults,
+        config: merged
+      };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  ipcMain.handle('streamer-x-trigger-pad', async (_ev, payload = {}) => {
+    const action = String(payload?.action || '').trim();
+    const param = String(payload?.param || '').trim();
+    if (!action) return { ok: false, error: 'Keine Pad-Aktion definiert.' };
+    if (!obsServer.onStreamDeckApi) return { ok: false, error: 'Action-Router nicht bereit.' };
+
+    const params = {};
+    if (action === 'obs-scene') params.name = param;
+    else if (action === 'sound' || action === 'obs-transition' || action === 'game-addon') params.id = param;
+    else if (action === 'stream-screen') params.mode = param || 'brb';
+    else if (action === 'test-alert') params.type = param || 'sub';
+    else if (action === 'send' || action === 'marker' || action === 'clip-and-marker') {
+      params.text = param;
+      params.description = param;
+    } else if (action === 'obs-mic') {
+      params.input = param;
+    } else if (action === 'shoutout') {
+      params.user = param;
+    }
+
+    const res = await obsServer.onStreamDeckApi(action, params, params);
+    appendDiagLog('system', res?.ok === false ? 'warn' : 'info', `🎛️ Streamer X SMART Pad → ${action}${param ? ` (${param})` : ''}`);
+    return res;
   });
 
   ipcMain.handle('social-schedule-get', () => {

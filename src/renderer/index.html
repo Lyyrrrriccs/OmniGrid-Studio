@@ -975,6 +975,177 @@
           </div>
         </div>
 
+        <!-- RØDE STREAMER X & ELGATO HARDWARE STUDIO (macOS & WINDOWS) -->
+        <div class="sidebar-section streamer-x-box">
+          <div class="card-header" style="margin-bottom: 6px; gap: 8px; flex-wrap: wrap;">
+            <h3 style="margin: 0;">🎛️ Capture &amp; Audio Hardware Studio (Streamer X • Elgato • Cam Link)</h3>
+            <button class="btn-sm" id="btnSxScan" title="USB-Hardware, Video/Audio-Endpunkte, USB-Speed &amp; MIDI-Ports neu einlesen">🔍 Hardware &amp; MIDI scannen</button>
+          </div>
+          <div class="sx-badges">
+            <span class="sx-badge" id="sxOsBadge">💻 OS: wird ermittelt…</span>
+            <span class="sx-badge" id="sxUsbBadge">🔌 Streamer X: prüfe…</span>
+            <span class="sx-badge" id="sxElgatoCapBadge">🎮 Elgato Capture: prüfe…</span>
+            <span class="sx-badge" id="sxCamLinkBadge">📷 Cam Link: prüfe…</span>
+            <span class="sx-badge" id="sxMidiBadge">🎹 Web MIDI: initialisiere…</span>
+          </div>
+          <p class="section-hint">
+            Plug &amp; Play Auto-Erkennung &amp; 1-Klick OBS-Setup unter <strong>macOS &amp; Windows</strong> für <strong>RØDE Streamer X</strong>, <strong>Elgato Capture Cards</strong> (HD60 X / HD60 S+ / 4K X / 4K60 Pro / Neo) &amp; <strong>Elgato Cam Link</strong> (4K / Pro) — 100 % lokal.
+          </p>
+
+          <!-- A: USB Diagnose & Live Mic Check -->
+          <div class="sx-subcard">
+            <div class="sx-subhead">
+              <strong>📡 A. USB-Diagnose &amp; Live Audio/Video-Check</strong>
+              <button class="btn-sm" id="btnSxMicTest">🎙️ Live Mic-Pegel testen</button>
+            </div>
+            <div class="cap-info sx-report" id="sxHardwareReport">
+              Klicke auf <strong>🔍 Hardware &amp; MIDI scannen</strong> oder schließe dein Streamer X per USB-3-Kabel direkt am Mac/PC an.
+            </div>
+            <div class="sx-meter-row">
+              <div class="sx-meter-wrap"><div class="sx-meter-fill" id="sxMicMeterFill"></div></div>
+              <span class="sx-meter-label" id="sxMicMeterLabel">-- dB</span>
+            </div>
+          </div>
+
+          <!-- B: 1-Klick OBS & OmniGrid Auto-Setup -->
+          <div class="sx-subcard">
+            <div class="sx-subhead">
+              <strong>⚡ B. 1-Klick OBS &amp; OmniGrid Auto-Setup</strong>
+              <span class="sx-os-driver-hint" id="sxDriverHint">macOS / Windows Nativ</span>
+            </div>
+            <div class="sx-setup-grid">
+              <div class="setting-row">
+                <label>Ziel-Szene in OBS</label>
+                <select id="sxObsScene">
+                  <option value="">(Aktuelle OBS-Szene)</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <label>USB-Modus</label>
+                <select id="sxUsbMode">
+                  <option value="single">Single-PC (USB-1 Main + HDMI Video)</option>
+                  <option value="dual">Dual-PC / Console (USB-1 + USB-2 Secondary)</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <label>Capture-Auflösung</label>
+                <select id="sxVideoRes">
+                  <option value="1920x1080">1920×1080 (Full HD 60fps)</option>
+                  <option value="3840x2160">3840×2160 (4K UHD 30fps)</option>
+                  <option value="1280x720">1280×720 (HD 60fps)</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <label>Video-Quellenname in OBS</label>
+                <input type="text" id="sxVideoInputName" value="Streamer X Video (HDMI)" />
+              </div>
+              <div class="setting-row">
+                <label>Mic-Quellenname in OBS</label>
+                <input type="text" id="sxMicInputName" value="Streamer X Mic (Main)" />
+              </div>
+              <div class="setting-row">
+                <label>Secondary/Chat-Name</label>
+                <input type="text" id="sxSecondaryInputName" value="Streamer X Secondary / Chat" />
+              </div>
+            </div>
+            <div class="sx-checks-grid">
+              <label class="checkbox-label"><input type="checkbox" id="sxChkVideo" checked /> HDMI Video-Capture anlegen</label>
+              <label class="checkbox-label"><input type="checkbox" id="sxChkMic" checked /> Main-Mikrofon (XLR/Headset) anlegen</label>
+              <label class="checkbox-label"><input type="checkbox" id="sxChkSecondary" /> Secondary / Chat Audio anlegen</label>
+              <label class="checkbox-label"><input type="checkbox" id="sxChkVodProtect" checked /> Secondary aus Twitch-VOD (Spur 2) ausnehmen</label>
+              <label class="checkbox-label"><input type="checkbox" id="sxChkBindMicMute" checked /> Als OBS Mic-Mute Ziel verknüpfen</label>
+              <label class="checkbox-label"><input type="checkbox" id="sxChkBindAvatar" /> Als Avatar-LipSync Mikrofon nutzen</label>
+            </div>
+            <button class="btn-primary" id="btnSxRunObsSetup" style="width: 100%; margin-top: 8px;">⚡ Streamer X jetzt in OBS automatisch einrichten</button>
+            <div class="cap-info sx-report" id="sxObsSetupReport" style="margin-top: 6px;">
+              Erkennt unter <strong>macOS</strong> (<code>av_capture_input_v2</code> + <code>coreaudio_input_capture</code>) und <strong>Windows</strong> (<code>dshow_input</code> + <code>wasapi_input_capture</code>) automatisch dein Streamer X.
+            </div>
+            <details class="sx-checklist">
+              <summary>📋 RØDE Central Einmal-Checkliste (Hardware-DSP &amp; Pad-Modus — nicht per Fremd-SDK zugänglich)</summary>
+              <ol>
+                <li>Öffne <strong>RØDE Central</strong> (macOS/Windows) und stecke das Streamer X direkt in einen <strong>USB 3.0 / USB-C SuperSpeed Port (USB 1)</strong>.</li>
+                <li>Stelle dort einmalig <strong>Preamp-Gain (dB), +48V Phantomspeisung &amp; APHEX-Effekte</strong> ein (werden direkt im DSP des Streamer X gespeichert).</li>
+                <li>Setze deine 4 <strong>SMART Pads</strong> in RØDE Central auf <strong>MIDI (Note oder CC)</strong> — danach empfängt OmniGrid Studio sie unten automatisch in allen 4 Bänken!</li>
+              </ol>
+            </details>
+          </div>
+
+          <!-- B2: Elgato Capture Card & Cam Link Auto-Setup -->
+          <div class="sx-subcard">
+            <div class="sx-subhead">
+              <strong>🎮📷 B2. Elgato Capture Card &amp; Cam Link — 1-Klick OBS Auto-Setup</strong>
+              <span class="sx-os-driver-hint">HD60 X • 4K X • 4K60 Pro • Cam Link 4K</span>
+            </div>
+            <div class="sx-dual-cards">
+              <div class="sx-mini-card">
+                <div class="sx-mini-title">🎮 Elgato Capture Card (Konsole / 2. PC)</div>
+                <div class="setting-row">
+                  <label>Quellenname in OBS</label>
+                  <input type="text" id="sxElgatoCapName" value="Elgato Capture Card" />
+                </div>
+                <div class="setting-row">
+                  <label>Capture-Auflösung</label>
+                  <select id="sxElgatoCapRes">
+                    <option value="1920x1080">1920×1080 (Full HD 60fps)</option>
+                    <option value="3840x2160">3840×2160 (4K UHD)</option>
+                    <option value="1280x720">1280×720 (HD 60fps)</option>
+                  </select>
+                </div>
+                <label class="checkbox-label" style="margin-bottom: 8px;"><input type="checkbox" id="sxChkElgatoCapAudio" checked /> 🔊 HDMI Game-Audio Quelle mit anlegen</label>
+                <button class="btn-sm" id="btnSxSetupElgatoCap" style="width: 100%;">🎮 Elgato Capture Card einrichten</button>
+              </div>
+              <div class="sx-mini-card">
+                <div class="sx-mini-title">📷 Elgato Cam Link (DSLR / Systemkamera)</div>
+                <div class="setting-row">
+                  <label>Quellenname in OBS</label>
+                  <input type="text" id="sxCamLinkName" value="Elgato Cam Link (Kamera)" />
+                </div>
+                <div class="setting-row">
+                  <label>Kamera-Auflösung</label>
+                  <select id="sxCamLinkRes">
+                    <option value="1920x1080">1920×1080 (Full HD 60fps)</option>
+                    <option value="3840x2160">3840×2160 (4K UHD)</option>
+                    <option value="1280x720">1280×720 (HD 60fps)</option>
+                  </select>
+                </div>
+                <label class="checkbox-label" style="margin-bottom: 8px;"><input type="checkbox" id="sxChkCamLinkAudio" /> 🔊 Cam Link Kamera-Audio mit anlegen</label>
+                <button class="btn-sm" id="btnSxSetupCamLink" style="width: 100%;">📷 Cam Link einrichten</button>
+              </div>
+            </div>
+            <button class="btn-primary" id="btnSxSetupAllDetected" style="width: 100%; margin-top: 8px;">✨ Alle erkannten Capture- &amp; Audio-Geräte in OBS einrichten</button>
+            <div class="cap-info sx-report" id="sxElgatoSetupReport" style="margin-top: 6px;">
+              Stecke Elgato Capture Card oder Cam Link per USB 3.0 ein — Erkennung &amp; USB-Speed-Check laufen automatisch beim Anstecken (Hot-Plug).
+            </div>
+          </div>
+
+          <!-- C: SMART Pads Web MIDI Controller & MIDI-Learn -->
+          <div class="sx-subcard">
+            <div class="sx-subhead" style="flex-wrap: wrap; gap: 6px;">
+              <strong>🎹 C. Physische SMART Pads (Web MIDI &amp; MIDI-Learn)</strong>
+              <label class="checkbox-label" style="margin: 0;"><input type="checkbox" id="sxChkMidiEnabled" checked /> Web MIDI aktiv (auch im Hintergrund)</label>
+            </div>
+            <div class="sx-midi-toolbar">
+              <div class="setting-row" style="flex: 1; min-width: 190px; margin: 0;">
+                <label>MIDI-Eingang (Auto = RØDE / Streamer X)</label>
+                <select id="sxMidiPort">
+                  <option value="">✨ Auto (Alle erkannten RØDE / MIDI-Geräte)</option>
+                </select>
+              </div>
+              <div class="sx-bank-bar" id="sxBankBar" title="Bank wählen (bis zu 16 Aktionen auf 4×4 Pads)">
+                <button type="button" class="sx-bank-btn active" data-sx-bank="1">Bank 1</button>
+                <button type="button" class="sx-bank-btn" data-sx-bank="2">Bank 2</button>
+                <button type="button" class="sx-bank-btn" data-sx-bank="3">Bank 3</button>
+                <button type="button" class="sx-bank-btn" data-sx-bank="4">Bank 4</button>
+              </div>
+            </div>
+            <div class="sx-pad-grid" id="sxPadGrid"></div>
+            <div class="sx-midi-footer">
+              <span class="sx-midi-monitor" id="sxMidiMonitor">🎹 Letztes MIDI-Signal: warte auf Pad-Druck oder „🎯 Learn“…</span>
+              <button class="btn-primary btn-sm" id="btnSxSavePads">💾 SMART-Pad Mapping speichern</button>
+            </div>
+          </div>
+        </div>
+
         <!-- TABLET & IPAD COMPANION MODE -->
         <div class="sidebar-section tablet-box">
           <h3>📱 Tablet &amp; iPad Companion</h3>
@@ -1768,7 +1939,7 @@
         <button class="config-tab-btn" data-cfg-tab="design">🎨 Design &amp; Emotes</button>
         <button class="config-tab-btn" data-cfg-tab="obs">🎥 OBS, Licht &amp; Alerts</button>
         <button class="config-tab-btn" data-cfg-tab="bot">🤖 Bot &amp; Auto-Mod</button>
-        <button class="config-tab-btn" data-cfg-tab="companion">📱 Tablet &amp; Stream Deck</button>
+        <button class="config-tab-btn" data-cfg-tab="companion">🎛️ Streamer X, Deck &amp; Tablet</button>
         <button class="config-tab-btn" data-cfg-tab="system">⌨️ Peripherie &amp; System</button>
       </div>
       <div class="config-modal-body">
